@@ -1,13 +1,13 @@
 /**
  * Control #10 — <op-progress>
  * Tatsumaki (Tornado of Terror) Psychic Esper Levitation Progress Bar.
- * Zero punches, zero blades — pure S-Class Rank 2 Esper telekinesis!
- * - While charging (0% -> 100%), the entire bar physically LEVITATES upward
- *   off its ground shadow, surrounded by orbiting ink-outlined comic pebbles
- *   glowing with emerald psychic aura + swirling Canvas 2D esper wisps.
- * - At 100%: releases a swirling emerald Psychic Vortex (spiral esper arcs +
- *   levitating manga rocks) and locks into glowing ESPER MAX.
- * - Click anytime to replay the telekinetic levitation charge!
+ * Zero punches, zero blades, zero generic striped bars:
+ * - Inside the levitating tube: a live crackling SVG anime lightning spine +
+ *   blazing white-hot leading energy tip transitioning Red -> Yellow -> Green!
+ * - Around the tube: 4 floating telekinetic pebbles that rise higher as power
+ *   climbs + orbiting Canvas 2D emerald/yellow esper wisps.
+ * - At 100%: 2-frame B&W impact flash + double emerald/yellow shockwave +
+ *   swirling Tatsumaki Psychic Vortex lifting manga rock chunks!
  *
  * Attributes:
  *   autoplay      Auto-play on mount (default: true unless "false")
@@ -26,7 +26,7 @@ import {
 } from '../core/fx';
 
 const W = 236;
-const H = 96;
+const H = 98;
 
 const TEMPLATE = document.createElement('template');
 TEMPLATE.innerHTML = /* html */ `
@@ -43,8 +43,8 @@ TEMPLATE.innerHTML = /* html */ `
     }
 
     .stage {
-      --esper: #c92a2a;
-      --esper-soft: rgba(201, 42, 42, 0.36);
+      --esper: #dc2626;
+      --esper-soft: rgba(220, 38, 38, 0.36);
       position: relative;
       width: ${W}px;
       height: ${H}px;
@@ -65,18 +65,18 @@ TEMPLATE.innerHTML = /* html */ `
 
     .stage.phase-green {
       --esper: #10b981;
-      --esper-soft: rgba(16, 185, 129, 0.42);
+      --esper-soft: rgba(16, 185, 129, 0.44);
     }
 
     .stage:focus-visible .bar {
-      outline: 3px solid #10b981;
+      outline: 3px solid var(--esper);
       outline-offset: 6px;
     }
 
-    /* Ground shadow left far below as the bar physically levitates upward! */
+    /* Ground shadow shrinking below as the bar levitates higher */
     .ground-shadow {
       position: absolute;
-      bottom: 10px;
+      bottom: 8px;
       left: 50%;
       width: 196px;
       height: 10px;
@@ -88,38 +88,27 @@ TEMPLATE.innerHTML = /* html */ `
     }
 
     .stage.is-floating .ground-shadow {
-      transform: translateX(-50%) scaleX(0.76);
-      opacity: 0.55;
+      transform: translateX(-50%) scaleX(0.7);
+      opacity: 0.5;
     }
 
-    /* Levitating esper container holding the bar + orbiting psychic pebbles */
     .levitate-wrap {
       position: relative;
       width: 214px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 10px;
-      transform: translate3d(0, 0, 0);
+      gap: 9px;
+      transform: translate3d(var(--lx, 0px), var(--ly, 0px), 0) rotate(var(--lrot, 0deg));
       will-change: transform;
-      transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .stage.is-floating .levitate-wrap {
-      transform: translate3d(0, -10px, 0);
+      transform: translate3d(var(--lx, 0px), calc(-10px + var(--ly, 0px)), 0) rotate(var(--lrot, 0deg));
     }
 
-    /* Gentle anti-gravity hover bob when hovering or done */
-    @keyframes esper-bob {
-      0%, 100% { transform: translate3d(0, -8px, 0); }
-      50%      { transform: translate3d(0, -13px, 0); }
-    }
-
-    .stage:hover .levitate-wrap {
-      animation: esper-bob 1.5s ease-in-out infinite;
-    }
-
-    /* Floating comic pebbles suspended around the bar by telekinesis! */
+    /* 4 Floating comic pebbles suspended around the bar (dynamically pulled by cursor telekinesis!) */
     .pebble {
       position: absolute;
       background: #ffffff;
@@ -127,60 +116,30 @@ TEMPLATE.innerHTML = /* html */ `
       box-shadow: 0 0 0 3px var(--esper-soft);
       pointer-events: none;
       will-change: transform;
-      transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease;
+      transition: transform 130ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease;
     }
 
     .pebble.p1 {
-      width: 9px;
-      height: 7px;
-      top: -12px;
-      left: 14px;
+      width: 9px; height: 7px; top: -13px; left: 12px;
       border-radius: 3px 5px 2px 4px;
-      animation: rock-float-1 2.1s ease-in-out infinite;
+      transform: translate3d(var(--px, 0px), var(--py, 0px), 0) rotate(-12deg);
     }
-
     .pebble.p2 {
-      width: 7px;
-      height: 7px;
-      top: -14px;
-      right: 22px;
+      width: 7px; height: 7px; top: -15px; right: 20px;
       border-radius: 4px 2px 4px 2px;
-      animation: rock-float-2 1.8s ease-in-out infinite;
+      transform: translate3d(calc(var(--px, 0px) * -1.1), calc(var(--py, 0px) * 0.9), 0) rotate(16deg);
     }
-
     .pebble.p3 {
-      width: 8px;
-      height: 6px;
-      bottom: -10px;
-      left: 34px;
+      width: 8px; height: 6px; bottom: -11px; left: 32px;
       border-radius: 2px 4px 3px 4px;
-      animation: rock-float-2 2.3s ease-in-out infinite;
+      transform: translate3d(calc(var(--px, 0px) * 0.8), calc(var(--py, 0px) * -1.1), 0) rotate(-8deg);
     }
-
     .pebble.p4 {
-      width: 10px;
-      height: 7px;
-      bottom: -11px;
-      right: 16px;
+      width: 10px; height: 7px; bottom: -12px; right: 14px;
       border-radius: 4px 3px 5px 2px;
-      animation: rock-float-1 1.9s ease-in-out infinite;
+      transform: translate3d(calc(var(--px, 0px) * -0.9), calc(var(--py, 0px) * -0.8), 0) rotate(12deg);
     }
 
-    .stage.is-floating .pebble {
-      box-shadow: 0 0 0 4px var(--esper-soft);
-    }
-
-    @keyframes rock-float-1 {
-      0%, 100% { transform: translateY(0px) rotate(-10deg); }
-      50%      { transform: translateY(-6px) rotate(12deg); }
-    }
-
-    @keyframes rock-float-2 {
-      0%, 100% { transform: translateY(-3px) rotate(14deg); }
-      50%      { transform: translateY(4px) rotate(-12deg); }
-    }
-
-    /* Top esper header readout */
     .meta {
       width: 100%;
       display: flex;
@@ -207,82 +166,123 @@ TEMPLATE.innerHTML = /* html */ `
       background: var(--esper);
       border: 2px solid #141416;
       box-shadow: 0 0 0 3px var(--esper-soft);
-      transition: background-color 220ms ease, box-shadow 220ms ease;
+      transition: background-color 180ms ease, box-shadow 180ms ease;
     }
 
     .pct {
       font-family: "Archivo Black", "Impact", "Arial Black", system-ui, sans-serif;
-      font-size: 0.82rem;
+      font-size: 0.84rem;
       font-variant-numeric: tabular-nums;
       color: var(--esper);
-      transition: color 200ms ease;
+      transition: color 180ms ease;
     }
 
-    /* Main psychic bar wrapped in live Red -> Yellow -> Green esper aura */
+    /* Main psychic bar */
     .bar {
       display: block;
       position: relative;
       width: 100%;
-      height: 24px;
+      height: 26px;
       border-radius: 999px;
       border: 3px solid #141416;
-      background: #ffffff;
+      background: #141416;
       box-shadow: 0 0 0 3.5px var(--esper-soft), 4px 4px 0 #141416;
       overflow: hidden;
-      transition: box-shadow 220ms ease;
+      transition: box-shadow 200ms ease;
     }
 
     .stage.is-floating .bar,
     .stage:hover .bar {
-      box-shadow: 0 0 0 4.5px var(--esper-soft), 4px 4px 0 var(--esper);
+      box-shadow: 0 0 0 5px var(--esper-soft), 4px 4px 0 var(--esper);
     }
 
-    /* Full bright glowing fill inside the rounded bar (Red -> Yellow -> Emerald Green!) */
+    /* Pure white empty track background inside the dark ink rim */
+    .bar-bg {
+      position: absolute;
+      inset: 0;
+      background: #ffffff;
+    }
+
+    /* Blazing plasma energy fill (Red -> Yellow -> Bright Emerald Green) */
     .fill {
       display: block;
       position: absolute;
       inset: 0 auto 0 0;
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, #dc2626 0%, #ef4444 100%);
-      border-right: 2.5px solid #141416;
+      background: linear-gradient(90deg, #b91c1c 0%, #ef4444 75%, #fca5a5 100%);
       will-change: width;
       overflow: hidden;
-      transition: background 240ms ease;
+      transition: background 220ms ease;
     }
 
     .stage.phase-yellow .fill {
-      background: linear-gradient(90deg, #dc2626 0%, #facc15 65%, #fef08a 100%);
+      background: linear-gradient(90deg, #dc2626 0%, #facc15 65%, #fef9c3 100%);
     }
 
     .stage.phase-green .fill {
-      background: linear-gradient(90deg, #16a34a 0%, #10b981 65%, #6ee7b7 100%);
+      background: linear-gradient(90deg, #059669 0%, #10b981 68%, #a7f3d0 100%);
     }
 
-    /* Bright animated psychic energy waves streaming inside the filled bar */
+    /* Blazing white-hot plasma tip leading edge! */
     .fill::after {
       content: "";
       position: absolute;
+      top: 0;
+      right: 0;
+      width: 10px;
+      height: 100%;
+      background: linear-gradient(90deg, transparent 0%, #ffffff 100%);
+      box-shadow: 0 0 10px #ffffff;
+    }
+
+    /* Live crackling anime lightning bolt zig-zagging inside the plasma beam! */
+    .bolt-svg {
+      position: absolute;
       inset: 0;
-      background: repeating-linear-gradient(
-        -55deg,
-        transparent 0px,
-        transparent 8px,
-        rgba(255, 255, 255, 0.42) 8px,
-        rgba(255, 255, 255, 0.42) 13px
-      );
-      background-size: 26px 26px;
-      animation: esper-flow 480ms linear infinite;
+      width: 214px;
+      height: 20px;
+      pointer-events: none;
     }
 
-    @keyframes esper-flow {
-      from { background-position: 0 0; }
-      to   { background-position: 26px 0; }
+    .bolt-path {
+      fill: none;
+      stroke: #ffffff;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: 0.92;
+      filter: drop-shadow(0 0 3px #ffffff);
     }
 
-    .stage.is-done .fill {
-      border-right-color: transparent;
-      background: linear-gradient(90deg, #059669 0%, #10b981 68%, #6ee7b7 100%);
+    .bolt-glow {
+      fill: none;
+      stroke: #141416;
+      stroke-width: 4.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: 0.25;
+    }
+
+    /* 2-frame B&W anime impact invert flash at 100% */
+    .bw-flash {
+      position: absolute;
+      inset: 0;
+      background: #ffffff;
+      mix-blend-mode: difference;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    @keyframes flash-bw {
+      0%   { opacity: 1; }
+      50%  { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    .bw-flash.is-flashing {
+      animation: flash-bw 90ms steps(2) forwards;
     }
   </style>
 
@@ -290,7 +290,6 @@ TEMPLATE.innerHTML = /* html */ `
     <span class="ground-shadow" aria-hidden="true"></span>
 
     <span class="levitate-wrap">
-      <!-- 4 levitating ink-outlined comic rocks suspended by telekinesis -->
       <span class="pebble p1" aria-hidden="true"></span>
       <span class="pebble p2" aria-hidden="true"></span>
       <span class="pebble p3" aria-hidden="true"></span>
@@ -302,22 +301,48 @@ TEMPLATE.innerHTML = /* html */ `
       </span>
 
       <span class="bar">
-        <span class="fill"></span>
+        <span class="bar-bg" aria-hidden="true"></span>
+        <span class="fill">
+          <svg class="bolt-svg" viewBox="0 0 214 20" preserveAspectRatio="none" aria-hidden="true">
+            <path class="bolt-glow" d="M 0 10 L 214 10" />
+            <path class="bolt-path" d="M 0 10 L 214 10" />
+          </svg>
+        </span>
+        <span class="bw-flash" aria-hidden="true"></span>
       </span>
     </span>
   </button>
 `;
 
+/** Generates a jagged crackling anime lightning path horizontally across the tube. */
+function makeBoltPath(): string {
+  const segs = 12;
+  const step = 214 / segs;
+  let d = `M 0 10`;
+  for (let i = 1; i < segs; i++) {
+    const x = i * step;
+    const y = 10 + (Math.random() - 0.5) * 12;
+    d += ` L ${x.toFixed(1)} ${y.toFixed(1)}`;
+  }
+  return `${d} L 214 10`;
+}
+
 export class OpProgress extends HTMLElement {
   private stage: HTMLButtonElement;
   private bar: HTMLSpanElement;
   private fill: HTMLSpanElement;
+  private boltPath: SVGPathElement;
+  private boltGlow: SVGPathElement;
+  private bwFlash: HTMLSpanElement;
   private pctEl: HTMLSpanElement;
   private tagEl: HTMLSpanElement;
 
   private value = 0;
+  private boost = 0;
+  private charging = false;
   private rafId: number | null = null;
   private startTimer: number | null = null;
+  private lastHoverBolt = 0;
   private runs = 0;
   private silentRun = true;
 
@@ -328,21 +353,28 @@ export class OpProgress extends HTMLElement {
     this.stage = root.querySelector('.stage')!;
     this.bar = root.querySelector('.bar')!;
     this.fill = root.querySelector('.fill')!;
+    this.boltPath = root.querySelector('.bolt-path')!;
+    this.boltGlow = root.querySelector('.bolt-glow')!;
+    this.bwFlash = root.querySelector('.bw-flash')!;
     this.pctEl = root.querySelector('.pct')!;
     this.tagEl = root.querySelector('.tag-text')!;
   }
 
   connectedCallback(): void {
-    this.stage.addEventListener('click', this.onReplay);
+    this.stage.addEventListener('click', this.onClick);
     this.stage.addEventListener('mouseenter', this.onEnter);
+    this.stage.addEventListener('mousemove', this.onMove);
+    this.stage.addEventListener('mouseleave', this.onLeave);
     if (this.getAttribute('autoplay') !== 'false') {
       this.startTimer = window.setTimeout(() => this.startRun(true), 420);
     }
   }
 
   disconnectedCallback(): void {
-    this.stage.removeEventListener('click', this.onReplay);
+    this.stage.removeEventListener('click', this.onClick);
     this.stage.removeEventListener('mouseenter', this.onEnter);
+    this.stage.removeEventListener('mousemove', this.onMove);
+    this.stage.removeEventListener('mouseleave', this.onLeave);
     this.clearTimers();
   }
 
@@ -363,32 +395,86 @@ export class OpProgress extends HTMLElement {
     fx.addMany(hoverTicks(rect.left + rect.width / 2, rect.top - 4, { count: 3, radius: 12, color: '#10b981' }));
   };
 
-  private onReplay = (): void => {
+  private onMove = (e: MouseEvent): void => {
+    if (this.hasAttribute('disabled') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const rect = this.stage.getBoundingClientRect();
+    const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+    const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+
+    // Telekinetic gravity field: bar leans & 4 rocks orbit dynamically around your cursor!
+    this.stage.style.setProperty('--lx', `${(nx * 5).toFixed(1)}px`);
+    this.stage.style.setProperty('--ly', `${(ny * 4).toFixed(1)}px`);
+    this.stage.style.setProperty('--lrot', `${(nx * 2.4).toFixed(1)}deg`);
+    this.stage.style.setProperty('--px', `${(nx * 8).toFixed(1)}px`);
+    this.stage.style.setProperty('--py', `${(ny * 6).toFixed(1)}px`);
+
+    // Keep the plasma lightning actively crackling inside the bar as you sweep your cursor across!
+    const now = performance.now();
+    if (now - this.lastHoverBolt > 70) {
+      this.lastHoverBolt = now;
+      const d = makeBoltPath();
+      this.boltPath.setAttribute('d', d);
+      this.boltGlow.setAttribute('d', d);
+    }
+  };
+
+  private onLeave = (): void => {
+    this.stage.style.setProperty('--lx', '0px');
+    this.stage.style.setProperty('--ly', '0px');
+    this.stage.style.setProperty('--lrot', '0deg');
+    this.stage.style.setProperty('--px', '0px');
+    this.stage.style.setProperty('--py', '0px');
+  };
+
+  private onClick = (e: MouseEvent): void => {
     if (this.hasAttribute('disabled')) return;
+
+    // Click while charging = +18% psychic boost surge! Click when done = replay!
+    if (this.charging && this.value < 100) {
+      this.boost = Math.min(100, this.boost + 18);
+      this.silentRun = false;
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        fx.playTick(Math.min(1, (this.value + 18) / 100));
+        fx.add(shockwaveRing(e.clientX, e.clientY, { startRadius: 5, endRadius: 34, duration: 0.18, color: '#10b981', lineWidth: 2.2 }));
+        fx.add(psychicWisp(e.clientX, e.clientY, this.value / 100));
+      }
+      return;
+    }
+
     this.startRun(false);
   };
 
   public startRun(silent = false): void {
     this.clearTimers();
     this.silentRun = silent;
+    this.charging = true;
     this.value = 0;
-    this.stage.classList.remove('is-done');
+    this.boost = 0;
+    this.stage.classList.remove('is-done', 'phase-yellow', 'phase-green');
     this.stage.classList.add('is-floating');
-    this.tagEl.textContent = 'LEVITATING';
+    this.tagEl.textContent = 'CLICK TO BOOST';
     this.renderValue();
 
-    const duration = 1450;
+    const duration = 1700;
     const start = performance.now();
     let lastWisp = 0;
+    let lastBolt = 0;
     let lastBucket = 0;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const step = (now: number) => {
       const t = Math.min(1, (now - start) / duration);
-      // Smooth telekinetic buildup with slight harmonic pulse
-      const ease = t < 0.85 ? Math.pow(t / 0.85, 1.15) * 0.9 : 0.9 + ((t - 0.85) / 0.15) * 0.1;
-      this.value = ease * 100;
+      const base = t < 0.85 ? Math.pow(t / 0.85, 1.15) * 90 : 90 + ((t - 0.85) / 0.15) * 10;
+      this.value = Math.min(100, base + this.boost);
       this.renderValue();
+
+      // Crackle the live SVG lightning spine inside the beam every ~60ms!
+      if (!reduced && now - lastBolt > 60) {
+        lastBolt = now;
+        const d = makeBoltPath();
+        this.boltPath.setAttribute('d', d);
+        this.boltGlow.setAttribute('d', d);
+      }
 
       const bucket = Math.floor(this.value / 20);
       if (bucket > lastBucket && bucket < 5) {
@@ -396,21 +482,22 @@ export class OpProgress extends HTMLElement {
         if (!this.silentRun && !reduced) fx.playTick(0.35 + bucket * 0.14);
       }
 
-      // Emit swirling emerald esper wisps orbiting inward while levitating!
-      if (!reduced && now - lastWisp > 75 && t < 0.95) {
+      // Orbiting esper wisps swirling inward while levitating
+      if (!reduced && now - lastWisp > 65 && this.value < 95) {
         lastWisp = now;
         const rect = this.bar.getBoundingClientRect();
         if (rect.bottom > 0 && rect.top < window.innerHeight && !document.hidden) {
-          fx.add(psychicWisp(rect.left + rect.width / 2, rect.top + rect.height / 2, t));
+          fx.add(psychicWisp(rect.left + rect.width / 2, rect.top + rect.height / 2, this.value / 100));
         }
       }
 
-      if (t < 1) {
+      if (this.value < 100) {
         this.rafId = requestAnimationFrame(step);
         return;
       }
 
       this.rafId = null;
+      this.charging = false;
       this.value = 100;
       this.runs += 1;
       this.stage.classList.add('is-done');
@@ -421,9 +508,14 @@ export class OpProgress extends HTMLElement {
       const visible = rect.bottom > 0 && rect.top < window.innerHeight && !document.hidden;
       if (!reduced && visible) {
         if (!this.silentRun) fx.playPunch();
+        this.bwFlash.classList.remove('is-flashing');
+        void this.bwFlash.offsetWidth;
+        this.bwFlash.classList.add('is-flashing');
+
         const cx = rect.left + rect.width / 2;
         const cy = rect.top + rect.height / 2;
-        fx.add(shockwaveRing(cx, cy, { startRadius: 10, endRadius: 64, duration: 0.28, color: '#10b981', lineWidth: 3 }));
+        fx.add(shockwaveRing(cx, cy, { startRadius: 10, endRadius: 68, duration: 0.28, color: '#10b981', lineWidth: 3.2 }));
+        fx.add(shockwaveRing(cx, cy, { startRadius: 6, endRadius: 46, duration: 0.22, color: '#facc15', lineWidth: 2.2, delay: 0.03 }));
         fx.addMany(psychicVortex(cx, cy));
       }
 
