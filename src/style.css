@@ -20,6 +20,18 @@ body {
   background: var(--bg);
   color: var(--ink);
   font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Custom zero-latency OPM manga pointer cursor (crimson + hero yellow + sharp ink outline) */
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M3 2 L22 12 L13 15 L10 24 Z' fill='%23c92a2a' stroke='%23141416' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M6 5.5 L16.5 11.2 L11.5 12.8 L9.8 18 Z' fill='%23facc15'/%3E%3C/svg%3E") 3 2, auto;
+}
+
+button,
+a,
+[role="button"],
+[role="switch"],
+[role="tab"],
+[role="checkbox"],
+.op-logo {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M14 2 L16.8 11.2 L26 14 L16.8 16.8 L14 26 L11.2 16.8 L2 14 L11.2 11.2 Z' fill='%23141416' stroke='%23facc15' stroke-width='1.4'/%3E%3Ccircle cx='14' cy='14' r='2.8' fill='%23c92a2a'/%3E%3C/svg%3E") 14 14, pointer;
 }
 
 .page {
@@ -388,10 +400,40 @@ body {
 }
 
 .card-stage {
+  position: relative;
   flex: 1;
   display: grid;
   place-items: center;
   padding: 2rem 1.25rem;
+}
+
+/* Subtle lacquer-crimson magnetic attraction glow following cursor near any component */
+.card:not(.card--empty) .card-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    96px circle at var(--mag-cx, 50%) var(--mag-cy, 50%),
+    rgba(201, 42, 42, 0.16) 0%,
+    rgba(201, 42, 42, 0.05) 48%,
+    transparent 72%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease;
+}
+
+.card:not(.card--empty) .card-stage.is-magnet::before {
+  opacity: 1;
+}
+
+/* Smooth magnetic pull wrapper on every control inside .card-stage */
+.card:not(.card--empty) .card-stage > * {
+  position: relative;
+  z-index: 1;
+  transform: translate3d(var(--pull-x, 0px), var(--pull-y, 0px), 0);
+  transition: transform 130ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
 }
 
 .card-foot {

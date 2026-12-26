@@ -273,6 +273,163 @@ logo?.addEventListener('click', () => {
   }
 });
 
+// Global Red Magnetic Cursor Catcher + Elastic Tether across all 10 component stages!
+if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const magSvg = document.createElementNS(ns, 'svg');
+  Object.assign(magSvg.style, {
+    position: 'fixed',
+    inset: '0',
+    width: '100vw',
+    height: '100vh',
+    pointerEvents: 'none',
+    zIndex: '2147482999',
+    opacity: '0',
+    transition: 'opacity 140ms ease',
+  });
+
+  // 3-layer anime lightning arc (Ink outline -> Lacquer Crimson -> Hero Yellow electric core!)
+  const tetherInk = document.createElementNS(ns, 'path');
+  tetherInk.setAttribute('fill', 'none');
+  tetherInk.setAttribute('stroke', '#141416');
+  tetherInk.setAttribute('stroke-width', '7.5');
+  tetherInk.setAttribute('stroke-linecap', 'round');
+  tetherInk.setAttribute('stroke-linejoin', 'miter');
+
+  const tether = document.createElementNS(ns, 'path');
+  tether.setAttribute('fill', 'none');
+  tether.setAttribute('stroke', '#c92a2a');
+  tether.setAttribute('stroke-width', '4.4');
+  tether.setAttribute('stroke-linecap', 'round');
+  tether.setAttribute('stroke-linejoin', 'miter');
+
+  const tetherCore = document.createElementNS(ns, 'path');
+  tetherCore.setAttribute('fill', 'none');
+  tetherCore.setAttribute('stroke', '#facc15');
+  tetherCore.setAttribute('stroke-width', '1.8');
+  tetherCore.setAttribute('stroke-linecap', 'round');
+  tetherCore.setAttribute('stroke-linejoin', 'miter');
+
+  magSvg.appendChild(tetherInk);
+  magSvg.appendChild(tether);
+  magSvg.appendChild(tetherCore);
+  document.body.appendChild(magSvg);
+
+  let pointerDown = false;
+  let lastBoltJitter = 0;
+  let jitterSeed = [0.6, -0.7, 0.5];
+
+  window.addEventListener('pointerup', () => {
+    pointerDown = false;
+  });
+
+  document.querySelectorAll<HTMLElement>('.card:not(.card--empty) .card-stage').forEach((stage) => {
+    const child = stage.firstElementChild as HTMLElement | null;
+    if (!child) return;
+
+    stage.addEventListener('pointerdown', () => {
+      pointerDown = true;
+      child.style.setProperty('--pull-x', '0px');
+      child.style.setProperty('--pull-y', '0px');
+      magSvg.style.opacity = '0';
+    });
+
+    stage.addEventListener('mousemove', (e) => {
+      const rect = stage.getBoundingClientRect();
+      const relX = e.clientX - rect.left;
+      const relY = e.clientY - rect.top;
+
+      stage.style.setProperty('--mag-cx', `${relX.toFixed(1)}px`);
+      stage.style.setProperty('--mag-cy', `${relY.toFixed(1)}px`);
+      stage.classList.add('is-magnet');
+
+      if (pointerDown) {
+        magSvg.style.opacity = '0';
+        return;
+      }
+
+      // Subtle component attraction toward cursor
+      const nx = (relX / rect.width - 0.5) * 2;
+      const ny = (relY / rect.height - 0.5) * 2;
+      child.style.setProperty('--pull-x', `${(nx * 7).toFixed(1)}px`);
+      child.style.setProperty('--pull-y', `${(ny * 5.5).toFixed(1)}px`);
+
+      // Clamp cursor to the NEAREST OUTER EDGE of the component
+      const cRect = child.getBoundingClientRect();
+      const mx = e.clientX;
+      const my = e.clientY;
+      const ex = Math.max(cRect.left, Math.min(cRect.right, mx));
+      const ey = Math.max(cRect.top, Math.min(cRect.bottom, my));
+      const dx = mx - ex;
+      const dy = my - ey;
+      const dist = Math.hypot(dx, dy);
+
+      if (dist > 6) {
+        // Refresh subtle lightning crackle every ~75ms so the bolt dances alive
+        const now = performance.now();
+        if (now - lastBoltJitter > 75) {
+          lastBoltJitter = now;
+          jitterSeed = [
+            (Math.random() - 0.5) * 2,
+            (Math.random() - 0.5) * 2,
+            (Math.random() - 0.5) * 2,
+          ];
+        }
+
+        const px = -dy / dist;
+        const py = dx / dist;
+        const amp = Math.min(11, Math.max(4, dist * 0.16));
+
+        const p1x = ex + dx * 0.28 + px * jitterSeed[0] * amp;
+        const p1y = ey + dy * 0.28 + py * jitterSeed[0] * amp;
+        const p2x = ex + dx * 0.56 + px * jitterSeed[1] * amp;
+        const p2y = ey + dy * 0.56 + py * jitterSeed[1] * amp;
+        const p3x = ex + dx * 0.80 + px * jitterSeed[2] * amp * 0.7;
+        const p3y = ey + dy * 0.80 + py * jitterSeed[2] * amp * 0.7;
+
+        const d = `M ${ex.toFixed(1)} ${ey.toFixed(1)} L ${p1x.toFixed(1)} ${p1y.toFixed(1)} L ${p2x.toFixed(1)} ${p2y.toFixed(1)} L ${p3x.toFixed(1)} ${p3y.toFixed(1)} L ${mx.toFixed(1)} ${my.toFixed(1)}`;
+        tetherInk.setAttribute('d', d);
+        tether.setAttribute('d', d);
+        tetherCore.setAttribute('d', d);
+        tetherInk.style.opacity = '1';
+        tether.style.opacity = '1';
+        tetherCore.style.opacity = '1';
+      } else {
+        tetherInk.style.opacity = '0';
+        tether.style.opacity = '0';
+        tetherCore.style.opacity = '0';
+      }
+
+      magSvg.style.opacity = '1';
+    });
+
+    stage.addEventListener('mouseleave', (e) => {
+      stage.classList.remove('is-magnet');
+      child.style.setProperty('--pull-x', '0px');
+      child.style.setProperty('--pull-y', '0px');
+      magSvg.style.opacity = '0';
+      // Tiny crimson snap-off sparks as your cursor breaks free of the magnetic tether!
+      fx.addMany(hoverTicks(e.clientX, e.clientY, { count: 2, radius: 9, color: '#c92a2a' }));
+    });
+  });
+}
+
+// Global site-wide manga click effect — clicking anywhere on the page snaps a tight ink/crimson/yellow burst!
+if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  window.addEventListener(
+    'pointerdown',
+    (e) => {
+      if (e.button !== 0) return;
+      const x = e.clientX;
+      const y = e.clientY;
+      fx.add(shockwaveRing(x, y, { startRadius: 3, endRadius: 26, duration: 0.19, color: '#141416', lineWidth: 2.2 }));
+      fx.add(shockwaveRing(x, y, { startRadius: 2, endRadius: 16, duration: 0.15, color: '#c92a2a', lineWidth: 1.8, delay: 0.02 }));
+      fx.addMany(hoverTicks(x, y, { count: 4, radius: 7, color: '#141416' }));
+    },
+    { passive: true },
+  );
+}
+
 const SFX_STORAGE_KEY = 'op-man:sfx-muted';
 
 // Restore persisted SFX mute preference across page reloads
