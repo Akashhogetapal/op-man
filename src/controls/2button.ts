@@ -1,16 +1,20 @@
 /**
  * Control #2 — <op-button>
- * Saitama Serious Slash Button.
+ * Saitama Slash-Reveal Save Button ("SAVE" -> rips open -> reveals "SAVED" inside!).
  * Rich lacquer-crimson button with crisp ink border & hero-yellow offset shadow.
- * Hover: diagonal light glint sweep + micro-shear tension coil + shadow lift.
- * Click: rips apart along a diagonal seam exposing a blazing white/yellow core,
- * fires a crisp Canvas 2D ink-and-yellow diagonal blade slash + shockwave + cracks.
+ * Hover: diagonal light glint sweep + micro-shear tension coil + magnetic pull.
+ * Click: fires a crisp Canvas 2D ink-and-yellow diagonal blade slash + cracks +
+ * shockwave while the two crimson halves split open and hold wide to reveal
+ * "SAVED" stamped inside the cracked core, then snaps smoothly back shut.
  *
  * Attributes:
+ *   saved-label   Text revealed inside after ripping open (default: "SAVED")
+ *   reset-ms      Ms before snapping back to default state (default: 1500)
  *   disabled      Boolean disabled state
  *
  * Events:
  *   click         Standard click event
+ *   save          CustomEvent<{ saved: boolean }>
  */
 
 import {
@@ -40,7 +44,7 @@ TEMPLATE.innerHTML = /* html */ `
       position: relative;
       display: inline-grid;
       place-items: center;
-      min-width: 164px;
+      min-width: 168px;
       height: 52px;
       padding: 0;
       border: 0;
@@ -72,24 +76,55 @@ TEMPLATE.innerHTML = /* html */ `
       pointer-events: none;
     }
 
-    /* Blazing white + hero-yellow core revealed when ripped open */
+    /* Revealed interior panel ("✓ SAVED") exposed when the button cracks open */
     .core {
       position: absolute;
       inset: 0;
       border-radius: 7px;
-      background: linear-gradient(
-        -24deg,
-        #141416 0%,
-        #141416 38%,
-        #facc15 38%,
-        #facc15 52%,
-        #ffffff 52%,
-        #ffffff 62%,
-        #141416 62%,
-        #141416 100%
-      );
+      border: 2.5px solid #141416;
+      background: #facc15;
+      color: #141416;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.42rem;
+      font-family: "Archivo Black", "Impact", "Arial Black", system-ui, sans-serif;
+      font-size: 0.88rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      line-height: 1;
+      overflow: hidden;
       opacity: 0;
       pointer-events: none;
+      transition: opacity 120ms ease;
+    }
+
+    .core-check {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+      stroke: #141416;
+      stroke-width: 3.4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+    }
+
+    /* Etched comic crack lines inside the revealed SAVED core */
+    .core-cracks {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .core-cracks path {
+      fill: none;
+      stroke: #141416;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: 0.45;
     }
 
     /* Two identical rich crimson halves sliced diagonally */
@@ -111,10 +146,11 @@ TEMPLATE.innerHTML = /* html */ `
       line-height: 1;
       white-space: nowrap;
       overflow: hidden;
-      will-change: transform;
+      will-change: transform, opacity;
       pointer-events: none;
       transition:
-        transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+        transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 200ms ease,
         background-color 140ms ease;
     }
 
@@ -145,38 +181,29 @@ TEMPLATE.innerHTML = /* html */ `
       clip-path: polygon(0 78%, 100% 24%, 100% 100%, 0 100%);
     }
 
-    /* Impressive hover: micro-shear tension coil + brighter crimson + shadow expand + glint sweep */
-    .btn:hover .half {
+    /* Hover micro-shear tension coil (only when not currently in SAVED state) */
+    .btn:not(.is-saved):hover .half {
       background: #dc2626;
     }
 
-    .btn:hover .half.top {
-      transform: translate3d(-2.5px, -2.5px, 0) rotate(-0.4deg);
+    .btn:not(.is-saved):hover .half.top {
+      transform: translate3d(-2.5px, -2.5px, 0) rotate(-0.5deg);
     }
 
-    .btn:hover .half.bottom {
-      transform: translate3d(-0.5px, -0.5px, 0) rotate(0.4deg);
+    .btn:not(.is-saved):hover .half.bottom {
+      transform: translate3d(1px, 1px, 0) rotate(0.5deg);
     }
 
-    .btn:hover .core {
-      opacity: 0.9;
+    .btn:not(.is-saved):hover .core {
+      opacity: 1;
     }
 
-    .btn:hover .shadow-block {
+    .btn:not(.is-saved):hover .shadow-block {
       transform: translate3d(7.5px, 7.5px, 0);
     }
 
-    .btn:hover .half::after {
+    .btn:not(.is-saved):hover .half::after {
       animation: glint-sweep 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    .btn:active .half.top,
-    .btn:active .half.bottom {
-      transform: translate3d(2px, 2px, 0);
-    }
-
-    .btn:active .shadow-block {
-      transform: translate3d(2px, 2px, 0);
     }
 
     @keyframes glint-sweep {
@@ -184,70 +211,67 @@ TEMPLATE.innerHTML = /* html */ `
       100% { opacity: 0;    transform: skewX(-24deg) translate3d(420%, 0, 0); }
     }
 
-    /* Rip-open diagonal shear animation on click */
-    @keyframes rip-top {
-      0%   { transform: translate3d(-2px, -2px, 0); }
-      20%  { transform: translate3d(-8px, -7px, 0) rotate(-1.8deg); }
-      50%  { transform: translate3d(-5px, -4px, 0) rotate(-1deg); }
-      82%  { transform: translate3d(1px, 1px, 0) rotate(0.3deg); }
-      100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+    /* SAVED STATE — the two crimson halves split apart & vanish to reveal "✓ SAVED" cleanly inside! */
+    .btn.is-saved .core {
+      opacity: 1;
+      animation: saved-pop 240ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    @keyframes rip-bottom {
-      0%   { transform: translate3d(0, 0, 0); }
-      20%  { transform: translate3d(8px, 7px, 0) rotate(1.8deg); }
-      50%  { transform: translate3d(5px, 4px, 0) rotate(1deg); }
-      82%  { transform: translate3d(-1px, -1px, 0) rotate(-0.3deg); }
-      100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+    .btn.is-saved .shadow-block {
+      background: #141416;
+      transform: translate3d(4px, 4px, 0);
     }
 
-    @keyframes core-flare {
-      0%   { opacity: 0; transform: scale(0.96); }
-      16%  { opacity: 1; transform: scale(1.03); }
-      58%  { opacity: 1; transform: scale(1); }
-      100% { opacity: 0; transform: scale(1); }
+    .btn.is-saved .half.top {
+      transform: translate3d(-18px, -16px, 0) rotate(-4deg);
+      opacity: 0;
     }
 
-    @keyframes shadow-kick {
-      0%   { transform: translate3d(5px, 5px, 0); background: #facc15; }
-      22%  { transform: translate3d(2px, 2px, 0); background: #141416; }
-      65%  { transform: translate3d(7px, 7px, 0); background: #facc15; }
-      100% { transform: translate3d(5px, 5px, 0); background: #facc15; }
+    .btn.is-saved .half.bottom {
+      transform: translate3d(18px, 16px, 0) rotate(4deg);
+      opacity: 0;
     }
 
-    .btn.is-ripping .half.top {
-      animation: rip-top 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    .btn.is-ripping .half.bottom {
-      animation: rip-bottom 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    .btn.is-ripping .core {
-      animation: core-flare 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    .btn.is-ripping .shadow-block {
-      animation: shadow-kick 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    @keyframes saved-pop {
+      0%   { transform: scale(0.92); }
+      45%  { transform: scale(1.06); }
+      100% { transform: scale(1); }
     }
   </style>
 
   <button class="btn" type="button">
     <span class="shadow-block" aria-hidden="true"></span>
-    <span class="core" aria-hidden="true"></span>
-    <span class="half top"><span class="label">SERIOUS</span></span>
-    <span class="half bottom" aria-hidden="true"><span class="label">SERIOUS</span></span>
+
+    <!-- Revealed cracked core showing "✓ SAVED" -->
+    <span class="core" aria-live="polite">
+      <svg class="core-cracks" viewBox="0 0 168 52" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 36 L14 31 L22 34" stroke-width="1.8" />
+        <path d="M168 14 L152 19 L144 15" stroke-width="1.8" />
+        <path d="M152 19 L157 27" stroke-width="1.4" />
+        <path d="M14 31 L9 23" stroke-width="1.4" />
+      </svg>
+      <svg class="core-check" viewBox="0 0 20 20" aria-hidden="true">
+        <path d="M3.5 10.5 L8 15 L16.5 5.5" />
+      </svg>
+      <span class="saved-text">SAVED</span>
+    </span>
+
+    <span class="half top"><span class="label">SAVE</span></span>
+    <span class="half bottom" aria-hidden="true"><span class="label">SAVE</span></span>
   </button>
 `;
 
 export class OpButton extends HTMLElement {
   static get observedAttributes(): string[] {
-    return ['disabled'];
+    return ['disabled', 'saved-label'];
   }
 
   private btn: HTMLButtonElement;
   private labels: NodeListOf<HTMLSpanElement>;
+  private savedText: HTMLSpanElement;
   private observer: MutationObserver;
+  private resetTimer: number | null = null;
+  private isSaved = false;
 
   constructor() {
     super();
@@ -255,6 +279,7 @@ export class OpButton extends HTMLElement {
     root.appendChild(TEMPLATE.content.cloneNode(true));
     this.btn = root.querySelector('.btn')!;
     this.labels = root.querySelectorAll('.label');
+    this.savedText = root.querySelector('.saved-text')!;
     this.observer = new MutationObserver(() => this.syncLabel());
   }
 
@@ -274,17 +299,29 @@ export class OpButton extends HTMLElement {
     this.btn.removeEventListener('mousemove', this.onMove);
     this.btn.removeEventListener('mouseleave', this.onLeave);
     this.observer.disconnect();
+    if (this.resetTimer !== null) window.clearTimeout(this.resetTimer);
   }
 
   attributeChangedCallback(name: string): void {
     if (name === 'disabled') this.syncDisabled();
+    if (name === 'saved-label') this.syncLabel();
+  }
+
+  get savedLabel(): string {
+    return this.getAttribute('saved-label') || 'SAVED';
+  }
+
+  get resetMs(): number {
+    const raw = Number(this.getAttribute('reset-ms') ?? 1500);
+    return Math.max(400, Number.isFinite(raw) ? raw : 1500);
   }
 
   private syncLabel(): void {
-    const text = (this.textContent || '').trim() || 'SERIOUS';
+    const text = (this.textContent || '').trim() || 'SAVE';
     this.labels.forEach((el) => {
       el.textContent = text;
     });
+    this.savedText.textContent = this.savedLabel;
   }
 
   private syncDisabled(): void {
@@ -292,14 +329,14 @@ export class OpButton extends HTMLElement {
   }
 
   private onEnter = (): void => {
-    if (this.hasAttribute('disabled') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (this.isSaved || this.hasAttribute('disabled') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const rect = this.btn.getBoundingClientRect();
     fx.addMany(hoverTicks(rect.right - 12, rect.top + 10, { count: 3, radius: 14, color: '#141416' }));
     fx.addMany(hoverTicks(rect.left + 12, rect.bottom - 10, { count: 3, radius: 14, color: '#c92a2a' }));
   };
 
   private onMove = (e: MouseEvent): void => {
-    if (this.hasAttribute('disabled') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (this.isSaved || this.hasAttribute('disabled') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const rect = this.btn.getBoundingClientRect();
     const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
     const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
@@ -315,34 +352,53 @@ export class OpButton extends HTMLElement {
   private onClick = (): void => {
     if (this.hasAttribute('disabled')) return;
 
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) return;
+    // If already showing SAVED, clicking again snaps it back immediately
+    if (this.isSaved) {
+      this.resetState();
+      return;
+    }
 
-    fx.playPunch();
+    this.isSaved = true;
+    this.btn.classList.add('is-saved');
+    this.btn.style.setProperty('--mx', '0px');
+    this.btn.style.setProperty('--my', '0px');
+    this.dispatchEvent(new CustomEvent('save', { detail: { saved: true }, bubbles: true }));
 
-    // Restart rip-open shear animation
-    this.btn.classList.remove('is-ripping');
-    void this.btn.offsetWidth;
-    this.btn.classList.add('is-ripping');
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      fx.playPunch();
 
-    const rect = this.btn.getBoundingClientRect();
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
+      const rect = this.btn.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
 
-    // Clean high-contrast ink + hero-yellow diagonal slash + restrained shockwave & cracks
-    fx.add(
-      diagonalSlash(cx, cy, {
-        length: Math.max(rect.width * 1.48, 220),
-        angle: -0.34,
-        duration: 0.25,
-        color: '#141416',
-        coreColor: '#facc15',
-      }),
-    );
-    fx.add(shockwaveRing(cx, cy, { startRadius: 10, endRadius: 96, duration: 0.26, color: '#141416', lineWidth: 3.5 }));
-    fx.addMany(crackBolts(cx, cy, { count: 4, length: 58, duration: 0.2, color: '#141416' }));
-    fx.addMany(speedLines(cx, cy, { count: 8, minDist: 22, maxDist: 106, duration: 0.2 }));
+      // Clean diagonal blade slash + tight restrained shockwave & cracks
+      fx.add(
+        diagonalSlash(cx, cy, {
+          length: Math.max(rect.width * 1.45, 220),
+          angle: -0.34,
+          duration: 0.25,
+          color: '#141416',
+          coreColor: '#facc15',
+        }),
+      );
+      fx.add(shockwaveRing(cx, cy, { startRadius: 10, endRadius: 78, duration: 0.24, color: '#141416', lineWidth: 3.2 }));
+      fx.addMany(crackBolts(cx, cy, { count: 4, length: 50, duration: 0.2, color: '#141416' }));
+      fx.addMany(speedLines(cx, cy, { count: 7, minDist: 20, maxDist: 92, duration: 0.2 }));
+    }
+
+    if (this.resetTimer !== null) window.clearTimeout(this.resetTimer);
+    this.resetTimer = window.setTimeout(() => this.resetState(), this.resetMs);
   };
+
+  private resetState(): void {
+    if (this.resetTimer !== null) {
+      window.clearTimeout(this.resetTimer);
+      this.resetTimer = null;
+    }
+    this.isSaved = false;
+    this.btn.classList.remove('is-saved');
+    this.dispatchEvent(new CustomEvent('save', { detail: { saved: false }, bubbles: true }));
+  }
 }
 
 if (!customElements.get('op-button')) {

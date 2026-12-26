@@ -21,8 +21,6 @@ const dialReadout = document.getElementById('dial-readout');
 const tabsReadout = document.getElementById('tabs-readout');
 const holdReadout = document.getElementById('hold-readout');
 
-let hits = 0;
-
 toggle?.addEventListener('change', (e) => {
   const checked = (e as CustomEvent<{ checked: boolean }>).detail.checked;
   if (readout) {
@@ -31,10 +29,11 @@ toggle?.addEventListener('change', (e) => {
   }
 });
 
-button?.addEventListener('click', () => {
-  hits += 1;
+button?.addEventListener('save', (e) => {
+  const saved = (e as CustomEvent<{ saved: boolean }>).detail.saved;
   if (hitReadout) {
-    hitReadout.textContent = `HITS: ${hits}`;
+    hitReadout.textContent = saved ? 'SAVED!' : 'READY';
+    hitReadout.classList.toggle('is-serious', saved);
   }
 });
 
