@@ -1122,3 +1122,70 @@ export function miniFistStrike(tx: number, ty: number, angle: number): Particle[
 
   return out;
 }
+
+/**
+ * Bold directional manga wind-streaks + comic spark + mini afterimage ghost
+ * trailing behind a dragged slider thumb.
+ * dir = 1 when dragging right (trail streams left), -1 when dragging left.
+ */
+export function dragWindStreak(x: number, y: number, dir: 1 | -1, power = 0.5): Particle[] {
+  const out: Particle[] = [];
+
+  // 1. Crisp bold ink + hero-yellow + crimson speed streaks streaming behind the thumb
+  const count = power > 0.4 ? 3 : 2;
+  for (let i = 0; i < count; i++) {
+    const spreadY = (Math.random() - 0.5) * 26;
+    let px = x - dir * (16 + Math.random() * 8);
+    let py = y + spreadY;
+    const speed = 150 + power * 210;
+    const len = 22 + power * 28;
+    const dur = 0.22 + Math.random() * 0.08;
+    const color = i === 0 ? '#141416' : i === 1 ? '#facc15' : '#c92a2a';
+    let elapsed = 0;
+
+    out.push({
+      draw(ctx, dt) {
+        elapsed += dt;
+        const t = elapsed / dur;
+        if (t >= 1) return false;
+        px -= dir * speed * dt * (1 - t * 0.45);
+
+        ctx.globalAlpha = 1 - Math.pow(t, 1.3);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = Math.max(1.4, (3.6 + power * 1.6) * (1 - t * 0.6));
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(px - dir * len * (1 - t * 0.4), py);
+        ctx.stroke();
+        return true;
+      },
+    });
+  }
+
+  // 2. Trailing translucent afterimage capsule ghost!
+  let gElapsed = 0;
+  const gDur = 0.19;
+  const gx = x - dir * 8;
+  const gy = y;
+  out.push({
+    draw(ctx, dt) {
+      gElapsed += dt;
+      const t = gElapsed / gDur;
+      if (t >= 1) return false;
+
+      ctx.globalAlpha = (1 - t) * 0.48;
+      ctx.translate(gx - dir * t * 14, gy);
+      ctx.fillStyle = power > 0.7 ? '#facc15' : '#c92a2a';
+      ctx.strokeStyle = '#141416';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(-22, -14, 44, 28, 14);
+      ctx.fill();
+      ctx.stroke();
+      return true;
+    },
+  });
+
+  return out;
+}

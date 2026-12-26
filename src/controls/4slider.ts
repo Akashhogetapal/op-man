@@ -18,9 +18,11 @@
 
 import {
   crackBolts,
+  dragWindStreak,
   fx,
   hoverTicks,
   shockwaveRing,
+  smokePuffs,
   speedLines,
 } from '../core/fx';
 
@@ -259,9 +261,12 @@ export class OpDial extends HTMLElement {
   private springRaf: number | null = null;
   private lastSpringTime = 0;
 
-  // Track drag velocity for subtle tilt + speed ticks
+  // Track drag velocity for dynamic tilt, squash-stretch & trailing wind streaks
   private tiltDeg = 0;
+  private stretchX = 1;
   private lastClientX = 0;
+  private lastSparkTime = 0;
+  private wasMin = false;
 
   constructor() {
     super();
@@ -346,9 +351,11 @@ export class OpDial extends HTMLElement {
     const fillD = `M ${PAD_X} ${MID_Y} Q ${p1x.toFixed(1)} ${p1y.toFixed(1)} ${endPt.x.toFixed(1)} ${endPt.y.toFixed(1)}`;
     this.fillPath.setAttribute('d', fillD);
 
-    // Position chunky capsule thumb dead-center on the bent curve (pixel-perfect for 1, 2, or 3 digits)
-    const scale = this.dragging ? 1.1 : 1;
-    this.thumb.style.transform = `translate3d(${endPt.x.toFixed(1)}px, ${endPt.y.toFixed(1)}px, 0) translate(-50%, -50%) rotate(${this.tiltDeg.toFixed(1)}deg) scale(${scale})`;
+    // Position chunky capsule thumb dead-center on the bent curve with live velocity stretch!
+    const baseScale = this.dragging ? 1.1 : 1;
+    const sx = baseScale * this.stretchX;
+    const sy = baseScale / Math.sqrt(this.stretchX);
+    this.thumb.style.transform = `translate3d(${endPt.x.toFixed(1)}px, ${endPt.y.toFixed(1)}px, 0) translate(-50%, -50%) rotate(${this.tiltDeg.toFixed(1)}deg) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
     this.thumb.textContent = String(v);
 
     this.stage.classList.toggle('is-max', isMax);
@@ -373,10 +380,11 @@ export class OpDial extends HTMLElement {
     this.bendVel = (this.bendVel + force * dt) * Math.exp(-damping * dt);
     this.bendY += this.bendVel * dt;
 
-    // Smoothly decay tilt toward 0 when idle
+    // Smoothly decay tilt & velocity stretch toward rest
     if (!this.dragging) {
       this.tiltDeg *= Math.exp(-14 * dt);
     }
+    this.stretchX += (1 - this.stretchX) * Math.min(1, dt * 16);
 
     this.renderGeometry();
 
@@ -384,12 +392,14 @@ export class OpDial extends HTMLElement {
       !this.dragging &&
       Math.abs(this.bendY - this.bendTarget) < 0.15 &&
       Math.abs(this.bendVel) < 0.4 &&
-      Math.abs(this.tiltDeg) < 0.15;
+      Math.abs(this.tiltDeg) < 0.15 &&
+      Math.abs(this.stretchX - 1) < 0.005;
 
     if (settled) {
       this.bendY = this.bendTarget;
       this.bendVel = 0;
       this.tiltDeg = 0;
+      this.stretchX = 1;
       this.renderGeometry();
       this.springRaf = null;
     } else {
@@ -409,10 +419,24 @@ export class OpDial extends HTMLElement {
     const dy = ry - MID_Y;
     this.bendTarget = Math.max(-22, Math.min(22, dy * 0.72));
 
-    // Dynamic lean angle from horizontal drag speed
+    // Dynamic lean angle + velocity stretch from horizontal drag speed
     const vx = clientX - this.lastClientX;
     this.lastClientX = clientX;
-    this.tiltDeg = Math.max(-14, Math.min(14, vx * 0.65));
+    this.tiltDeg = Math.max(-15, Math.min(15, vx * 0.7));
+    const speedMag = Math.min(1, Math.abs(vx) / 18);
+    this.stretchX = 1 + speedMag * 0.22;
+
+    // Live visible trailing afterimage capsule + bold manga wind-streaks at ANY drag speed!
+    const now = performance.now();
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduced && Math.abs(vx) > 0.6 && now - this.lastSparkTime > 28) {
+      this.lastSparkTime = now;
+      const thumbRect = this.thumb.getBoundingClientRect();
+      const tx = thumbRect.left + thumbRect.width / 2;
+      const ty = thumbRect.top + thumbRect.height / 2;
+      const dir: 1 | -1 = vx > 0 ? 1 : -1;
+      fx.addMany(dragWindStreak(tx, ty, dir, Math.max(speedMag, nextVal / 100)));
+    }
 
     this.ensureSpringLoop();
 
@@ -423,11 +447,33 @@ export class OpDial extends HTMLElement {
       const bucket = Math.floor(this.value / 10);
       if (this.value === 100 && !this.wasMax) {
         this.triggerMaxImpact();
+      } else if (this.value === 0 && !this.wasMin) {
+        // Soft cartoon smoke puffs when slamming back to 0!
+        if (!reduced) {
+          fx.playPuff();
+          const lx = rect.left + (PAD_X / W) * rect.width;
+          const ly = rect.top + (MID_Y / H) * rect.height;
+          fx.addMany(smokePuffs(lx, ly, 5));
+        }
       } else if (bucket !== this.lastBucket) {
         fx.playTick(this.value / 100);
+        // Visible crisp notch shockwave ring on every 10% step crossed!
+        if (!reduced) {
+          const thumbRect = this.thumb.getBoundingClientRect();
+          fx.add(
+            shockwaveRing(thumbRect.left + thumbRect.width / 2, thumbRect.top + thumbRect.height / 2, {
+              startRadius: 10,
+              endRadius: 30,
+              duration: 0.18,
+              color: nextVal >= 70 ? '#c92a2a' : '#141416',
+              lineWidth: 2.2,
+            }),
+          );
+        }
       }
       this.lastBucket = bucket;
       this.wasMax = this.value === 100;
+      this.wasMin = this.value === 0;
     }
   }
 

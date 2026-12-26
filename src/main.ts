@@ -8,6 +8,7 @@ import './controls/6hold';
 import './controls/7input';
 import './controls/8toast';
 import './controls/9copy';
+import './controls/10progress';
 import { atomicSlash, fx, hoverTicks, miniFistStrike, shockwaveRing, smokePuffs, speedLines } from './core/fx';
 
 const toggle = document.getElementById('demo-toggle');
@@ -19,6 +20,7 @@ const hold = document.getElementById('demo-hold');
 const input = document.getElementById('demo-input');
 const toast = document.getElementById('demo-toast');
 const copy = document.getElementById('demo-copy');
+const progress = document.getElementById('demo-progress');
 const soundBtn = document.getElementById('sound-btn');
 const readout = document.getElementById('state-readout');
 const hitReadout = document.getElementById('hit-readout');
@@ -29,6 +31,7 @@ const holdReadout = document.getElementById('hold-readout');
 const inputReadout = document.getElementById('input-readout');
 const toastReadout = document.getElementById('toast-readout');
 const copyReadout = document.getElementById('copy-readout');
+const progressReadout = document.getElementById('progress-readout');
 
 toggle?.addEventListener('change', (e) => {
   const checked = (e as CustomEvent<{ checked: boolean }>).detail.checked;
@@ -104,6 +107,20 @@ copy?.addEventListener('copy', () => {
       copyReadout.textContent = 'READY';
       copyReadout.classList.remove('is-serious');
     }, 1350);
+  }
+});
+
+progress?.addEventListener('click', () => {
+  if (progressReadout) {
+    progressReadout.textContent = 'SURGING...';
+    progressReadout.classList.remove('is-serious');
+  }
+});
+
+progress?.addEventListener('done', () => {
+  if (progressReadout) {
+    progressReadout.textContent = 'DONE · CLICK TO REPLAY';
+    progressReadout.classList.add('is-serious');
   }
 });
 
