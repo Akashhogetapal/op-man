@@ -181,6 +181,55 @@ TEMPLATE.innerHTML = /* html */ `
       clip-path: polygon(0 78%, 100% 24%, 100% 100%, 0 100%);
     }
 
+    /* Resting "hit me" cue: pre-scored diagonal golden cut seam + corner tension ticks */
+    .cut-seam {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+      transition: opacity 150ms ease;
+    }
+
+    .cut-seam line {
+      stroke: #facc15;
+      stroke-width: 1.6;
+      stroke-dasharray: 5 5;
+      opacity: 0.65;
+    }
+
+    .btn:hover .cut-seam line {
+      opacity: 1;
+      stroke-dashoffset: -10;
+      transition: stroke-dashoffset 260ms linear, opacity 140ms ease;
+    }
+
+    .btn.is-saved .cut-seam {
+      opacity: 0;
+    }
+
+    .idle-ticks {
+      position: absolute;
+      top: -9px;
+      right: -10px;
+      width: 18px;
+      height: 18px;
+      pointer-events: none;
+      z-index: 3;
+      animation: ticks-pulse 2.2s ease-in-out infinite;
+    }
+
+    .btn.is-saved .idle-ticks {
+      opacity: 0;
+      animation: none;
+    }
+
+    @keyframes ticks-pulse {
+      0%, 70%, 100% { transform: scale(0.92); opacity: 0.55; }
+      85%           { transform: scale(1.14); opacity: 1; }
+    }
+
     /* Hover micro-shear tension coil (only when not currently in SAVED state) */
     .btn:not(.is-saved):hover .half {
       background: #dc2626;
@@ -258,6 +307,15 @@ TEMPLATE.innerHTML = /* html */ `
 
     <span class="half top"><span class="label">SAVE</span></span>
     <span class="half bottom" aria-hidden="true"><span class="label">SAVE</span></span>
+
+    <!-- Pre-scored diagonal blade seam + subtle manga "hit me" corner ticks -->
+    <svg class="cut-seam" viewBox="0 0 168 52" preserveAspectRatio="none" aria-hidden="true">
+      <line x1="0" y1="40.5" x2="168" y2="12.5" />
+    </svg>
+    <svg class="idle-ticks" viewBox="0 0 18 18" aria-hidden="true">
+      <line x1="3" y1="11" x2="9" y2="3" stroke="#c92a2a" stroke-width="2.2" stroke-linecap="round" />
+      <line x1="8" y1="14" x2="15" y2="8" stroke="#141416" stroke-width="2.2" stroke-linecap="round" />
+    </svg>
   </button>
 `;
 
@@ -312,8 +370,17 @@ export class OpButton extends HTMLElement {
   }
 
   get resetMs(): number {
-    const raw = Number(this.getAttribute('reset-ms') ?? 1500);
-    return Math.max(400, Number.isFinite(raw) ? raw : 1500);
+    const raw = Number(this.getAttribute('reset-ms') ?? 2600);
+    return Math.max(400, Number.isFinite(raw) ? raw : 2600);
+  }
+
+  public reset(): void {
+    this.resetState();
+  }
+
+  public replay(): void {
+    this.resetState();
+    window.requestAnimationFrame(() => this.onClick());
   }
 
   private syncLabel(): void {

@@ -113,6 +113,16 @@ TEMPLATE.innerHTML = /* html */ `
       transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
+    @keyframes finger-idle-coil {
+      0%, 74%, 100% { transform: translate3d(0, -50%, 0) rotate(-6deg); }
+      84%           { transform: translate3d(-3.5px, -50%, 0) rotate(-15deg); }
+      92%           { transform: translate3d(1.5px, -50%, 0) rotate(-4deg); }
+    }
+
+    .wrap:not(.is-charging):not(.is-flicked):not(:hover) .hand:not(.is-snapping) {
+      animation: finger-idle-coil 2.6s ease-in-out infinite;
+    }
+
     .wrap:not(.is-charging):not(.is-flicked):hover .hand {
       transform: translate3d(4px, -50%, 0) rotate(-14deg) scale(1.06);
     }
@@ -526,7 +536,11 @@ export class OpHold extends HTMLElement {
     }
 
     if (this.resetTimer !== null) window.clearTimeout(this.resetTimer);
-    this.resetTimer = window.setTimeout(() => this.resetControl(), 1600);
+    this.resetTimer = window.setTimeout(() => this.resetControl(), 2400);
+  }
+
+  public reset(): void {
+    this.resetControl();
   }
 
   private resetControl(): void {
@@ -539,6 +553,7 @@ export class OpHold extends HTMLElement {
     this.card.classList.remove('is-flying');
     this.hand.classList.remove('is-snapping');
     this.renderCharge();
+    this.dispatchEvent(new CustomEvent('reset', { bubbles: true }));
   }
 
   private onDown = (e: PointerEvent): void => {

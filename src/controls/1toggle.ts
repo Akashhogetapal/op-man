@@ -114,6 +114,17 @@ TEMPLATE.innerHTML = /* html */ `
       box-shadow: 7px 7px 0 #facc15;
     }
 
+    /* Idle "hit me" breathing tension on the coiled fist when OFF */
+    @keyframes fist-idle-bob {
+      0%, 76%, 100% { transform: translate3d(0, -50%, 0) rotate(0deg); }
+      84%           { transform: translate3d(-3px, -50%, 0) scale(0.96, 1.04) rotate(-7deg); }
+      92%           { transform: translate3d(2px, -50%, 0) scale(1.03, 0.98) rotate(2deg); }
+    }
+
+    :host(:not([checked])) .knob:not(.is-returning):not(.is-punching) {
+      animation: fist-idle-bob 2.8s ease-in-out infinite;
+    }
+
     /* Subtle hover charge-up tension vibration on the coiled fist */
     @keyframes fist-charge {
       0%, 100% { transform: translate3d(-5px, -50%, 0) scale(0.94, 1.06) rotate(-11deg); }
@@ -122,6 +133,66 @@ TEMPLATE.innerHTML = /* html */ `
 
     :host(:not([checked])) .track:hover .knob {
       animation: fist-charge 180ms ease-in-out infinite;
+    }
+
+    /* Unmistakable in-track state labels + right-wall impact target cue */
+    .mode-label {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      font-family: "Archivo Black", "Impact", "Arial Black", system-ui, sans-serif;
+      font-size: 0.62rem;
+      letter-spacing: 0.08em;
+      pointer-events: none;
+      transition: opacity 120ms ease, transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 1;
+    }
+
+    .mode-normal {
+      right: 13px;
+      color: #141416;
+      opacity: 0.82;
+    }
+
+    .mode-serious {
+      left: 13px;
+      color: #ffffff;
+      text-shadow: 1.5px 1.5px 0 #141416;
+      opacity: 0;
+      transform: translateY(-50%) translateX(-6px);
+    }
+
+    :host([checked]) .mode-normal {
+      opacity: 0;
+      transform: translateY(-50%) translateX(6px);
+    }
+
+    :host([checked]) .mode-serious {
+      opacity: 1;
+      transform: translateY(-50%) translateX(0);
+    }
+
+    /* Tiny crimson bullseye notch on right inner wall when OFF ("punch here!") */
+    .impact-target {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      width: 4px;
+      height: 16px;
+      border-radius: 2px;
+      background: #c92a2a;
+      transform: translateY(-50%);
+      opacity: 0.45;
+      pointer-events: none;
+      transition: opacity 120ms ease;
+    }
+
+    .track:hover .impact-target {
+      opacity: 0.9;
+    }
+
+    :host([checked]) .impact-target {
+      opacity: 0;
     }
 
     :host([checked]) .track:hover .knob {
@@ -288,6 +359,9 @@ TEMPLATE.innerHTML = /* html */ `
 
   <button class="track" type="button" role="switch" aria-checked="false">
     <span class="glint-mask" aria-hidden="true"></span>
+    <span class="mode-label mode-normal" aria-hidden="true">NORMAL</span>
+    <span class="mode-label mode-serious" aria-hidden="true">SERIOUS</span>
+    <span class="impact-target" aria-hidden="true"></span>
     <span class="trail" aria-hidden="true"></span>
 
     <!-- Crisp comic fracture lines etched into the right wall -->

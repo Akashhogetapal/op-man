@@ -9,7 +9,7 @@ import './controls/7input';
 import './controls/8toast';
 import './controls/9copy';
 import './controls/10progress';
-import { atomicSlash, fx, hoverTicks, miniFistStrike, shockwaveRing, smokePuffs, speedLines } from './core/fx';
+import { atomicSlash, clickMangaCrack, fx, hoverTicks, miniFistStrike, shockwaveRing, smokePuffs, speedLines } from './core/fx';
 
 const toggle = document.getElementById('demo-toggle');
 const button = document.getElementById('demo-button');
@@ -33,11 +33,18 @@ const toastReadout = document.getElementById('toast-readout');
 const copyReadout = document.getElementById('copy-readout');
 const progressReadout = document.getElementById('progress-readout');
 
+const replayButtonBtn = document.getElementById('replay-button');
+const resetDialBtn = document.getElementById('reset-dial') as HTMLButtonElement | null;
+const resetHoldBtn = document.getElementById('reset-hold') as HTMLButtonElement | null;
+const replayToastBtn = document.getElementById('replay-toast');
+const replayCopyBtn = document.getElementById('replay-copy');
+const replayProgressBtn = document.getElementById('replay-progress');
+
 toggle?.addEventListener('change', (e) => {
   const checked = (e as CustomEvent<{ checked: boolean }>).detail.checked;
   if (readout) {
-    readout.textContent = checked ? 'SERIOUS' : 'NORMAL';
-    readout.classList.toggle('is-serious', checked);
+    readout.querySelector('[data-mode="normal"]')?.classList.toggle('is-active', !checked);
+    readout.querySelector('[data-mode="serious"]')?.classList.toggle('is-active', checked);
   }
 });
 
@@ -47,13 +54,18 @@ button?.addEventListener('save', (e) => {
     hitReadout.textContent = saved ? 'SAVED!' : 'READY';
     hitReadout.classList.toggle('is-serious', saved);
   }
+  replayButtonBtn?.classList.toggle('is-hot', saved);
+});
+
+replayButtonBtn?.addEventListener('click', () => {
+  (button as (HTMLElement & { replay?: () => void }) | null)?.replay?.();
 });
 
 checkbox?.addEventListener('change', (e) => {
   const checked = (e as CustomEvent<{ checked: boolean }>).detail.checked;
   if (checkReadout) {
-    checkReadout.textContent = checked ? 'CHECKED' : 'UNCHECKED';
-    checkReadout.classList.toggle('is-serious', checked);
+    checkReadout.querySelector('[data-mode="off"]')?.classList.toggle('is-active', !checked);
+    checkReadout.querySelector('[data-mode="on"]')?.classList.toggle('is-active', checked);
   }
 });
 
@@ -63,6 +75,19 @@ dial?.addEventListener('input', (e) => {
     dialReadout.textContent = val >= 100 ? 'MAX' : `${val}%`;
     dialReadout.classList.toggle('is-serious', val >= 100);
   }
+  if (resetDialBtn) {
+    resetDialBtn.hidden = val === 40;
+  }
+});
+
+resetDialBtn?.addEventListener('click', () => {
+  dial?.setAttribute('value', '40');
+  if (dialReadout) {
+    dialReadout.textContent = '40%';
+    dialReadout.classList.remove('is-serious');
+  }
+  resetDialBtn.hidden = true;
+  fx.playTick(0.4);
 });
 
 tabs?.addEventListener('change', (e) => {
@@ -79,6 +104,19 @@ hold?.addEventListener('detonate', (e) => {
     holdReadout.textContent = `DELETED ×${count}`;
     holdReadout.classList.add('is-serious');
   }
+  if (resetHoldBtn) resetHoldBtn.hidden = false;
+});
+
+hold?.addEventListener('reset', () => {
+  if (holdReadout) {
+    holdReadout.textContent = 'READY';
+    holdReadout.classList.remove('is-serious');
+  }
+  if (resetHoldBtn) resetHoldBtn.hidden = true;
+});
+
+resetHoldBtn?.addEventListener('click', () => {
+  (hold as (HTMLElement & { reset?: () => void }) | null)?.reset?.();
 });
 
 input?.addEventListener('op-submit', (e) => {
@@ -97,17 +135,27 @@ toast?.addEventListener('toast', (e) => {
   }
 });
 
+replayToastBtn?.addEventListener('click', () => {
+  (toast as (HTMLElement & { replay?: () => void }) | null)?.replay?.();
+});
+
 let copyResetTimer: number | null = null;
 copy?.addEventListener('copy', () => {
   if (copyReadout) {
     copyReadout.textContent = 'COPIED!';
     copyReadout.classList.add('is-serious');
+    replayCopyBtn?.classList.add('is-hot');
     if (copyResetTimer !== null) window.clearTimeout(copyResetTimer);
     copyResetTimer = window.setTimeout(() => {
       copyReadout.textContent = 'READY';
       copyReadout.classList.remove('is-serious');
-    }, 1350);
+      replayCopyBtn?.classList.remove('is-hot');
+    }, 1800);
   }
+});
+
+replayCopyBtn?.addEventListener('click', () => {
+  (copy as (HTMLElement & { replay?: () => void }) | null)?.replay?.();
 });
 
 progress?.addEventListener('click', () => {
@@ -115,16 +163,27 @@ progress?.addEventListener('click', () => {
     progressReadout.textContent = 'SURGING...';
     progressReadout.classList.remove('is-serious');
   }
+  replayProgressBtn?.classList.remove('is-hot');
 });
 
 progress?.addEventListener('done', () => {
   if (progressReadout) {
-    progressReadout.textContent = 'DONE · CLICK TO REPLAY';
+    progressReadout.textContent = 'ESPER MAX!';
     progressReadout.classList.add('is-serious');
   }
+  replayProgressBtn?.classList.add('is-hot');
 });
 
-const sfxLabel = soundBtn?.querySelector('.sfx-label');
+replayProgressBtn?.addEventListener('click', () => {
+  if (progressReadout) {
+    progressReadout.textContent = 'CHARGING';
+    progressReadout.classList.remove('is-serious');
+  }
+  replayProgressBtn.classList.remove('is-hot');
+  (progress as (HTMLElement & { startRun?: (silent?: boolean) => void }) | null)?.startRun?.(false);
+});
+
+const sfxPill = soundBtn?.querySelector('.sfx-pill');
 const logo = document.querySelector<HTMLElement>('.op-logo');
 const headerRail = document.getElementById('header-rail');
 const railInk = document.getElementById('rail-ink');
@@ -414,17 +473,172 @@ if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
   });
 }
 
-// Global site-wide manga click effect — clicking anywhere on the page snaps a tight ink/crimson/yellow burst!
-if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+// Global 60fps Manga Lock-On Kinetic Cursor + Paper-Crack Click Effect!
+if (
+  !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
+  window.matchMedia('(pointer: fine)').matches
+) {
+  document.documentElement.classList.add('has-op-cursor');
+
+  // Pierce Shadow DOM of all 10 custom elements so OS cursor never flashes back over controls
+  try {
+    const hideCursorSheet = new CSSStyleSheet();
+    hideCursorSheet.replaceSync('*, *::before, *::after { cursor: none !important; }');
+    document.querySelectorAll('*').forEach((el) => {
+      if (el.shadowRoot) {
+        el.shadowRoot.adoptedStyleSheets = [...el.shadowRoot.adoptedStyleSheets, hideCursorSheet];
+      }
+    });
+  } catch {
+    // Fallback gracefully if adoptedStyleSheets is unavailable
+  }
+
+  const coreEl = document.createElement('div');
+  coreEl.className = 'op-cursor-core';
+  coreEl.innerHTML = `
+    <svg class="cursor-fist" viewBox="0 0 28 28" aria-hidden="true">
+      <!-- Wrist cuff -->
+      <rect x="2" y="10" width="5" height="9" rx="2" fill="#7f1d1d" stroke="#141416" stroke-width="2.2"/>
+      <rect x="5.5" y="9.5" width="3" height="10" rx="1" fill="#facc15" stroke="#141416" stroke-width="1.8"/>
+      <!-- Main crimson hero glove -->
+      <path d="M8 9.2 Q8 5.2 13 5.2 L20.5 5.2 Q26 5.2 26 11.2 L26 17.8 Q26 23.8 20 23.8 L13 23.8 Q8 23.8 8 19.8 Z"
+            fill="#c92a2a" stroke="#141416" stroke-width="2.3" stroke-linejoin="round"/>
+      <!-- Bottom glove shading -->
+      <path d="M9.5 18.5 Q15 21.5 24 18.5 L24 19.8 Q23 22.4 19.5 22.4 L13 22.4 Q9.5 22.4 9.5 19.8 Z" fill="#8c1d22"/>
+      <!-- Knuckle ridges -->
+      <path d="M20.5 9 L20.5 13.2 M20.5 15.8 L20.5 20" stroke="#141416" stroke-width="1.9" stroke-linecap="round"/>
+      <!-- Tucked thumb -->
+      <path d="M10.5 17 Q13.8 14 18 15.8 Q19.8 17 18.4 20 Q14.8 21.6 10.5 19.4 Z"
+            fill="#c92a2a" stroke="#141416" stroke-width="1.9" stroke-linejoin="round"/>
+      <!-- White comic highlight -->
+      <path d="M11.5 8.2 Q16 7.5 19 8.6" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" opacity="0.92"/>
+    </svg>
+    <span class="cursor-ibeam" aria-hidden="true"></span>
+  `;
+
+  const bracketsEl = document.createElement('div');
+  bracketsEl.className = 'op-cursor-brackets';
+  bracketsEl.innerHTML = `
+    <svg viewBox="0 0 36 36" aria-hidden="true">
+      <path class="bk-ink" d="M3 11 L3 3 L11 3 M25 3 L33 3 L33 11 M33 25 L33 33 L25 33 M11 33 L3 33 L3 25"/>
+      <rect class="bk-accent" x="16" y="1" width="4" height="4" rx="0.5"/>
+      <rect class="bk-accent" x="16" y="31" width="4" height="4" rx="0.5"/>
+    </svg>
+  `;
+
+  document.body.appendChild(bracketsEl);
+  document.body.appendChild(coreEl);
+
+  let targetX = -100;
+  let targetY = -100;
+  let ringX = -100;
+  let ringY = -100;
+  let visible = false;
+  let rafRunning = false;
+
+  const INTERACTIVE_SEL =
+    'button, a, [role="button"], [role="switch"], [role="tab"], [role="checkbox"], .op-logo, .header-rail, op-toggle, op-button, op-checkbox, op-dial, op-tabs, op-hold, op-input, op-toast, op-copy, op-progress';
+
+  const updateHoverState = (e: PointerEvent | MouseEvent) => {
+    const path = e.composedPath();
+    let isText = false;
+    let isInteractive = false;
+
+    for (const node of path) {
+      if (!(node instanceof Element)) continue;
+      const tag = node.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') {
+        isText = true;
+        break;
+      }
+      if (node.matches(INTERACTIVE_SEL)) {
+        isInteractive = true;
+      }
+    }
+
+    coreEl.classList.toggle('is-text', isText);
+    bracketsEl.classList.toggle('is-text', isText);
+    coreEl.classList.toggle('is-hover', !isText && isInteractive);
+    bracketsEl.classList.toggle('is-hover', !isText && isInteractive);
+  };
+
+  const tickCursor = () => {
+    const dx = targetX - ringX;
+    const dy = targetY - ringY;
+    ringX += dx * 0.24;
+    ringY += dy * 0.24;
+
+    const speed = Math.min(28, Math.hypot(dx, dy));
+    const stretch = 1 + speed * 0.012;
+    const squash = 1 / Math.sqrt(stretch);
+    const angle = speed > 1.5 ? (Math.atan2(dy, dx) * 180) / Math.PI : 0;
+
+    bracketsEl.style.transform = `translate3d(${ringX.toFixed(1)}px, ${ringY.toFixed(1)}px, 0) rotate(${angle.toFixed(1)}deg) scale(${stretch.toFixed(3)}, ${squash.toFixed(3)})`;
+
+    if (Math.abs(dx) > 0.15 || Math.abs(dy) > 0.15) {
+      requestAnimationFrame(tickCursor);
+    } else {
+      bracketsEl.style.transform = `translate3d(${targetX.toFixed(1)}px, ${targetY.toFixed(1)}px, 0)`;
+      rafRunning = false;
+    }
+  };
+
+  window.addEventListener(
+    'pointermove',
+    (e) => {
+      targetX = e.clientX;
+      targetY = e.clientY;
+      coreEl.style.transform = `translate3d(${targetX.toFixed(1)}px, ${targetY.toFixed(1)}px, 0)`;
+
+      if (!visible) {
+        visible = true;
+        ringX = targetX;
+        ringY = targetY;
+        coreEl.classList.add('is-visible');
+        bracketsEl.classList.add('is-visible');
+      }
+
+      updateHoverState(e);
+
+      if (!rafRunning) {
+        rafRunning = true;
+        requestAnimationFrame(tickCursor);
+      }
+    },
+    { passive: true },
+  );
+
+  document.addEventListener('pointerleave', () => {
+    visible = false;
+    coreEl.classList.remove('is-visible');
+    bracketsEl.classList.remove('is-visible');
+  });
+
   window.addEventListener(
     'pointerdown',
     (e) => {
       if (e.button !== 0) return;
-      const x = e.clientX;
-      const y = e.clientY;
-      fx.add(shockwaveRing(x, y, { startRadius: 3, endRadius: 26, duration: 0.19, color: '#141416', lineWidth: 2.2 }));
-      fx.add(shockwaveRing(x, y, { startRadius: 2, endRadius: 16, duration: 0.15, color: '#c92a2a', lineWidth: 1.8, delay: 0.02 }));
-      fx.addMany(hoverTicks(x, y, { count: 4, radius: 7, color: '#141416' }));
+      coreEl.classList.add('is-down');
+      bracketsEl.classList.add('is-down');
+      fx.addMany(clickMangaCrack(e.clientX, e.clientY));
+    },
+    { passive: true },
+  );
+
+  window.addEventListener(
+    'pointerup',
+    () => {
+      coreEl.classList.remove('is-down');
+      bracketsEl.classList.remove('is-down');
+    },
+    { passive: true },
+  );
+} else if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  window.addEventListener(
+    'pointerdown',
+    (e) => {
+      if (e.button !== 0) return;
+      fx.addMany(clickMangaCrack(e.clientX, e.clientY));
     },
     { passive: true },
   );
@@ -439,8 +653,13 @@ try {
   fx.muted = false;
 }
 
-if (sfxLabel) sfxLabel.textContent = fx.muted ? 'SFX: OFF' : 'SFX: ON';
-soundBtn?.setAttribute('aria-pressed', String(fx.muted));
+const syncSfxBtn = () => {
+  const isLive = !fx.muted;
+  if (sfxPill) sfxPill.textContent = isLive ? 'ON' : 'OFF';
+  soundBtn?.setAttribute('aria-pressed', String(isLive));
+};
+
+syncSfxBtn();
 
 soundBtn?.addEventListener('mouseenter', () => {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -455,8 +674,7 @@ soundBtn?.addEventListener('click', () => {
   } catch {
     // Ignore storage errors in private browsing
   }
-  if (sfxLabel) sfxLabel.textContent = fx.muted ? 'SFX: OFF' : 'SFX: ON';
-  soundBtn.setAttribute('aria-pressed', String(fx.muted));
+  syncSfxBtn();
 
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 

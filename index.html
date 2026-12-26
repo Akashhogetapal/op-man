@@ -20,7 +20,7 @@
           </h1>
           <p class="subtitle">Zero-dependency manga impact VFX web components.</p>
         </div>
-        <button id="sound-btn" type="button" class="sfx-core" aria-pressed="false" aria-label="Toggle sound effects">
+        <button id="sound-btn" type="button" class="sfx-core" aria-pressed="true" aria-label="Toggle sound effects">
           <span class="sfx-inner">
             <span class="core-ring" aria-hidden="true">
               <span class="core-dot"></span>
@@ -28,7 +28,8 @@
             <span class="eq" aria-hidden="true">
               <span></span><span></span><span></span>
             </span>
-            <span class="sfx-label">SFX: ON</span>
+            <span class="sfx-word">SFX</span>
+            <span class="sfx-pill">ON</span>
           </span>
         </button>
         <div class="header-rail" id="header-rail" aria-hidden="true">
@@ -47,13 +48,19 @@
           <div class="card-head">
             <span class="badge">#01</span>
             <span class="card-title">Fist Punch Toggle</span>
+            <span class="verb-tag">CLICK</span>
           </div>
+          <p class="card-cue"><span class="cue-arrow" aria-hidden="true">▸</span>Click to punch between Normal &amp; Serious</p>
           <div class="card-stage">
             <op-toggle id="demo-toggle"></op-toggle>
           </div>
           <div class="card-foot">
             <span class="card-file">1toggle.ts</span>
-            <span class="hint" id="state-readout">NORMAL</span>
+            <span class="dual-state" id="state-readout">
+              <span class="ds-pill is-active" data-mode="normal">NORMAL</span>
+              <span class="ds-sep">/</span>
+              <span class="ds-pill" data-mode="serious">SERIOUS</span>
+            </span>
           </div>
         </article>
 
@@ -62,13 +69,18 @@
           <div class="card-head">
             <span class="badge">#02</span>
             <span class="card-title">Slash-Save Button</span>
+            <span class="verb-tag">SLASH</span>
           </div>
+          <p class="card-cue"><span class="cue-arrow" aria-hidden="true">▸</span>Click to slice open &amp; stamp saved</p>
           <div class="card-stage">
             <op-button id="demo-button" saved-label="SAVED">SAVE</op-button>
           </div>
           <div class="card-foot">
             <span class="card-file">2button.ts</span>
-            <span class="hint" id="hit-readout">READY</span>
+            <span class="foot-actions">
+              <button type="button" class="replay-btn" id="replay-button" title="Replay slash-save">↻ Replay</button>
+              <span class="hint" id="hit-readout">READY</span>
+            </span>
           </div>
         </article>
 
@@ -77,13 +89,19 @@
           <div class="card-head">
             <span class="badge">#03</span>
             <span class="card-title">Impact Checkbox</span>
+            <span class="verb-tag">STAMP</span>
           </div>
+          <p class="card-cue"><span class="cue-arrow" aria-hidden="true">▸</span>Click to slam stamp &amp; break limiter</p>
           <div class="card-stage">
-            <op-checkbox id="demo-checkbox">LIMITER OFF</op-checkbox>
+            <op-checkbox id="demo-checkbox" unchecked-label="LIMITER: LOCKED" checked-label="LIMITER: BROKEN!">LIMITER</op-checkbox>
           </div>
           <div class="card-foot">
             <span class="card-file">3checkbox.ts</span>
-            <span class="hint" id="check-readout">UNCHECKED</span>
+            <span class="dual-state" id="check-readout">
+              <span class="ds-pill is-active" data-mode="off">LOCKED</span>
+              <span class="ds-sep">/</span>
+              <span class="ds-pill" data-mode="on">BROKEN!</span>
+            </span>
           </div>
         </article>
 
@@ -92,13 +110,18 @@
           <div class="card-head">
             <span class="badge">#04</span>
             <span class="card-title">Elastic Power Slider</span>
+            <span class="verb-tag">DRAG</span>
           </div>
+          <p class="card-cue"><span class="cue-arrow" aria-hidden="true">▸</span>Drag left or right to bend &amp; charge power</p>
           <div class="card-stage">
             <op-dial id="demo-dial" value="40"></op-dial>
           </div>
           <div class="card-foot">
             <span class="card-file">4slider.ts</span>
-            <span class="hint" id="dial-readout">40%</span>
+            <span class="foot-actions">
+              <button type="button" class="replay-btn" id="reset-dial" hidden title="Reset slider to 40%">↺ Reset</button>
+              <span class="hint" id="dial-readout">40%</span>
+            </span>
           </div>
         </article>
 
@@ -107,7 +130,9 @@
           <div class="card-head">
             <span class="badge">#05</span>
             <span class="card-title">Sonic Dash Tabs</span>
+            <span class="verb-tag">DASH</span>
           </div>
+          <p class="card-cue"><span class="cue-arrow" aria-hidden="true">▸</span>Click another tab to supersonic dash</p>
           <div class="card-stage">
             <op-tabs id="demo-tabs" tabs="NORMAL,SERIOUS,MAX"></op-tabs>
           </div>
@@ -122,13 +147,18 @@
           <div class="card-head">
             <span class="badge">#06</span>
             <span class="card-title">Saitama Flick Delete</span>
+            <span class="verb-tag verb-tag--hot">HOLD</span>
           </div>
+          <p class="card-cue"><span class="cue-arrow" aria-hidden="true">▸</span>Press &amp; hold to 100% to flick off-screen</p>
           <div class="card-stage">
             <op-hold id="demo-hold" label="HOLD TO DELETE" broken-label="DELETED"></op-hold>
           </div>
           <div class="card-foot">
             <span class="card-file">6hold.ts</span>
-            <span class="hint" id="hold-readout">READY</span>
+            <span class="foot-actions">
+              <button type="button" class="replay-btn is-hot" id="reset-hold" hidden title="Restore flicked card">↺ Restore</button>
+              <span class="hint" id="hold-readout">READY</span>
+            </span>
           </div>
         </article>
 
@@ -137,7 +167,9 @@
           <div class="card-head">
             <span class="badge">#07</span>
             <span class="card-title">Impact Input</span>
+            <span class="verb-tag">TYPE</span>
           </div>
+          <p class="card-cue"><span class="cue-arrow" aria-hidden="true">▸</span>Type text &amp; press Enter (or →) to punch-send</p>
           <div class="card-stage">
             <op-input id="demo-input" placeholder="Type & hit Enter..."></op-input>
           </div>
@@ -152,13 +184,18 @@
           <div class="card-head">
             <span class="badge">#08</span>
             <span class="card-title">Manga Toasts (×3)</span>
+            <span class="verb-tag">SPAWN</span>
           </div>
+          <p class="card-cue"><span class="cue-arrow" aria-hidden="true">▸</span>Click a tile · swipe toast right to flick</p>
           <div class="card-stage">
             <op-toast id="demo-toast"></op-toast>
           </div>
           <div class="card-foot">
             <span class="card-file">8toast.ts</span>
-            <span class="hint" id="toast-readout">READY</span>
+            <span class="foot-actions">
+              <button type="button" class="replay-btn" id="replay-toast" title="Replay toast">↻ Replay</button>
+              <span class="hint" id="toast-readout">READY</span>
+            </span>
           </div>
         </article>
 
@@ -167,13 +204,18 @@
           <div class="card-head">
             <span class="badge">#09</span>
             <span class="card-title">Slash Copy</span>
+            <span class="verb-tag">COPY</span>
           </div>
+          <p class="card-cue"><span class="cue-arrow" aria-hidden="true">▸</span>Click to katana-slash &amp; copy install cmd</p>
           <div class="card-stage">
             <op-copy id="demo-copy" value="npm i op-man"></op-copy>
           </div>
           <div class="card-foot">
             <span class="card-file">9copy.ts</span>
-            <span class="hint" id="copy-readout">READY</span>
+            <span class="foot-actions">
+              <button type="button" class="replay-btn" id="replay-copy" title="Replay slash copy">↻ Replay</button>
+              <span class="hint" id="copy-readout">READY</span>
+            </span>
           </div>
         </article>
 
@@ -182,13 +224,18 @@
           <div class="card-head">
             <span class="badge">#10</span>
             <span class="card-title">Psychic Esper Bar</span>
+            <span class="verb-tag verb-tag--esper">BOOST</span>
           </div>
+          <p class="card-cue"><span class="cue-arrow" aria-hidden="true">▸</span>Click bar while filling to surge (+18%)</p>
           <div class="card-stage">
             <op-progress id="demo-progress"></op-progress>
           </div>
           <div class="card-foot">
             <span class="card-file">10progress.ts</span>
-            <span class="hint" id="progress-readout">LOADING</span>
+            <span class="foot-actions">
+              <button type="button" class="replay-btn" id="replay-progress" title="Replay Esper progress">↻ Replay</button>
+              <span class="hint" id="progress-readout">CHARGING</span>
+            </span>
           </div>
         </article>
 

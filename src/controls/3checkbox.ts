@@ -223,7 +223,15 @@ TEMPLATE.innerHTML = /* html */ `
       stroke-linejoin: round;
     }
 
-    /* Label with kinetic crimson underline sweep when checked */
+    /* Label stack with live unmistakable state swap */
+    .label-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      text-align: left;
+    }
+
     .label {
       position: relative;
       font-size: 0.85rem;
@@ -232,6 +240,25 @@ TEMPLATE.innerHTML = /* html */ `
       color: #141416;
       padding-bottom: 3px;
       transition: color 120ms ease, transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .state-sub {
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 0.62rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      padding: 1px 5px;
+      border-radius: 3px;
+      border: 1.5px solid #d4d4d8;
+      background: #f4f4f5;
+      color: #52525b;
+      transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+    }
+
+    :host([checked]) .state-sub {
+      background: #facc15;
+      border-color: #141416;
+      color: #141416;
     }
 
     .label::after {
@@ -311,17 +338,22 @@ TEMPLATE.innerHTML = /* html */ `
         <path class="check-tip" d="M39 20 L51 6" />
       </svg>
     </span>
-    <span class="label"><slot>LIMITER OFF</slot></span>
+    <span class="label-col">
+      <span class="label"><span class="dynamic-label"></span><slot hidden>LIMITER</slot></span>
+      <span class="state-sub">SEALED · OFF</span>
+    </span>
   </button>
 `;
 
 export class OpCheckbox extends HTMLElement {
   static get observedAttributes(): string[] {
-    return ['checked', 'disabled'];
+    return ['checked', 'disabled', 'unchecked-label', 'checked-label'];
   }
 
   private wrap: HTMLButtonElement;
   private box: HTMLSpanElement;
+  private dynLabel: HTMLSpanElement;
+  private stateSub: HTMLSpanElement;
 
   constructor() {
     super();
@@ -329,6 +361,8 @@ export class OpCheckbox extends HTMLElement {
     root.appendChild(TEMPLATE.content.cloneNode(true));
     this.wrap = root.querySelector('.wrap')!;
     this.box = root.querySelector('.box')!;
+    this.dynLabel = root.querySelector('.dynamic-label')!;
+    this.stateSub = root.querySelector('.state-sub')!;
   }
 
   connectedCallback(): void {
@@ -360,8 +394,15 @@ export class OpCheckbox extends HTMLElement {
   }
 
   private syncUI(): void {
-    this.wrap.setAttribute('aria-checked', String(this.checked));
+    const isOn = this.checked;
+    this.wrap.setAttribute('aria-checked', String(isOn));
     this.wrap.disabled = this.hasAttribute('disabled');
+
+    const baseText = (this.textContent || '').trim() || 'LIMITER';
+    const offText = this.getAttribute('unchecked-label') || baseText;
+    const onText = this.getAttribute('checked-label') || `${baseText} ACTIVE`;
+    this.dynLabel.textContent = isOn ? onText : offText;
+    this.stateSub.textContent = isOn ? 'ACTIVE · ON' : 'SEALED · OFF';
   }
 
   private restartAnim(el: HTMLElement, cls: string): void {

@@ -1310,3 +1310,178 @@ export function psychicWisp(x: number, y: number, progress: number): Particle {
     },
   };
 }
+
+/**
+ * Crisp mini anime X-slash cut on any global page click (zero generic circle ripple!).
+ */
+export function clickCrossSlash(x: number, y: number): Particle[] {
+  const angles = [-0.68, 0.68];
+  const out: Particle[] = [];
+
+  angles.forEach((ang, i) => {
+    const dur = 0.16;
+    const delay = i * 0.025;
+    let elapsed = -delay;
+
+    out.push({
+      draw(ctx, dt) {
+        elapsed += dt;
+        if (elapsed < 0) return true;
+        const t = elapsed / dur;
+        if (t >= 1) return false;
+
+        const half = 15 * (0.4 + Math.min(1, t / 0.3) * 0.7);
+        const thick = (1 - t) * 3.8;
+
+        ctx.globalAlpha = 1 - Math.pow(t, 1.4);
+        ctx.translate(x, y);
+        ctx.rotate(ang);
+
+        ctx.fillStyle = '#141416';
+        ctx.beginPath();
+        ctx.moveTo(-half, 0);
+        ctx.quadraticCurveTo(0, -thick, half, 0);
+        ctx.quadraticCurveTo(0, thick, -half, 0);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = i === 0 ? '#c92a2a' : '#facc15';
+        ctx.beginPath();
+        ctx.moveTo(-half * 0.72, 0);
+        ctx.quadraticCurveTo(0, -thick * 0.45, half * 0.72, 0);
+        ctx.quadraticCurveTo(0, thick * 0.45, -half * 0.72, 0);
+        ctx.closePath();
+        ctx.fill();
+        return true;
+      },
+    });
+  });
+
+  return out;
+}
+
+/**
+ * Manga Paper-Crack click effect: fractures 5 sharp matte-ink crack lines
+ * outward from the exact click pixel with a 2-frame hero-yellow/crimson flash
+ * and 3 crisp ink chips. Compact (~34px), ultra-sharp, vanishes in 260ms.
+ */
+export function clickMangaCrack(x: number, y: number): Particle[] {
+  const out: Particle[] = [];
+
+  // 1. Snappy 2-frame crimson + yellow epicenter impact diamond flash
+  let flashT = 0;
+  const flashDur = 0.14;
+  out.push({
+    draw(ctx, dt) {
+      flashT += dt;
+      const t = flashT / flashDur;
+      if (t >= 1) return false;
+      const r = 6 + (1 - Math.pow(1 - t, 3)) * 11;
+      ctx.globalAlpha = 1 - t;
+      ctx.translate(x, y);
+      ctx.rotate(Math.PI / 4);
+      ctx.fillStyle = t < 0.45 ? '#facc15' : '#c92a2a';
+      ctx.fillRect(-r * 0.45, -r * 0.45, r * 0.9, r * 0.9);
+      ctx.strokeStyle = '#141416';
+      ctx.lineWidth = 1.6;
+      ctx.strokeRect(-r * 0.45, -r * 0.45, r * 0.9, r * 0.9);
+      return true;
+    },
+  });
+
+  // 2. Five jagged manga paper-fracture cracks radiating from click point
+  const branches = 5;
+  const baseRot = Math.random() * Math.PI * 2;
+  for (let i = 0; i < branches; i++) {
+    const angle = baseRot + (i / branches) * Math.PI * 2 + (Math.random() - 0.5) * 0.42;
+    const len = 18 + Math.random() * 18;
+    const midBend = (Math.random() - 0.5) * 8;
+    const px = -Math.sin(angle);
+    const py = Math.cos(angle);
+    const hasFork = i % 2 === 0;
+    const forkAngle = angle + (Math.random() < 0.5 ? 0.55 : -0.55);
+    const forkLen = 7 + Math.random() * 7;
+    const accent = i === 0 ? '#c92a2a' : '#141416';
+    const dur = 0.24 + Math.random() * 0.05;
+    let elapsed = 0;
+
+    out.push({
+      draw(ctx, dt) {
+        elapsed += dt;
+        const t = elapsed / dur;
+        if (t >= 1) return false;
+
+        // Cracks shoot out super fast in first 30%, then hold & fade sharply
+        const grow = Math.min(1, t / 0.28);
+        const easeGrow = 1 - Math.pow(1 - grow, 3);
+        const alpha = t < 0.5 ? 1 : 1 - (t - 0.5) / 0.5;
+
+        const d1 = len * 0.52 * easeGrow;
+        const d2 = len * easeGrow;
+        const mx = x + Math.cos(angle) * d1 + px * midBend * easeGrow;
+        const my = y + Math.sin(angle) * d1 + py * midBend * easeGrow;
+        const ex = x + Math.cos(angle) * d2;
+        const ey = y + Math.sin(angle) * d2;
+
+        ctx.globalAlpha = alpha;
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = Math.max(1, 2.3 * (1 - t * 0.55));
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'miter';
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(mx, my);
+        ctx.lineTo(ex, ey);
+        ctx.stroke();
+
+        if (hasFork && grow > 0.55) {
+          const ft = (grow - 0.55) / 0.45;
+          ctx.lineWidth = Math.max(0.8, 1.5 * (1 - t * 0.55));
+          ctx.beginPath();
+          ctx.moveTo(mx, my);
+          ctx.lineTo(
+            mx + Math.cos(forkAngle) * forkLen * ft,
+            my + Math.sin(forkAngle) * forkLen * ft,
+          );
+          ctx.stroke();
+        }
+        return true;
+      },
+    });
+  }
+
+  // 3. Three tiny angular manga ink splinters popping off the crack
+  for (let i = 0; i < 3; i++) {
+    const angle = baseRot + i * 2.1 + (Math.random() - 0.5) * 0.6;
+    const dist = 16 + Math.random() * 14;
+    const size = 2.6 + Math.random() * 1.8;
+    const color = i === 0 ? '#facc15' : i === 1 ? '#c92a2a' : '#141416';
+    const dur = 0.22;
+    let elapsed = 0;
+
+    out.push({
+      draw(ctx, dt) {
+        elapsed += dt;
+        const t = elapsed / dur;
+        if (t >= 1) return false;
+        const ease = 1 - Math.pow(1 - t, 3);
+        const cx = x + Math.cos(angle) * dist * ease;
+        const cy = y + Math.sin(angle) * dist * ease;
+
+        ctx.globalAlpha = 1 - t;
+        ctx.translate(cx, cy);
+        ctx.rotate(angle + t * 3.5);
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(size, 0);
+        ctx.lineTo(-size * 0.7, -size * 0.65);
+        ctx.lineTo(-size * 0.5, size * 0.7);
+        ctx.closePath();
+        ctx.fill();
+        return true;
+      },
+    });
+  }
+
+  return out;
+}

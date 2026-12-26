@@ -279,6 +279,7 @@ export class OpToast extends HTMLElement {
 
   private tiles: HTMLButtonElement[];
   private count = 0;
+  private lastKind: ToastKind = 'success';
 
   constructor() {
     super();
@@ -320,6 +321,7 @@ export class OpToast extends HTMLElement {
     const btn = e.currentTarget as HTMLButtonElement;
     const kind = (btn.dataset.kind as ToastKind) || 'success';
 
+    this.lastKind = kind;
     this.count += 1;
     this.dispatchEvent(new CustomEvent('toast', { detail: { count: this.count, kind }, bubbles: true }));
 
@@ -331,6 +333,11 @@ export class OpToast extends HTMLElement {
 
     this.spawnToast(kind);
   };
+
+  public replay(): void {
+    const btn = this.tiles.find((t) => t.dataset.kind === this.lastKind) || this.tiles[0];
+    if (btn) btn.click();
+  }
 
   private spawnToast(kind: ToastKind): void {
     const stack = ensureToastInfra();

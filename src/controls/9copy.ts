@@ -402,8 +402,21 @@ export class OpCopy extends HTMLElement {
     this.resetTimer = window.setTimeout(() => {
       this.btn.classList.remove('is-copied');
       this.resetTimer = null;
-    }, 1350);
+    }, 1800);
   };
+
+  public reset(): void {
+    if (this.resetTimer !== null) {
+      window.clearTimeout(this.resetTimer);
+      this.resetTimer = null;
+    }
+    this.btn.classList.remove('is-copied');
+  }
+
+  public replay(): void {
+    this.reset();
+    window.requestAnimationFrame(() => this.onClick());
+  }
 }
 
 if (!customElements.get('op-copy')) {
