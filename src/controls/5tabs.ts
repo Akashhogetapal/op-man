@@ -193,59 +193,55 @@ TEMPLATE.innerHTML = /* html */ `
       animation: knock-right 260ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* 3D Z-axis punch overlay — flies straight from camera into the exact cursor (x, y), slams, then hides */
+    /* Clean, compact 3D Z-axis punch right at the cursor (x, y) — quick pop-in, hit, then hide */
     .fist-3d {
       position: fixed;
       left: 0;
       top: 0;
-      width: 52px;
-      height: 52px;
-      margin-left: -26px;
-      margin-top: -26px;
+      width: 34px;
+      height: 34px;
+      margin-left: -17px;
+      margin-top: -17px;
       pointer-events: none;
       z-index: 2147483001;
       opacity: 0;
-      transform: scale(2.4);
-      will-change: transform, opacity, filter;
+      transform: scale(1.45);
+      will-change: transform, opacity;
     }
 
-    /* Fly from viewer (huge, soft) -> SLAM sharp onto cursor -> vanish cleanly */
+    /* Simple, crisp 3D depth hit -> vanish cleanly */
     @keyframes fist-punch-3d {
       0% {
         opacity: 0;
-        transform: scale(2.5) rotate(-10deg);
-        filter: blur(2.5px) drop-shadow(0 12px 10px rgba(20, 20, 22, 0.25));
+        transform: scale(1.45) rotate(-6deg);
       }
-      18% {
-        opacity: 0.95;
-        transform: scale(1.55) rotate(-5deg);
-        filter: blur(1px) drop-shadow(0 6px 6px rgba(20, 20, 22, 0.22));
-      }
-      38% {
+      22% {
         opacity: 1;
-        transform: scale(0.84) rotate(2deg);
-        filter: blur(0px) drop-shadow(2px 2px 0 #facc15);
+        transform: scale(1.12) rotate(-2deg);
       }
-      56% {
+      44% {
         opacity: 1;
-        transform: scale(0.96) rotate(0deg);
-        filter: blur(0px) drop-shadow(2px 2px 0 #facc15);
+        transform: scale(0.86) rotate(2deg);
+      }
+      65% {
+        opacity: 1;
+        transform: scale(0.94) rotate(0deg);
       }
       100% {
         opacity: 0;
-        transform: scale(0.62) rotate(4deg);
-        filter: blur(0px) drop-shadow(0 0 0 transparent);
+        transform: scale(0.68) rotate(2deg);
       }
     }
 
     .fist-3d.is-punching {
-      animation: fist-punch-3d 330ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: fist-punch-3d 250ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     .fist-svg {
-      width: 52px;
-      height: 52px;
+      width: 34px;
+      height: 34px;
       display: block;
+      filter: drop-shadow(1.5px 1.5px 0 #facc15);
     }
   </style>
 
@@ -472,12 +468,11 @@ export class OpTabs extends HTMLElement {
         slot.classList.add(cls);
       });
 
-      // Tight radial 3D screen-impact shockwave + cracks + speed lines right at cursor (hitX, hitY)
-      fx.add(shockwaveRing(hitX, hitY, { startRadius: 8, endRadius: 52, duration: 0.22, color: '#141416', lineWidth: 2.8 }));
-      fx.add(shockwaveRing(hitX, hitY, { startRadius: 5, endRadius: 34, duration: 0.18, color: '#c92a2a', lineWidth: 2, delay: 0.02 }));
-      fx.addMany(crackBolts(hitX, hitY, { count: 4, length: 28, duration: 0.18, color: '#141416' }));
-      fx.addMany(speedLines(hitX, hitY, { count: 6, minDist: 14, maxDist: 52, duration: 0.18 }));
-    }, 85);
+      // Tight, simple radial screen-impact shockwave + cracks right at cursor (hitX, hitY)
+      fx.add(shockwaveRing(hitX, hitY, { startRadius: 6, endRadius: 36, duration: 0.19, color: '#141416', lineWidth: 2.4 }));
+      fx.addMany(crackBolts(hitX, hitY, { count: 3, length: 20, duration: 0.16, color: '#141416' }));
+      fx.addMany(speedLines(hitX, hitY, { count: 4, minDist: 12, maxDist: 38, duration: 0.16 }));
+    }, 70);
   }
 
   private onTabEnter(btn: HTMLButtonElement, idx: number): void {

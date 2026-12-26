@@ -908,3 +908,81 @@ export function chargePullSpark(
     },
   };
 }
+
+/**
+ * Saitama finger-flick launch trail: staggered cartoon dust puffs + crisp
+ * manga wind-whoosh streaks trailing off to the upper-right as the card spins away.
+ */
+export function flickTrail(x: number, y: number): Particle[] {
+  const out: Particle[] = [];
+
+  // 1. Staggered white ink-outlined dust clouds along the launch arc
+  const puffs = 7;
+  for (let i = 0; i < puffs; i++) {
+    const f = i / (puffs - 1);
+    const px = x + f * 170 + (Math.random() - 0.5) * 14;
+    const py = y - f * 62 + (Math.random() - 0.5) * 12;
+    const r0 = 10 - f * 4 + Math.random() * 4;
+    const delay = i * 0.022;
+    const dur = 0.34 + Math.random() * 0.14;
+    let elapsed = -delay;
+
+    out.push({
+      draw(ctx, dt) {
+        elapsed += dt;
+        if (elapsed < 0) return true;
+        const t = elapsed / dur;
+        if (t >= 1) return false;
+        const r = r0 * (1 + t * 0.5) * (t > 0.65 ? 1 - (t - 0.65) / 0.35 : 1);
+        if (r <= 0.5) return false;
+
+        ctx.globalAlpha = t < 0.55 ? 0.95 : (1 - (t - 0.55) / 0.45) * 0.95;
+        ctx.beginPath();
+        ctx.arc(px, py - t * 12, r, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.strokeStyle = '#141416';
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+        return true;
+      },
+    });
+  }
+
+  // 2. Crisp directional manga flick-whoosh streaks
+  const streaks = 5;
+  for (let i = 0; i < streaks; i++) {
+    const angle = -0.34 + (Math.random() - 0.5) * 0.28;
+    const startR = 10 + i * 16;
+    const travel = 110 + Math.random() * 65;
+    const len = 26 + Math.random() * 24;
+    const delay = i * 0.015;
+    const dur = 0.24;
+    const color = i % 2 === 0 ? '#141416' : '#facc15';
+    let elapsed = -delay;
+
+    out.push({
+      draw(ctx, dt) {
+        elapsed += dt;
+        if (elapsed < 0) return true;
+        const t = elapsed / dur;
+        if (t >= 1) return false;
+        const ease = 1 - Math.pow(1 - t, 3);
+        const r0 = startR + travel * ease;
+        const r1 = r0 + len * (1 - t * 0.65);
+
+        ctx.globalAlpha = 1 - t;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = Math.max(1, 2.8 * (1 - t * 0.65));
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(x + Math.cos(angle) * r0, y + Math.sin(angle) * r0);
+        ctx.lineTo(x + Math.cos(angle) * r1, y + Math.sin(angle) * r1);
+        ctx.stroke();
+        return true;
+      },
+    });
+  }
+
+  return out;
+}

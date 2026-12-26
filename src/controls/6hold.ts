@@ -1,16 +1,16 @@
 /**
  * Control #6 — <op-hold>
- * Wide "BREAK LIMITER" Horizontal Hold-to-Shatter Bar.
- * Press & hold: crimson -> hero-yellow energy surges across the bar while
- * progressive comic fracture cracks creep across the surface (40% -> 70% -> 90%),
- * the bar trembles harder, and Canvas 2D energy streaks suck inward.
- * At 100%: 2-frame B&W impact flash -> the bar physically SHATTERS into 4
- * jagged polygon shards revealing "LIMITER BROKEN" stamped underneath!
+ * Saitama Flick Hold-to-Delete.
+ * A crisp white ink item card with a bold red-gloved finger-flick hand peeking
+ * right beside it. Holding coils the finger back with rising tension & ticks
+ * until primed at 100%; releasing snaps the finger forward and FLICKS the card
+ * spinning off-screen leaving a Canvas 2D dust & speed-line trail, revealing
+ * "✓ DELETED" cleanly underneath.
  *
  * Attributes:
- *   duration      Hold duration in ms to reach 100% (default: 900)
- *   label         Default label text (default: "HOLD TO BREAK")
- *   broken-label  Revealed label after shattering (default: "LIMITER BROKEN")
+ *   duration      Hold duration in ms to reach 100% (default: 750)
+ *   label         Default label (default: "HOLD TO DELETE")
+ *   broken-label  Revealed label (default: "DELETED")
  *   disabled      Boolean disabled state
  *
  * Events:
@@ -19,12 +19,11 @@
 
 import {
   chargePullSpark,
-  crackBolts,
+  flickTrail,
   fx,
   hoverTicks,
   shockwaveRing,
   smokePuffs,
-  speedLines,
 } from '../core/fx';
 
 const TEMPLATE = document.createElement('template');
@@ -41,10 +40,10 @@ TEMPLATE.innerHTML = /* html */ `
       pointer-events: none;
     }
 
-    .hold-btn {
+    .wrap {
       position: relative;
       width: 222px;
-      height: 52px;
+      height: 58px;
       padding: 0;
       border: 0;
       background: transparent;
@@ -52,26 +51,28 @@ TEMPLATE.innerHTML = /* html */ `
       outline: none;
       touch-action: none;
       overflow: visible;
-      transform: translate3d(var(--mx, 0px), var(--my, 0px), 0);
-      transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .hold-btn:focus-visible .shell {
+    .wrap:focus-visible .card {
       outline: 3px solid #c92a2a;
       outline-offset: 5px;
     }
 
-    /* Revealed stamped layer underneath once the bar shatters at 100% */
-    .under-layer {
+    /* Dashed footprint left behind after the card is flicked away */
+    .ghost-slot {
       position: absolute;
-      inset: 0;
-      border-radius: 7px;
+      left: 24px;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      border-radius: 8px;
       border: 2.5px dashed #141416;
       background: #facc15;
       color: #141416;
       display: flex;
       align-items: center;
       justify-content: center;
+      gap: 0.4rem;
       font-family: "Archivo Black", "Impact", "Arial Black", system-ui, sans-serif;
       font-size: 0.8rem;
       letter-spacing: 0.1em;
@@ -82,42 +83,95 @@ TEMPLATE.innerHTML = /* html */ `
       pointer-events: none;
     }
 
-    .hold-btn.is-broken .under-layer {
+    .ghost-slot svg {
+      width: 16px;
+      height: 16px;
+      stroke: #141416;
+      stroke-width: 3.4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+    }
+
+    .wrap.is-flicked .ghost-slot {
       opacity: 1;
       transform: scale(1);
     }
 
-    /* Main interactive horizontal bar shell (hides instantly when shattered into 4 shards) */
-    .shell {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      border-radius: 7px;
+    /* Red-gloved Saitama finger-flick hand positioned at the left edge */
+    .hand {
+      position: absolute;
+      left: -8px;
+      top: 50%;
+      width: 44px;
+      height: 44px;
+      transform: translate3d(0, -50%, 0) rotate(-6deg);
+      transform-origin: 20% 70%;
+      z-index: 4;
+      pointer-events: none;
+      will-change: transform;
+      transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .wrap:not(.is-charging):not(.is-flicked):hover .hand {
+      transform: translate3d(4px, -50%, 0) rotate(-14deg) scale(1.06);
+    }
+
+    /* Finger snap-forward flick animation on release at 100% */
+    @keyframes finger-snap {
+      0%   { transform: translate3d(-8px, -50%, 0) rotate(-32deg) scale(0.94, 1.08); }
+      28%  { transform: translate3d(20px, -54%, 0) rotate(24deg) scale(1.16, 0.88); }
+      62%  { transform: translate3d(6px, -50%, 0) rotate(6deg) scale(0.98); }
+      100% { transform: translate3d(0, -50%, 0) rotate(-6deg) scale(1); }
+    }
+
+    .hand.is-snapping {
+      animation: finger-snap 280ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .hand-svg {
+      width: 44px;
+      height: 44px;
+      display: block;
+      filter: drop-shadow(2px 2px 0 #facc15);
+    }
+
+    /* Clean white ink item card that gets flicked spinning off-screen */
+    .card {
+      position: absolute;
+      left: 24px;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      border-radius: 8px;
       border: 3px solid #141416;
       background: #ffffff;
       box-shadow: 4px 4px 0 #141416;
-      overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 0.95rem;
-      will-change: transform;
+      padding: 0 0.85rem 0 1.05rem;
+      overflow: hidden;
+      z-index: 2;
+      will-change: transform, opacity;
       transition:
         box-shadow 140ms cubic-bezier(0.22, 1, 0.36, 1),
-        opacity 80ms linear;
+        background-color 110ms ease,
+        transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .hold-btn:hover .shell {
+    .wrap:not(.is-charging):not(.is-flicked):hover .card {
+      transform: translate3d(2px, -2px, 0);
       box-shadow: 6px 6px 0 #facc15;
     }
 
-    .hold-btn.is-broken .shell {
-      opacity: 0;
-      pointer-events: none;
+    .wrap.is-ready .card {
+      background: #facc15;
+      box-shadow: 5px 5px 0 #c92a2a;
     }
 
-    /* Diagonal hover glint sweep */
-    .shell::after {
+    /* Diagonal glint sweep on hover */
+    .card::after {
       content: "";
       position: absolute;
       top: -25%;
@@ -127,197 +181,128 @@ TEMPLATE.innerHTML = /* html */ `
       background: linear-gradient(
         90deg,
         transparent 0%,
-        rgba(250, 204, 21, 0.48) 48%,
-        rgba(255, 255, 255, 0.72) 55%,
+        rgba(250, 204, 21, 0.5) 48%,
+        rgba(255, 255, 255, 0.75) 55%,
         transparent 100%
       );
-      transform: skewX(-24deg) translate3d(0, 0, 0);
-      pointer-events: none;
+      transform: skewX(-22deg);
       opacity: 0;
+      pointer-events: none;
     }
 
-    .hold-btn:not(.is-charging):not(.is-broken):hover .shell::after {
-      animation: bar-glint 450ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    .wrap:not(.is-charging):not(.is-flicked):hover .card::after {
+      animation: card-glint 450ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
-    @keyframes bar-glint {
-      0%   { opacity: 0.95; transform: skewX(-24deg) translate3d(0, 0, 0); }
-      100% { opacity: 0;    transform: skewX(-24deg) translate3d(440%, 0, 0); }
+    @keyframes card-glint {
+      0%   { opacity: 0.95; transform: skewX(-22deg) translate3d(0, 0, 0); }
+      100% { opacity: 0;    transform: skewX(-22deg) translate3d(440%, 0, 0); }
     }
 
-    /* Surging crimson -> hero-yellow energy fill */
-    .fill {
+    /* Spinning launch off-screen when flicked! */
+    @keyframes card-fly-away {
+      0% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+      }
+      18% {
+        opacity: 1;
+        transform: translate3d(52px, -18px, 0) rotate(42deg) scale(1.06, 0.92);
+      }
+      100% {
+        opacity: 0;
+        transform: translate3d(380px, -155px, 0) rotate(520deg) scale(0.38);
+      }
+    }
+
+    .card.is-flying {
+      animation: card-fly-away 520ms cubic-bezier(0.2, 0.85, 0.3, 1) forwards;
+      pointer-events: none;
+    }
+
+    /* Bottom tension charge rail inside card */
+    .tension-bar {
       position: absolute;
-      inset: 0 auto 0 0;
+      left: 0;
+      bottom: 0;
+      height: 4px;
       width: 0%;
-      background: #c92a2a;
-      border-right: 2.5px solid #141416;
+      background: linear-gradient(90deg, #c92a2a 0%, #facc15 100%);
       pointer-events: none;
-      transition: background 120ms ease;
     }
 
-    .hold-btn.is-hot .fill {
-      background: linear-gradient(90deg, #c92a2a 0%, #dc2626 68%, #facc15 100%);
-    }
-
-    /* Progressive comic cracks that creep across the bar as charge builds! */
-    .cracks {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 2;
-    }
-
-    .cracks path {
-      fill: none;
-      stroke: #141416;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      opacity: 0;
-      transition: opacity 90ms ease;
-    }
-
-    .hold-btn.crack-1 .c1 { opacity: 1; }
-    .hold-btn.crack-2 .c1,
-    .hold-btn.crack-2 .c2 { opacity: 1; }
-    .hold-btn.crack-3 .c1,
-    .hold-btn.crack-3 .c2,
-    .hold-btn.crack-3 .c3 { opacity: 1; }
-
-    /* Bar labels (dark on white, invert cleanly over crimson fill) */
-    .bar-label,
-    .bar-pct {
-      position: relative;
-      z-index: 3;
-      pointer-events: none;
-      transition: color 90ms ease;
-    }
-
-    .bar-label {
+    .label {
       font-family: "Archivo Black", "Impact", "Arial Black", system-ui, sans-serif;
-      font-size: 0.78rem;
-      letter-spacing: 0.08em;
+      font-size: 0.74rem;
+      letter-spacing: 0.07em;
       text-transform: uppercase;
       color: #141416;
+      white-space: nowrap;
+      pointer-events: none;
     }
 
-    .bar-pct {
+    .pct {
       font-family: "IBM Plex Mono", ui-monospace, monospace;
-      font-size: 0.72rem;
+      font-size: 0.68rem;
       font-weight: 600;
       font-variant-numeric: tabular-nums;
       color: #66666e;
-    }
-
-    .hold-btn.is-charging .bar-label {
-      color: #ffffff;
-      text-shadow: 1.5px 1.5px 0 #141416;
-    }
-
-    .hold-btn.is-charging .bar-pct {
-      color: #141416;
-      background: #facc15;
-      padding: 0.1rem 0.35rem;
-      border: 1.5px solid #141416;
-      border-radius: 3px;
-    }
-
-    /* 2-frame B&W anime impact flash right before shatter */
-    .invert-flash {
-      position: absolute;
-      inset: 0;
-      border-radius: 7px;
-      background: #ffffff;
-      mix-blend-mode: difference;
-      opacity: 0;
       pointer-events: none;
-      z-index: 5;
     }
 
-    @keyframes flash-bw {
-      0%   { opacity: 1; }
-      50%  { opacity: 1; }
-      100% { opacity: 0; }
+    .wrap.is-ready .pct {
+      color: #c92a2a;
+      font-weight: 700;
     }
-
-    .invert-flash.is-flashing {
-      animation: flash-bw 85ms steps(2) forwards;
-    }
-
-    /* 4 jagged shatter shards that blast outward at 100%! */
-    .shard {
-      position: absolute;
-      inset: 0;
-      border-radius: 7px;
-      border: 3px solid #141416;
-      background: linear-gradient(90deg, #c92a2a 0%, #dc2626 70%, #facc15 100%);
-      opacity: 0;
-      pointer-events: none;
-      z-index: 4;
-      will-change: transform, opacity;
-    }
-
-    .shard.s1 { clip-path: polygon(0 0, 52% 0, 42% 55%, 0 48%); }
-    .shard.s2 { clip-path: polygon(52% 0, 100% 0, 100% 52%, 42% 55%); }
-    .shard.s3 { clip-path: polygon(0 48%, 42% 55%, 56% 100%, 0 100%); }
-    .shard.s4 { clip-path: polygon(42% 55%, 100% 52%, 100% 100%, 56% 100%); }
-
-    @keyframes fly-s1 {
-      0%   { opacity: 1; transform: translate3d(0, 0, 0) rotate(0deg); }
-      100% { opacity: 0; transform: translate3d(-26px, -24px, 0) rotate(-14deg) scale(0.92); }
-    }
-    @keyframes fly-s2 {
-      0%   { opacity: 1; transform: translate3d(0, 0, 0) rotate(0deg); }
-      100% { opacity: 0; transform: translate3d(28px, -22px, 0) rotate(13deg) scale(0.92); }
-    }
-    @keyframes fly-s3 {
-      0%   { opacity: 1; transform: translate3d(0, 0, 0) rotate(0deg); }
-      100% { opacity: 0; transform: translate3d(-24px, 24px, 0) rotate(11deg) scale(0.92); }
-    }
-    @keyframes fly-s4 {
-      0%   { opacity: 1; transform: translate3d(0, 0, 0) rotate(0deg); }
-      100% { opacity: 0; transform: translate3d(26px, 26px, 0) rotate(-12deg) scale(0.92); }
-    }
-
-    .hold-btn.is-shattering .shard.s1 { animation: fly-s1 340ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-    .hold-btn.is-shattering .shard.s2 { animation: fly-s2 340ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-    .hold-btn.is-shattering .shard.s3 { animation: fly-s3 340ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-    .hold-btn.is-shattering .shard.s4 { animation: fly-s4 340ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
   </style>
 
-  <button class="hold-btn" type="button" aria-label="Hold to break limiter">
-    <!-- Revealed badge underneath after shatter -->
-    <span class="under-layer" aria-live="polite">LIMITER BROKEN</span>
-
-    <!-- Main charging horizontal bar -->
-    <span class="shell">
-      <span class="fill" aria-hidden="true"></span>
-
-      <!-- Progressive 3-stage comic fracture lines -->
-      <svg class="cracks" viewBox="0 0 222 52" preserveAspectRatio="none" aria-hidden="true">
-        <path class="c1" d="M88 0 L95 18 L86 30" stroke-width="2.2" />
-        <path class="c1" d="M95 18 L108 24" stroke-width="1.6" />
-        <path class="c2" d="M150 52 L142 32 L156 18 L148 0" stroke-width="2.2" />
-        <path class="c2" d="M142 32 L126 36" stroke-width="1.6" />
-        <path class="c3" d="M0 28 L34 24 L52 34 L86 30 L126 36 L156 18 L194 26 L222 20" stroke-width="2.2" />
-        <path class="c3" d="M52 34 L46 52" stroke-width="1.6" />
-        <path class="c3" d="M194 26 L204 0" stroke-width="1.6" />
-      </svg>
-
-      <span class="bar-label">HOLD TO BREAK</span>
-      <span class="bar-pct">0%</span>
+  <button class="wrap" type="button" aria-label="Hold and release to flick delete">
+    <span class="ghost-slot" aria-live="polite">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10.5 L8 15 L16.5 5.5" /></svg>
+      <span class="broken-text">DELETED</span>
     </span>
 
-    <!-- 4 jagged shards that fly apart at 100% -->
-    <span class="shard s1" aria-hidden="true"></span>
-    <span class="shard s2" aria-hidden="true"></span>
-    <span class="shard s3" aria-hidden="true"></span>
-    <span class="shard s4" aria-hidden="true"></span>
+    <!-- Red-gloved Saitama finger-flick hand -->
+    <span class="hand" aria-hidden="true">
+      <svg class="hand-svg" viewBox="0 0 48 48">
+        <!-- Wrist cuff + hero-yellow band -->
+        <rect x="2" y="21" width="9" height="14" rx="3" fill="#7f1d1d" stroke="#141416" stroke-width="2.6" />
+        <rect x="8" y="20" width="4" height="16" rx="1" fill="#facc15" stroke="#141416" stroke-width="2" />
+        <!-- Palm base -->
+        <path
+          d="M12 19 Q14 14 23 15 L31 16 Q36 17 36 24 L35 33 Q34 38 26 38 L16 37 Q12 36 12 31 Z"
+          fill="#c92a2a"
+          stroke="#141416"
+          stroke-width="2.6"
+          stroke-linejoin="round"
+        />
+        <!-- Curled flicking finger poised to snap right -->
+        <path
+          d="M25 16 Q34 10 42 15 Q45 18 41 22 Q35 24 27 21 Z"
+          fill="#c92a2a"
+          stroke="#141416"
+          stroke-width="2.6"
+          stroke-linejoin="round"
+        />
+        <!-- Thumb cocked tightly against the flicking finger -->
+        <path
+          d="M18 27 Q25 22 33 25 Q35 28 31 32 Q24 34 18 31 Z"
+          fill="#c92a2a"
+          stroke="#141416"
+          stroke-width="2.4"
+          stroke-linejoin="round"
+        />
+        <!-- Crisp comic highlight -->
+        <path d="M29 14 Q34 12 38 14" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity="0.9" />
+      </svg>
+    </span>
 
-    <!-- 2-frame B&W invert impact flash -->
-    <span class="invert-flash" aria-hidden="true"></span>
+    <!-- Clean item card that gets flicked spinning away -->
+    <span class="card">
+      <span class="label">HOLD TO DELETE</span>
+      <span class="pct">0%</span>
+      <span class="tension-bar" aria-hidden="true"></span>
+    </span>
   </button>
 `;
 
@@ -326,13 +311,13 @@ export class OpHold extends HTMLElement {
     return ['duration', 'label', 'broken-label', 'disabled'];
   }
 
-  private btn: HTMLButtonElement;
-  private shell: HTMLSpanElement;
-  private fill: HTMLSpanElement;
+  private wrap: HTMLButtonElement;
+  private hand: HTMLSpanElement;
+  private card: HTMLSpanElement;
   private labelEl: HTMLSpanElement;
   private pctEl: HTMLSpanElement;
-  private underEl: HTMLSpanElement;
-  private flashEl: HTMLSpanElement;
+  private tensionBar: HTMLSpanElement;
+  private brokenEl: HTMLSpanElement;
 
   private holding = false;
   private progress = 0;
@@ -347,36 +332,32 @@ export class OpHold extends HTMLElement {
     super();
     const root = this.attachShadow({ mode: 'open' });
     root.appendChild(TEMPLATE.content.cloneNode(true));
-    this.btn = root.querySelector('.hold-btn')!;
-    this.shell = root.querySelector('.shell')!;
-    this.fill = root.querySelector('.fill')!;
-    this.labelEl = root.querySelector('.bar-label')!;
-    this.pctEl = root.querySelector('.bar-pct')!;
-    this.underEl = root.querySelector('.under-layer')!;
-    this.flashEl = root.querySelector('.invert-flash')!;
+    this.wrap = root.querySelector('.wrap')!;
+    this.hand = root.querySelector('.hand')!;
+    this.card = root.querySelector('.card')!;
+    this.labelEl = root.querySelector('.label')!;
+    this.pctEl = root.querySelector('.pct')!;
+    this.tensionBar = root.querySelector('.tension-bar')!;
+    this.brokenEl = root.querySelector('.broken-text')!;
   }
 
   connectedCallback(): void {
     this.syncLabels();
-    this.btn.addEventListener('pointerdown', this.onDown);
-    this.btn.addEventListener('pointerup', this.onUp);
-    this.btn.addEventListener('pointercancel', this.onUp);
-    this.btn.addEventListener('mouseenter', this.onEnter);
-    this.btn.addEventListener('mousemove', this.onMove);
-    this.btn.addEventListener('mouseleave', this.onLeave);
-    this.btn.addEventListener('keydown', this.onKeyDown);
-    this.btn.addEventListener('keyup', this.onKeyUp);
+    this.wrap.addEventListener('pointerdown', this.onDown);
+    this.wrap.addEventListener('pointerup', this.onUp);
+    this.wrap.addEventListener('pointercancel', this.onUp);
+    this.wrap.addEventListener('mouseenter', this.onEnter);
+    this.wrap.addEventListener('keydown', this.onKeyDown);
+    this.wrap.addEventListener('keyup', this.onKeyUp);
   }
 
   disconnectedCallback(): void {
-    this.btn.removeEventListener('pointerdown', this.onDown);
-    this.btn.removeEventListener('pointerup', this.onUp);
-    this.btn.removeEventListener('pointercancel', this.onUp);
-    this.btn.removeEventListener('mouseenter', this.onEnter);
-    this.btn.removeEventListener('mousemove', this.onMove);
-    this.btn.removeEventListener('mouseleave', this.onLeave);
-    this.btn.removeEventListener('keydown', this.onKeyDown);
-    this.btn.removeEventListener('keyup', this.onKeyUp);
+    this.wrap.removeEventListener('pointerdown', this.onDown);
+    this.wrap.removeEventListener('pointerup', this.onUp);
+    this.wrap.removeEventListener('pointercancel', this.onUp);
+    this.wrap.removeEventListener('mouseenter', this.onEnter);
+    this.wrap.removeEventListener('keydown', this.onKeyDown);
+    this.wrap.removeEventListener('keyup', this.onKeyUp);
     if (this.rafId !== null) cancelAnimationFrame(this.rafId);
     if (this.resetTimer !== null) window.clearTimeout(this.resetTimer);
   }
@@ -386,39 +367,53 @@ export class OpHold extends HTMLElement {
   }
 
   get duration(): number {
-    const raw = Number(this.getAttribute('duration') ?? 900);
-    return Math.max(250, Number.isFinite(raw) ? raw : 900);
+    const raw = Number(this.getAttribute('duration') ?? 750);
+    return Math.max(250, Number.isFinite(raw) ? raw : 750);
+  }
+
+  private get defaultLabel(): string {
+    return this.getAttribute('label') || 'HOLD TO DELETE';
   }
 
   private syncLabels(): void {
-    this.labelEl.textContent = this.getAttribute('label') || 'HOLD TO BREAK';
-    this.underEl.textContent = this.getAttribute('broken-label') || 'LIMITER BROKEN';
+    if (!this.wrap.classList.contains('is-ready')) {
+      this.labelEl.textContent = this.defaultLabel;
+    }
+    this.brokenEl.textContent = this.getAttribute('broken-label') || 'DELETED';
   }
 
   private startCharge(): void {
     if (this.hasAttribute('disabled') || this.holding) return;
-    if (this.btn.classList.contains('is-broken')) {
-      this.resetBar();
+    if (this.wrap.classList.contains('is-flicked')) {
+      this.resetControl();
       return;
     }
     this.holding = true;
-    this.btn.classList.add('is-charging');
-    this.btn.style.setProperty('--mx', '0px');
-    this.btn.style.setProperty('--my', '0px');
+    this.wrap.classList.add('is-charging');
+    this.hand.classList.remove('is-snapping');
     this.lastTime = performance.now();
-    this.lastTickStep = Math.floor(this.progress * 8);
+    this.lastTickStep = Math.floor(this.progress * 7);
     this.ensureLoop();
   }
 
-  private stopCharge(): void {
+  private releaseCharge(): void {
     if (!this.holding) return;
     this.holding = false;
-    this.btn.classList.remove('is-charging');
-    this.shell.style.transform = '';
-    if (this.progress > 0.15 && this.progress < 1) {
+    this.wrap.classList.remove('is-charging');
+
+    // If fully primed (>= 95%), FLICK the card spinning off-screen!
+    if (this.progress >= 0.95) {
+      this.triggerFlick();
+      return;
+    }
+
+    // Released too early -> uncoil gently with light smoke puffs
+    this.hand.style.transform = '';
+    this.card.style.transform = '';
+    if (this.progress > 0.15) {
       fx.playPuff();
-      const rect = this.btn.getBoundingClientRect();
-      fx.addMany(smokePuffs(rect.left + rect.width * this.progress, rect.top + rect.height / 2, 4));
+      const rect = this.hand.getBoundingClientRect();
+      fx.addMany(smokePuffs(rect.right, rect.top + rect.height / 2, 3));
     }
     this.ensureLoop();
   }
@@ -436,36 +431,23 @@ export class OpHold extends HTMLElement {
 
     if (this.holding) {
       this.progress = Math.min(1, this.progress + dt / this.duration);
-      const step = Math.floor(this.progress * 8);
-      if (step > this.lastTickStep && this.progress < 1) {
+      const step = Math.floor(this.progress * 7);
+      if (step > this.lastTickStep) {
         this.lastTickStep = step;
         fx.playTick(this.progress);
       }
 
-      // Live inward-sucking anime energy aura while charging
       if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         this.sparkAccum += dt;
-        const interval = 95 - this.progress * 60;
+        const interval = 100 - this.progress * 60;
         if (this.sparkAccum >= interval) {
           this.sparkAccum = 0;
-          const rect = this.btn.getBoundingClientRect();
-          const cx = rect.left + rect.width * Math.max(0.25, this.progress);
-          const cy = rect.top + rect.height / 2;
-          fx.add(chargePullSpark(cx, cy, this.progress));
+          const rect = this.hand.getBoundingClientRect();
+          fx.add(chargePullSpark(rect.right - 4, rect.top + rect.height / 2, this.progress));
         }
       }
-
-      if (this.progress >= 1) {
-        this.holding = false;
-        this.btn.classList.remove('is-charging');
-        this.shell.style.transform = '';
-        this.renderCharge();
-        this.triggerShatter();
-        this.rafId = null;
-        return;
-      }
     } else {
-      this.progress = Math.max(0, this.progress - dt / 240);
+      this.progress = Math.max(0, this.progress - dt / 220);
     }
 
     this.renderCharge();
@@ -479,110 +461,113 @@ export class OpHold extends HTMLElement {
 
   private renderCharge(): void {
     const p = this.progress;
-    this.fill.style.width = `${(p * 100).toFixed(1)}%`;
-    this.pctEl.textContent = `${Math.round(p * 100)}%`;
+    const isReady = this.holding && p >= 0.95;
 
-    this.btn.classList.toggle('is-hot', p >= 0.68);
-    this.btn.classList.toggle('crack-1', p >= 0.35 && p < 0.65);
-    this.btn.classList.toggle('crack-2', p >= 0.65 && p < 0.88);
-    this.btn.classList.toggle('crack-3', p >= 0.88);
+    this.tensionBar.style.width = `${(p * 100).toFixed(1)}%`;
+    this.wrap.classList.toggle('is-ready', isReady);
 
-    if (this.holding && p > 0.15) {
-      const mag = p * p * 3.4;
-      const sx = (Math.random() * 2 - 1) * mag;
-      const sy = (Math.random() * 2 - 1) * mag * 0.7;
-      this.shell.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0)`;
+    if (isReady) {
+      this.labelEl.textContent = 'RELEASE TO FLICK!';
+      this.pctEl.textContent = '100%';
     } else {
-      this.shell.style.transform = '';
+      this.labelEl.textContent = this.defaultLabel;
+      this.pctEl.textContent = `${Math.round(p * 100)}%`;
+    }
+
+    if (this.holding && p > 0) {
+      // Finger coils back deeper & trembles with stored flick tension
+      const shake = p * p * 2.5;
+      const sx = (Math.random() * 2 - 1) * shake;
+      const sy = (Math.random() * 2 - 1) * shake;
+      const pullback = -p * 10;
+      const rot = -6 - p * 26;
+      this.hand.style.transform = `translate3d(${(pullback + sx).toFixed(1)}px, calc(-50% + ${sy.toFixed(1)}px), 0) rotate(${rot.toFixed(1)}deg) scale(${(1 - p * 0.08).toFixed(3)}, ${(1 + p * 0.08).toFixed(3)})`;
+
+      // Card subtly anticipates the flick
+      const cardShake = isReady ? (Math.random() * 2 - 1) * 1.6 : 0;
+      this.card.style.transform = `translate3d(${cardShake.toFixed(1)}px, 0, 0)`;
+    } else if (!this.wrap.classList.contains('is-flicked')) {
+      this.hand.style.transform = '';
+      this.card.style.transform = '';
     }
   }
 
-  private triggerShatter(): void {
+  private triggerFlick(): void {
     this.detonateCount += 1;
+    this.wrap.classList.remove('is-ready');
+    this.wrap.classList.add('is-flicked');
+    this.hand.style.transform = '';
+    this.card.style.transform = '';
     this.dispatchEvent(new CustomEvent('detonate', { detail: { count: this.detonateCount }, bubbles: true }));
 
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) {
-      this.btn.classList.add('is-broken');
-    } else {
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       fx.playPunch();
-      this.flashEl.classList.remove('is-flashing');
-      void this.flashEl.offsetWidth;
-      this.flashEl.classList.add('is-flashing');
 
-      window.setTimeout(() => {
-        this.btn.classList.add('is-broken', 'is-shattering');
-        const rect = this.btn.getBoundingClientRect();
-        const cx = rect.left + rect.width / 2;
-        const cy = rect.top + rect.height / 2;
+      // Snap the finger forward!
+      this.hand.classList.remove('is-snapping');
+      void this.hand.offsetWidth;
+      this.hand.classList.add('is-snapping');
 
-        fx.add(shockwaveRing(cx, cy, { startRadius: 12, endRadius: 74, duration: 0.24, color: '#141416', lineWidth: 3.2 }));
-        fx.add(shockwaveRing(cx, cy, { startRadius: 8, endRadius: 50, duration: 0.2, color: '#c92a2a', lineWidth: 2.2, delay: 0.03 }));
-        fx.addMany(crackBolts(cx, cy, { count: 5, length: 48, duration: 0.2, color: '#141416' }));
-        fx.addMany(speedLines(cx, cy, { count: 9, minDist: 24, maxDist: 82, duration: 0.2 }));
-      }, 35);
+      // Launch the card spinning off-screen!
+      this.card.classList.remove('is-flying');
+      void this.card.offsetWidth;
+      this.card.classList.add('is-flying');
+
+      const rect = this.card.getBoundingClientRect();
+      const fxX = rect.left + 12;
+      const fxY = rect.top + rect.height / 2;
+
+      fx.add(shockwaveRing(fxX, fxY, { startRadius: 6, endRadius: 48, duration: 0.2, color: '#141416', lineWidth: 2.6 }));
+      fx.addMany(flickTrail(fxX, fxY));
     }
 
     if (this.resetTimer !== null) window.clearTimeout(this.resetTimer);
-    this.resetTimer = window.setTimeout(() => this.resetBar(), 1450);
+    this.resetTimer = window.setTimeout(() => this.resetControl(), 1600);
   }
 
-  private resetBar(): void {
+  private resetControl(): void {
     if (this.resetTimer !== null) {
       window.clearTimeout(this.resetTimer);
       this.resetTimer = null;
     }
     this.progress = 0;
-    this.btn.classList.remove('is-broken', 'is-shattering', 'is-hot', 'crack-1', 'crack-2', 'crack-3');
+    this.wrap.classList.remove('is-flicked', 'is-ready', 'is-charging');
+    this.card.classList.remove('is-flying');
+    this.hand.classList.remove('is-snapping');
     this.renderCharge();
   }
 
   private onDown = (e: PointerEvent): void => {
     if (this.hasAttribute('disabled')) return;
-    this.btn.setPointerCapture(e.pointerId);
+    this.wrap.setPointerCapture(e.pointerId);
     this.startCharge();
   };
 
   private onUp = (e: PointerEvent): void => {
-    if (this.btn.hasPointerCapture(e.pointerId)) {
-      this.btn.releasePointerCapture(e.pointerId);
+    if (this.wrap.hasPointerCapture(e.pointerId)) {
+      this.wrap.releasePointerCapture(e.pointerId);
     }
-    this.stopCharge();
+    this.releaseCharge();
   };
 
   private onEnter = (): void => {
-    if (this.hasAttribute('disabled') || this.btn.classList.contains('is-broken')) return;
+    if (this.hasAttribute('disabled') || this.wrap.classList.contains('is-flicked')) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const rect = this.btn.getBoundingClientRect();
-    fx.addMany(hoverTicks(rect.right - 10, rect.top + 8, { count: 3, radius: 12, color: '#141416' }));
-  };
-
-  private onMove = (e: MouseEvent): void => {
-    if (this.holding || this.hasAttribute('disabled') || this.btn.classList.contains('is-broken')) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const rect = this.btn.getBoundingClientRect();
-    const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-    const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-    this.btn.style.setProperty('--mx', `${(nx * 3.5).toFixed(1)}px`);
-    this.btn.style.setProperty('--my', `${(ny * 2.5).toFixed(1)}px`);
-  };
-
-  private onLeave = (): void => {
-    this.btn.style.setProperty('--mx', '0px');
-    this.btn.style.setProperty('--my', '0px');
+    const rect = this.hand.getBoundingClientRect();
+    fx.addMany(hoverTicks(rect.right - 2, rect.top + 8, { count: 3, radius: 10, color: '#141416' }));
   };
 
   private onKeyDown = (e: KeyboardEvent): void => {
     if (e.key === ' ' || e.key === 'Enter') {
       e.preventDefault();
-      this.startCharge();
+      if (!e.repeat) this.startCharge();
     }
   };
 
   private onKeyUp = (e: KeyboardEvent): void => {
     if (e.key === ' ' || e.key === 'Enter') {
       e.preventDefault();
-      this.stopCharge();
+      this.releaseCharge();
     }
   };
 }
