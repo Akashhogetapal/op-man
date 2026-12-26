@@ -256,9 +256,11 @@ TEMPLATE.innerHTML = /* html */ `
     }
 
     :host([checked]) .state-sub {
+      font-family: "Archivo Black", "Impact", "Arial Black", system-ui, sans-serif;
       background: #facc15;
       border-color: #141416;
       color: #141416;
+      box-shadow: 2px 2px 0 #141416;
     }
 
     .label::after {

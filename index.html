@@ -12,6 +12,147 @@
     />
   </head>
   <body>
+    <!-- Oversized Die-Cut OPM "OK." Vinyl Manga Sticker in Background -->
+    <div class="bg-sticker" id="bg-sticker" aria-hidden="true">
+      <svg class="bg-sticker-svg" viewBox="0 0 560 540" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <!-- Manga screentone dot pattern for authentic comic shading -->
+          <pattern id="opm-halftone" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(22)">
+            <circle cx="4" cy="4" r="1.55" fill="#141416" opacity="0.28" />
+          </pattern>
+
+          <!-- Real physical vinyl die-cut sticker contour border + kiss-cut rim + soft lift shadow -->
+          <filter id="vinyl-diecut" x="-15%" y="-15%" width="130%" height="130%">
+            <feMorphology in="SourceAlpha" operator="dilate" radius="13" result="whiteSpread" />
+            <feFlood flood-color="#ffffff" result="whiteColor" />
+            <feComposite in="whiteColor" in2="whiteSpread" operator="in" result="whiteSticker" />
+
+            <feMorphology in="whiteSpread" operator="dilate" radius="2.2" result="rimSpread" />
+            <feFlood flood-color="#d4d4d8" result="rimColor" />
+            <feComposite in="rimColor" in2="rimSpread" operator="in" result="kissCutRim" />
+
+            <feDropShadow in="kissCutRim" dx="4" dy="10" stdDeviation="8" flood-color="#141416" flood-opacity="0.16" result="stickerShadow" />
+
+            <feMerge>
+              <feMergeNode in="stickerShadow" />
+              <feMergeNode in="kissCutRim" />
+              <feMergeNode in="whiteSticker" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+
+        <g filter="url(#vinyl-diecut)">
+          <!-- Flowing white hero cape shoulders -->
+          <path
+            d="M 62 492 Q 92 364 184 336 L 356 336 Q 448 364 478 492 Q 270 508 62 492 Z"
+            fill="#ffffff"
+            stroke="#141416"
+            stroke-width="6"
+            stroke-linejoin="round"
+          />
+          <!-- Cape halftone fold shadows -->
+          <path d="M 84 488 Q 112 388 184 352 L 204 494 Z" fill="url(#opm-halftone)" />
+          <path d="M 456 488 Q 428 388 356 352 L 336 494 Z" fill="url(#opm-halftone)" />
+          <path d="M 134 488 Q 152 414 186 374" fill="none" stroke="#141416" stroke-width="3.5" stroke-linecap="round" />
+          <path d="M 406 488 Q 388 414 354 374" fill="none" stroke="#141416" stroke-width="3.5" stroke-linecap="round" />
+
+          <!-- Hero yellow suit chest V-opening + center zipper -->
+          <path
+            d="M 188 338 L 270 496 L 352 338 Z"
+            fill="#facc15"
+            stroke="#141416"
+            stroke-width="5.5"
+            stroke-linejoin="round"
+          />
+          <line x1="270" y1="358" x2="270" y2="492" stroke="#141416" stroke-width="4" />
+
+          <!-- Crimson suit collar rim -->
+          <path
+            d="M 212 332 Q 270 374 328 332 L 340 348 Q 270 396 200 348 Z"
+            fill="#c92a2a"
+            stroke="#141416"
+            stroke-width="4.5"
+            stroke-linejoin="round"
+          />
+
+          <!-- Neck + sharp anime chin cast-shadow -->
+          <path
+            d="M 236 286 L 232 340 Q 270 364 308 340 L 304 286 Z"
+            fill="#ffffff"
+            stroke="#141416"
+            stroke-width="5"
+            stroke-linejoin="round"
+          />
+          <path d="M 236 296 Q 270 330 304 296 L 305 316 Q 270 338 235 316 Z" fill="#141416" />
+
+          <!-- Two iconic round hero cape clasp buttons -->
+          <g>
+            <circle cx="192" cy="358" r="20" fill="#ffffff" stroke="#141416" stroke-width="5" />
+            <circle cx="192" cy="358" r="10" fill="none" stroke="#141416" stroke-width="3" />
+            <circle cx="348" cy="358" r="20" fill="#ffffff" stroke="#141416" stroke-width="5" />
+            <circle cx="348" cy="358" r="10" fill="none" stroke="#141416" stroke-width="3" />
+          </g>
+
+          <!-- Symmetrical ears -->
+          <path d="M 184 192 C 164 190, 164 236, 186 234" fill="#ffffff" stroke="#141416" stroke-width="5" stroke-linecap="round" />
+          <path d="M 175 205 Q 172 214 178 222" fill="none" stroke="#141416" stroke-width="2.8" stroke-linecap="round" />
+          <path d="M 356 192 C 376 190, 376 236, 354 234" fill="#ffffff" stroke="#141416" stroke-width="5" stroke-linecap="round" />
+          <path d="M 365 205 Q 368 214 362 222" fill="none" stroke="#141416" stroke-width="2.8" stroke-linecap="round" />
+
+          <!-- Iconic smooth egg-shaped bald hero head -->
+          <path
+            d="M 182 195 C 182 94, 358 94, 358 195 C 358 264, 322 308, 270 308 C 218 308, 182 264, 182 195 Z"
+            fill="#ffffff"
+            stroke="#141416"
+            stroke-width="5.8"
+            stroke-linejoin="round"
+          />
+          <!-- Subtle manga halftone side-cheek shading + glossy dome shine -->
+          <path d="M 326 140 C 352 172, 348 254, 300 296 C 336 266, 346 196, 326 140 Z" fill="url(#opm-halftone)" />
+          <ellipse cx="224" cy="136" rx="22" ry="10" transform="rotate(-26 224 136)" fill="#facc15" opacity="0.45" />
+          <path d="M 208 144 Q 222 126 242 124" fill="none" stroke="#141416" stroke-width="2.6" stroke-linecap="round" opacity="0.45" />
+
+          <!-- Legendary deadpan expression: relaxed brows, blank oval eyes, dot pupils, simple nose & flat mouth -->
+          <path d="M 212 174 Q 232 167 248 174" fill="none" stroke="#141416" stroke-width="3.6" stroke-linecap="round" />
+          <path d="M 292 174 Q 308 167 328 174" fill="none" stroke="#141416" stroke-width="3.6" stroke-linecap="round" />
+
+          <ellipse cx="232" cy="198" rx="18" ry="11" fill="#ffffff" stroke="#141416" stroke-width="4" />
+          <circle cx="232" cy="198" r="3" fill="#141416" />
+
+          <ellipse cx="308" cy="198" rx="18" ry="11" fill="#ffffff" stroke="#141416" stroke-width="4" />
+          <circle cx="308" cy="198" r="3" fill="#141416" />
+
+          <path d="M 270 206 L 266 227 L 273 229" fill="none" stroke="#141416" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M 253 259 Q 270 257 287 259" fill="none" stroke="#141416" stroke-width="3.6" stroke-linecap="round" />
+
+          <!-- Classic Manga "OK." Speech Bubble fused into the die-cut sticker -->
+          <path
+            d="M 366 142
+               A 74 58 0 1 1 378 176
+               L 348 196
+               L 369 162 Z"
+            fill="#ffffff"
+            stroke="#141416"
+            stroke-width="5.5"
+            stroke-linejoin="round"
+          />
+          <text
+            x="438"
+            y="157"
+            text-anchor="middle"
+            font-family="'Archivo Black', 'Impact', 'Arial Black', sans-serif"
+            font-size="40"
+            letter-spacing="1"
+            fill="#141416"
+          >OK.</text>
+          <!-- Small crimson manga stress/action lines above head -->
+          <line x1="154" y1="126" x2="170" y2="138" stroke="#c92a2a" stroke-width="4.5" stroke-linecap="round" />
+          <line x1="146" y1="148" x2="164" y2="154" stroke="#c92a2a" stroke-width="4.5" stroke-linecap="round" />
+        </g>
+      </svg>
+    </div>
+
     <main class="page">
       <header class="topbar">
         <div class="brand">
@@ -20,7 +161,7 @@
           </h1>
           <p class="subtitle">Zero-dependency manga impact VFX web components.</p>
         </div>
-        <button id="sound-btn" type="button" class="sfx-core" aria-pressed="true" aria-label="Toggle sound effects">
+        <button id="sound-btn" type="button" class="sfx-core" aria-pressed="false" aria-label="Toggle sound effects" title="Toggle procedural manga sound effects">
           <span class="sfx-inner">
             <span class="core-ring" aria-hidden="true">
               <span class="core-dot"></span>
@@ -28,8 +169,8 @@
             <span class="eq" aria-hidden="true">
               <span></span><span></span><span></span>
             </span>
-            <span class="sfx-word">SFX</span>
-            <span class="sfx-pill">ON</span>
+            <span class="sfx-word">SFX:</span>
+            <span class="sfx-pill">OFF</span>
           </span>
         </button>
         <div class="header-rail" id="header-rail" aria-hidden="true">
@@ -50,7 +191,7 @@
             <span class="card-title">Fist Punch Toggle</span>
             <span class="verb-tag">CLICK</span>
           </div>
-          <p class="card-cue"><span class="cue-arrow" aria-hidden="true">▸</span>Click to punch between Normal &amp; Serious</p>
+          <p class="card-cue"><span class="cue-arrow" aria-hidden="true">▸</span><span><strong>Click to punch</strong> — slams right &amp; shatters into Serious Mode.</span></p>
           <div class="card-stage">
             <op-toggle id="demo-toggle"></op-toggle>
           </div>
@@ -71,7 +212,7 @@
             <span class="card-title">Slash-Save Button</span>
             <span class="verb-tag">SLASH</span>
           </div>
-          <p class="card-cue"><span class="cue-arrow" aria-hidden="true">▸</span>Click to slice open &amp; stamp saved</p>
+          <p class="card-cue"><span class="cue-arrow" aria-hidden="true">▸</span><span><strong>Click to slash</strong> — rips the block open to stamp Saved inside.</span></p>
           <div class="card-stage">
             <op-button id="demo-button" saved-label="SAVED">SAVE</op-button>
           </div>
@@ -91,7 +232,7 @@
             <span class="card-title">Impact Checkbox</span>
             <span class="verb-tag">STAMP</span>
           </div>
-          <p class="card-cue"><span class="cue-arrow" aria-hidden="true">▸</span>Click to slam stamp &amp; break limiter</p>
+          <p class="card-cue"><span class="cue-arrow" aria-hidden="true">▸</span><span><strong>Click to stamp</strong> — breaks the panel frame &amp; unseals limiter.</span></p>
           <div class="card-stage">
             <op-checkbox id="demo-checkbox" unchecked-label="LIMITER: LOCKED" checked-label="LIMITER: BROKEN!">LIMITER</op-checkbox>
           </div>
@@ -112,7 +253,7 @@
             <span class="card-title">Elastic Power Slider</span>
             <span class="verb-tag">DRAG</span>
           </div>
-          <p class="card-cue"><span class="cue-arrow" aria-hidden="true">▸</span>Drag left or right to bend &amp; charge power</p>
+          <p class="card-cue"><span class="cue-arrow" aria-hidden="true">▸</span><span><strong>Drag to bend</strong> — release for the elastic bowstring snap.</span></p>
           <div class="card-stage">
             <op-dial id="demo-dial" value="40"></op-dial>
           </div>
@@ -132,7 +273,7 @@
             <span class="card-title">Sonic Dash Tabs</span>
             <span class="verb-tag">DASH</span>
           </div>
-          <p class="card-cue"><span class="cue-arrow" aria-hidden="true">▸</span>Click another tab to supersonic dash</p>
+          <p class="card-cue"><span class="cue-arrow" aria-hidden="true">▸</span><span><strong>Click any tab</strong> — Sonic dashes across &amp; knocks neighbors back.</span></p>
           <div class="card-stage">
             <op-tabs id="demo-tabs" tabs="NORMAL,SERIOUS,MAX"></op-tabs>
           </div>
@@ -149,7 +290,7 @@
             <span class="card-title">Saitama Flick Delete</span>
             <span class="verb-tag verb-tag--hot">HOLD</span>
           </div>
-          <p class="card-cue"><span class="cue-arrow" aria-hidden="true">▸</span>Press &amp; hold to 100% to flick off-screen</p>
+          <p class="card-cue"><span class="cue-arrow" aria-hidden="true">▸</span><span><strong>Hold to 100%</strong> — Saitama flicks the card spinning off-screen.</span></p>
           <div class="card-stage">
             <op-hold id="demo-hold" label="HOLD TO DELETE" broken-label="DELETED"></op-hold>
           </div>
@@ -169,7 +310,7 @@
             <span class="card-title">Impact Input</span>
             <span class="verb-tag">TYPE</span>
           </div>
-          <p class="card-cue"><span class="cue-arrow" aria-hidden="true">▸</span>Type text &amp; press Enter (or →) to punch-send</p>
+          <p class="card-cue"><span class="cue-arrow" aria-hidden="true">▸</span><span><strong>Type &amp; hit Enter</strong> — hero fist slams it across &amp; yanks back.</span></p>
           <div class="card-stage">
             <op-input id="demo-input" placeholder="Type & hit Enter..."></op-input>
           </div>
@@ -186,7 +327,7 @@
             <span class="card-title">Manga Toasts (×3)</span>
             <span class="verb-tag">SPAWN</span>
           </div>
-          <p class="card-cue"><span class="cue-arrow" aria-hidden="true">▸</span>Click a tile · swipe toast right to flick</p>
+          <p class="card-cue"><span class="cue-arrow" aria-hidden="true">▸</span><span><strong>Click to spawn</strong> — drag any toast right to flick it away.</span></p>
           <div class="card-stage">
             <op-toast id="demo-toast"></op-toast>
           </div>
@@ -206,7 +347,7 @@
             <span class="card-title">Slash Copy</span>
             <span class="verb-tag">COPY</span>
           </div>
-          <p class="card-cue"><span class="cue-arrow" aria-hidden="true">▸</span>Click to katana-slash &amp; copy install cmd</p>
+          <p class="card-cue"><span class="cue-arrow" aria-hidden="true">▸</span><span><strong>Click to copy</strong> — katana-slashes &amp; rolls a shuriken across.</span></p>
           <div class="card-stage">
             <op-copy id="demo-copy" value="npm i op-man"></op-copy>
           </div>
@@ -226,7 +367,7 @@
             <span class="card-title">Psychic Esper Bar</span>
             <span class="verb-tag verb-tag--esper">BOOST</span>
           </div>
-          <p class="card-cue"><span class="cue-arrow" aria-hidden="true">▸</span>Click bar while filling to surge (+18%)</p>
+          <p class="card-cue"><span class="cue-arrow" aria-hidden="true">▸</span><span><strong>Click mid-charge</strong> — triggers +18% esper surge to overload.</span></p>
           <div class="card-stage">
             <op-progress id="demo-progress"></op-progress>
           </div>
@@ -234,7 +375,7 @@
             <span class="card-file">10progress.ts</span>
             <span class="foot-actions">
               <button type="button" class="replay-btn" id="replay-progress" title="Replay Esper progress">↻ Replay</button>
-              <span class="hint" id="progress-readout">CHARGING</span>
+              <span class="hint" id="progress-readout">POISED</span>
             </span>
           </div>
         </article>

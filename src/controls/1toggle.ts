@@ -149,15 +149,23 @@ TEMPLATE.innerHTML = /* html */ `
     }
 
     .mode-normal {
-      right: 13px;
+      right: 15px;
       color: #141416;
-      opacity: 0.82;
+      opacity: 0.92;
+      text-decoration: underline;
+      text-decoration-color: #facc15;
+      text-decoration-thickness: 2.5px;
+      text-underline-offset: 2px;
     }
 
     .mode-serious {
-      left: 13px;
+      left: 12px;
       color: #ffffff;
       text-shadow: 1.5px 1.5px 0 #141416;
+      text-decoration: underline;
+      text-decoration-color: #facc15;
+      text-decoration-thickness: 2.5px;
+      text-underline-offset: 2px;
       opacity: 0;
       transform: translateY(-50%) translateX(-6px);
     }

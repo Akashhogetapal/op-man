@@ -345,6 +345,8 @@ export class OpProgress extends HTMLElement {
   private lastHoverBolt = 0;
   private runs = 0;
   private silentRun = true;
+  private io: IntersectionObserver | null = null;
+  private hasAutoStarted = false;
 
   constructor() {
     super();
@@ -365,8 +367,30 @@ export class OpProgress extends HTMLElement {
     this.stage.addEventListener('mouseenter', this.onEnter);
     this.stage.addEventListener('mousemove', this.onMove);
     this.stage.addEventListener('mouseleave', this.onLeave);
+
     if (this.getAttribute('autoplay') !== 'false') {
-      this.startTimer = window.setTimeout(() => this.startRun(true), 420);
+      // Wait until Card #10 actually enters the viewport so the user always sees the live 0 -> 100% surge!
+      this.tagEl.textContent = 'READY TO SURGE';
+      this.value = 0;
+      this.renderValue();
+
+      if (typeof IntersectionObserver !== 'undefined') {
+        this.io = new IntersectionObserver(
+          (entries) => {
+            if (this.hasAutoStarted) return;
+            if (entries.some((entry) => entry.isIntersecting)) {
+              this.hasAutoStarted = true;
+              this.io?.disconnect();
+              this.io = null;
+              this.startTimer = window.setTimeout(() => this.startRun(true), 220);
+            }
+          },
+          { threshold: 0.35 },
+        );
+        this.io.observe(this);
+      } else {
+        this.startTimer = window.setTimeout(() => this.startRun(true), 420);
+      }
     }
   }
 
@@ -375,6 +399,8 @@ export class OpProgress extends HTMLElement {
     this.stage.removeEventListener('mouseenter', this.onEnter);
     this.stage.removeEventListener('mousemove', this.onMove);
     this.stage.removeEventListener('mouseleave', this.onLeave);
+    this.io?.disconnect();
+    this.io = null;
     this.clearTimers();
   }
 
@@ -454,8 +480,10 @@ export class OpProgress extends HTMLElement {
     this.stage.classList.add('is-floating');
     this.tagEl.textContent = 'CLICK TO BOOST';
     this.renderValue();
+    this.dispatchEvent(new CustomEvent('start', { bubbles: true }));
 
-    const duration = 1700;
+    // Paced 3.6s anime power-surge climb so users see Red -> Yellow -> Green live & can click-boost!
+    const duration = 3600;
     const start = performance.now();
     let lastWisp = 0;
     let lastBolt = 0;
@@ -464,7 +492,9 @@ export class OpProgress extends HTMLElement {
 
     const step = (now: number) => {
       const t = Math.min(1, (now - start) / duration);
-      const base = t < 0.85 ? Math.pow(t / 0.85, 1.15) * 90 : 90 + ((t - 0.85) / 0.15) * 10;
+      // Authentic Esper surge pulses (3 distinct psychic swells climbing cleanly from 0 -> 100)
+      const surgeWave = Math.sin(t * Math.PI * 3) * (1 - t) * 4.5;
+      const base = Math.max(0, t * 100 + surgeWave);
       this.value = Math.min(100, base + this.boost);
       this.renderValue();
 

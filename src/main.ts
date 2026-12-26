@@ -158,6 +158,14 @@ replayCopyBtn?.addEventListener('click', () => {
   (copy as (HTMLElement & { replay?: () => void }) | null)?.replay?.();
 });
 
+progress?.addEventListener('start', () => {
+  if (progressReadout) {
+    progressReadout.textContent = 'CHARGING...';
+    progressReadout.classList.remove('is-serious');
+  }
+  replayProgressBtn?.classList.remove('is-hot');
+});
+
 progress?.addEventListener('click', () => {
   if (progressReadout) {
     progressReadout.textContent = 'SURGING...';
@@ -184,6 +192,21 @@ replayProgressBtn?.addEventListener('click', () => {
 });
 
 const sfxPill = soundBtn?.querySelector('.sfx-pill');
+const bgSticker = document.getElementById('bg-sticker');
+
+// Subtle background parallax on the big OPM die-cut vinyl sticker so it floats with depth behind the cards
+if (bgSticker && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  window.addEventListener(
+    'pointermove',
+    (e) => {
+      const nx = (e.clientX / window.innerWidth - 0.5) * 2;
+      const ny = (e.clientY / window.innerHeight - 0.5) * 2;
+      bgSticker.style.setProperty('--st-x', `${(-nx * 10).toFixed(1)}px`);
+      bgSticker.style.setProperty('--st-y', `${(-ny * 8).toFixed(1)}px`);
+    },
+    { passive: true },
+  );
+}
 const logo = document.querySelector<HTMLElement>('.op-logo');
 const headerRail = document.getElementById('header-rail');
 const railInk = document.getElementById('rail-ink');
@@ -646,11 +669,12 @@ if (
 
 const SFX_STORAGE_KEY = 'op-man:sfx-muted';
 
-// Restore persisted SFX mute preference across page reloads
+// Default SFX to OFF on first visit (no surprise audio!), while persisting user preference once toggled
 try {
-  fx.muted = localStorage.getItem(SFX_STORAGE_KEY) === 'true';
+  const saved = localStorage.getItem(SFX_STORAGE_KEY);
+  fx.muted = saved === null ? true : saved === 'true';
 } catch {
-  fx.muted = false;
+  fx.muted = true;
 }
 
 const syncSfxBtn = () => {
