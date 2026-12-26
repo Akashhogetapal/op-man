@@ -1,0 +1,77 @@
+import './style.css';
+import './controls/1toggle';
+import './controls/2button';
+import './controls/3checkbox';
+import './controls/4slider';
+import './controls/5tabs';
+import './controls/6hold';
+import { fx } from './core/fx';
+
+const toggle = document.getElementById('demo-toggle');
+const button = document.getElementById('demo-button');
+const checkbox = document.getElementById('demo-checkbox');
+const dial = document.getElementById('demo-dial');
+const tabs = document.getElementById('demo-tabs');
+const hold = document.getElementById('demo-hold');
+const soundBtn = document.getElementById('sound-btn');
+const readout = document.getElementById('state-readout');
+const hitReadout = document.getElementById('hit-readout');
+const checkReadout = document.getElementById('check-readout');
+const dialReadout = document.getElementById('dial-readout');
+const tabsReadout = document.getElementById('tabs-readout');
+const holdReadout = document.getElementById('hold-readout');
+
+let hits = 0;
+
+toggle?.addEventListener('change', (e) => {
+  const checked = (e as CustomEvent<{ checked: boolean }>).detail.checked;
+  if (readout) {
+    readout.textContent = checked ? 'SERIOUS' : 'NORMAL';
+    readout.classList.toggle('is-serious', checked);
+  }
+});
+
+button?.addEventListener('click', () => {
+  hits += 1;
+  if (hitReadout) {
+    hitReadout.textContent = `HITS: ${hits}`;
+  }
+});
+
+checkbox?.addEventListener('change', (e) => {
+  const checked = (e as CustomEvent<{ checked: boolean }>).detail.checked;
+  if (checkReadout) {
+    checkReadout.textContent = checked ? 'CHECKED' : 'UNCHECKED';
+    checkReadout.classList.toggle('is-serious', checked);
+  }
+});
+
+dial?.addEventListener('input', (e) => {
+  const val = (e as CustomEvent<{ value: number }>).detail.value;
+  if (dialReadout) {
+    dialReadout.textContent = val >= 100 ? 'MAX' : `${val}%`;
+    dialReadout.classList.toggle('is-serious', val >= 100);
+  }
+});
+
+tabs?.addEventListener('change', (e) => {
+  const { index, label } = (e as CustomEvent<{ index: number; label: string }>).detail;
+  if (tabsReadout) {
+    tabsReadout.textContent = label;
+    tabsReadout.classList.toggle('is-serious', index === 2);
+  }
+});
+
+hold?.addEventListener('detonate', (e) => {
+  const count = (e as CustomEvent<{ count: number }>).detail.count;
+  if (holdReadout) {
+    holdReadout.textContent = `KOs: ${count}`;
+    holdReadout.classList.add('is-serious');
+  }
+});
+
+soundBtn?.addEventListener('click', () => {
+  fx.muted = !fx.muted;
+  soundBtn.textContent = fx.muted ? 'SFX: OFF' : 'SFX: ON';
+  soundBtn.setAttribute('aria-pressed', String(fx.muted));
+});

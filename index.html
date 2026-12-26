@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>op-man — Manga Impact VFX UI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <main class="page">
+      <header class="topbar">
+        <div class="brand">
+          <h1>OP-MAN</h1>
+          <p class="subtitle">Zero-dependency manga impact VFX web components.</p>
+        </div>
+        <button id="sound-btn" type="button" class="mini-btn" aria-pressed="false">
+          SFX: ON
+        </button>
+      </header>
+
+      <section class="grid" aria-label="Component gallery">
+        <!-- #01 -->
+        <article class="card">
+          <div class="card-head">
+            <span class="badge">#01</span>
+            <span class="card-title">Fist Punch Toggle</span>
+          </div>
+          <div class="card-stage">
+            <op-toggle id="demo-toggle"></op-toggle>
+          </div>
+          <div class="card-foot">
+            <span class="card-file">1toggle.ts</span>
+            <span class="hint" id="state-readout">NORMAL</span>
+          </div>
+        </article>
+
+        <!-- #02 -->
+        <article class="card">
+          <div class="card-head">
+            <span class="badge">#02</span>
+            <span class="card-title">Serious Slash Button</span>
+          </div>
+          <div class="card-stage">
+            <op-button id="demo-button">SERIOUS</op-button>
+          </div>
+          <div class="card-foot">
+            <span class="card-file">2button.ts</span>
+            <span class="hint" id="hit-readout">HITS: 0</span>
+          </div>
+        </article>
+
+        <!-- #03 -->
+        <article class="card">
+          <div class="card-head">
+            <span class="badge">#03</span>
+            <span class="card-title">Impact Checkbox</span>
+          </div>
+          <div class="card-stage">
+            <op-checkbox id="demo-checkbox">LIMITER OFF</op-checkbox>
+          </div>
+          <div class="card-foot">
+            <span class="card-file">3checkbox.ts</span>
+            <span class="hint" id="check-readout">UNCHECKED</span>
+          </div>
+        </article>
+
+        <!-- #04 -->
+        <article class="card">
+          <div class="card-head">
+            <span class="badge">#04</span>
+            <span class="card-title">Elastic Power Slider</span>
+          </div>
+          <div class="card-stage">
+            <op-dial id="demo-dial" value="40"></op-dial>
+          </div>
+          <div class="card-foot">
+            <span class="card-file">4slider.ts</span>
+            <span class="hint" id="dial-readout">40%</span>
+          </div>
+        </article>
+
+        <!-- #05 -->
+        <article class="card">
+          <div class="card-head">
+            <span class="badge">#05</span>
+            <span class="card-title">Sonic Dash Tabs</span>
+          </div>
+          <div class="card-stage">
+            <op-tabs id="demo-tabs" tabs="NORMAL,SERIOUS,MAX"></op-tabs>
+          </div>
+          <div class="card-foot">
+            <span class="card-file">5tabs.ts</span>
+            <span class="hint" id="tabs-readout">NORMAL</span>
+          </div>
+        </article>
+
+        <!-- #06 -->
+        <article class="card">
+          <div class="card-head">
+            <span class="badge">#06</span>
+            <span class="card-title">Hold-to-Punch</span>
+          </div>
+          <div class="card-stage">
+            <op-hold id="demo-hold"></op-hold>
+          </div>
+          <div class="card-foot">
+            <span class="card-file">6hold.ts</span>
+            <span class="hint" id="hold-readout">KOs: 0</span>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

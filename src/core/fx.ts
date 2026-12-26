@@ -1,0 +1,910 @@
+/**
+ * op-man shared Canvas 2D VFX overlay + procedural Web Audio synth.
+ * Zero dependencies. One transparent fixed <canvas> sits over the viewport
+ * so any control's shockwave, debris, speed lines, and smoke escape its bounds.
+ */
+
+export interface Particle {
+  draw(ctx: CanvasRenderingContext2D, dt: number): boolean;
+}
+
+class FXEngine {
+  private canvas: HTMLCanvasElement | null = null;
+  private ctx: CanvasRenderingContext2D | null = null;
+  private particles: Particle[] = [];
+  private rafId: number | null = null;
+  private lastTime = 0;
+  private dpr = 1;
+  private width = 0;
+  private height = 0;
+  private audioCtx: AudioContext | null = null;
+  public muted = false;
+
+  private ensureCanvas(): void {
+    if (this.canvas) return;
+    const canvas = document.createElement('canvas');
+    canvas.setAttribute('data-op-man-fx', '');
+    Object.assign(canvas.style, {
+      position: 'fixed',
+      inset: '0',
+      width: '100vw',
+      height: '100vh',
+      pointerEvents: 'none',
+      zIndex: '2147483000',
+    });
+    document.body.appendChild(canvas);
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.resize();
+    window.addEventListener('resize', () => this.resize(), { passive: true });
+  }
+
+  private resize(): void {
+    if (!this.canvas || !this.ctx) return;
+    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.width = window.innerWidth;
+    this.height = window.innerHeight;
+    this.canvas.width = Math.round(this.width * this.dpr);
+    this.canvas.height = Math.round(this.height * this.dpr);
+    this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+  }
+
+  public add(particle: Particle): void {
+    this.ensureCanvas();
+    this.particles.push(particle);
+    if (this.rafId === null) {
+      this.lastTime = performance.now();
+      this.rafId = requestAnimationFrame(this.loop);
+    }
+  }
+
+  public addMany(list: Particle[]): void {
+    for (const p of list) this.add(p);
+  }
+
+  private loop = (now: number): void => {
+    const dt = Math.min((now - this.lastTime) / 1000, 0.05);
+    this.lastTime = now;
+
+    if (!this.ctx) return;
+    const ctx = this.ctx;
+    ctx.clearRect(0, 0, this.width, this.height);
+
+    const alive: Particle[] = [];
+    for (const p of this.particles) {
+      ctx.save();
+      const keep = p.draw(ctx, dt);
+      ctx.restore();
+      if (keep) alive.push(p);
+    }
+    this.particles = alive;
+
+    if (this.particles.length > 0) {
+      this.rafId = requestAnimationFrame(this.loop);
+    } else {
+      this.rafId = null;
+    }
+  };
+
+  /** Procedural manga punch thud — zero external audio files. */
+  public playPunch(): void {
+    if (this.muted) return;
+    const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    if (!AC) return;
+    if (!this.audioCtx) this.audioCtx = new AC();
+    const ctx = this.audioCtx;
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+
+    const now = ctx.currentTime;
+
+    // 1. Sub-bass body thud
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(165, now);
+    osc.frequency.exponentialRampToValueAtTime(34, now + 0.16);
+    gain.gain.setValueAtTime(0.45, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.2);
+
+    // 2. Crisp air crack (filtered noise burst)
+    const bufferSize = Math.floor(ctx.sampleRate * 0.09);
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(1800, now);
+    filter.Q.setValueAtTime(0.9, now);
+
+    const nGain = ctx.createGain();
+    nGain.gain.setValueAtTime(0.32, now);
+    nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+
+    noise.connect(filter);
+    filter.connect(nGain);
+    nGain.connect(ctx.destination);
+    noise.start(now);
+  }
+
+  /** Soft cartoon puff deflate when turning OFF. */
+  public playPuff(): void {
+    if (this.muted) return;
+    const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    if (!AC) return;
+    if (!this.audioCtx) this.audioCtx = new AC();
+    const ctx = this.audioCtx;
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+
+    const now = ctx.currentTime;
+    const bufferSize = Math.floor(ctx.sampleRate * 0.11);
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufferSize, 1.8);
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(900, now);
+    filter.frequency.exponentialRampToValueAtTime(240, now + 0.11);
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.18, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    noise.start(now);
+  }
+
+  /** Crisp subtle mechanical notch tick with rising pitch for segmented gauges. */
+  public playTick(ratio = 0.5): void {
+    if (this.muted) return;
+    const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    if (!AC) return;
+    if (!this.audioCtx) this.audioCtx = new AC();
+    const ctx = this.audioCtx;
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    const baseFreq = 280 + ratio * 420;
+    osc.frequency.setValueAtTime(baseFreq, now);
+    osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.55, now + 0.032);
+
+    gain.gain.setValueAtTime(0.14, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.038);
+  }
+
+  /** Brief screen kick on the nearest stage or body. */
+  public shake(el: HTMLElement | null, intensity = 5, duration = 180): void {
+    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const start = performance.now();
+    const orig = el.style.transform;
+    const step = (now: number) => {
+      const t = (now - start) / duration;
+      if (t >= 1) {
+        el.style.transform = orig;
+        return;
+      }
+      const mag = intensity * (1 - t);
+      const dx = (Math.random() * 2 - 1) * mag;
+      const dy = (Math.random() * 2 - 1) * mag;
+      el.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+}
+
+export const fx = new FXEngine();
+
+/* ---------- Reusable Manga FX Primitives ---------- */
+
+export function shockwaveRing(
+  x: number,
+  y: number,
+  opts: {
+    startRadius?: number;
+    endRadius?: number;
+    duration?: number;
+    color?: string;
+    lineWidth?: number;
+    delay?: number;
+  } = {},
+): Particle {
+  const {
+    startRadius = 8,
+    endRadius = 115,
+    duration = 0.34,
+    color = '#0d0d10',
+    lineWidth = 5,
+    delay = 0,
+  } = opts;
+  let elapsed = -delay;
+
+  return {
+    draw(ctx, dt) {
+      elapsed += dt;
+      if (elapsed < 0) return true;
+      const t = elapsed / duration;
+      if (t >= 1) return false;
+      const ease = 1 - Math.pow(1 - t, 3);
+      const r = startRadius + (endRadius - startRadius) * ease;
+      ctx.globalAlpha = 1 - Math.pow(t, 1.4);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = Math.max(1, lineWidth * (1 - t * 0.85));
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.stroke();
+      return true;
+    },
+  };
+}
+
+export function impactStar(
+  x: number,
+  y: number,
+  opts: { radius?: number; spikes?: number; duration?: number; color?: string } = {},
+): Particle {
+  const { radius = 78, spikes = 12, duration = 0.14, color = '#0d0d10' } = opts;
+  let elapsed = 0;
+  const angles: number[] = [];
+  const innerFactors: number[] = [];
+  for (let i = 0; i < spikes; i++) {
+    angles.push((i / spikes) * Math.PI * 2 + (Math.random() - 0.5) * 0.18);
+    innerFactors.push(0.32 + Math.random() * 0.18);
+  }
+
+  return {
+    draw(ctx, dt) {
+      elapsed += dt;
+      const t = elapsed / duration;
+      if (t >= 1) return false;
+      const scale = 0.72 + t * 0.52;
+      ctx.globalAlpha = t < 0.45 ? 1 : 1 - (t - 0.45) / 0.55;
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+
+      ctx.beginPath();
+      for (let i = 0; i < spikes; i++) {
+        const a = angles[i];
+        const nextA = i === spikes - 1 ? angles[0] + Math.PI * 2 : angles[i + 1];
+        const midA = (a + nextA) / 2;
+        const outerR = radius * (i % 2 === 0 ? 1.05 : 0.82);
+        const innerR = radius * innerFactors[i];
+        const ox = Math.cos(a) * outerR;
+        const oy = Math.sin(a) * outerR;
+        const ix = Math.cos(midA) * innerR;
+        const iy = Math.sin(midA) * innerR;
+        if (i === 0) ctx.moveTo(ox, oy);
+        else ctx.lineTo(ox, oy);
+        ctx.lineTo(ix, iy);
+      }
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      return true;
+    },
+  };
+}
+
+export function speedLines(
+  x: number,
+  y: number,
+  opts: { count?: number; minDist?: number; maxDist?: number; duration?: number } = {},
+): Particle[] {
+  const { count = 16, minDist = 30, maxDist = 140, duration = 0.28 } = opts;
+  const out: Particle[] = [];
+
+  for (let i = 0; i < count; i++) {
+    const angle = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.22;
+    const len = 26 + Math.random() * 44;
+    const width = 1.8 + Math.random() * 2.6;
+    const startR = minDist + Math.random() * 14;
+    const travel = maxDist - startR + Math.random() * 35;
+    let elapsed = 0;
+
+    out.push({
+      draw(ctx, dt) {
+        elapsed += dt;
+        const t = elapsed / duration;
+        if (t >= 1) return false;
+        const ease = 1 - Math.pow(1 - t, 3);
+        const r0 = startR + travel * ease;
+        const r1 = r0 + len * (1 - t * 0.65);
+
+        ctx.globalAlpha = 1 - t;
+        ctx.fillStyle = i % 5 === 0 ? '#e6192e' : '#0d0d10';
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+        ctx.beginPath();
+        ctx.moveTo(r0, -width * 0.5);
+        ctx.lineTo(r1, 0);
+        ctx.lineTo(r0, width * 0.5);
+        ctx.closePath();
+        ctx.fill();
+        return true;
+      },
+    });
+  }
+  return out;
+}
+
+export function debrisShards(
+  x: number,
+  y: number,
+  opts: { count?: number; colors?: string[] } = {},
+): Particle[] {
+  const { count = 11, colors = ['#0d0d10', '#ffd60a', '#e6192e', '#ffffff'] } = opts;
+  const out: Particle[] = [];
+
+  for (let i = 0; i < count; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 170 + Math.random() * 290;
+    let px = x + Math.cos(angle) * 6;
+    let py = y + Math.sin(angle) * 6;
+    let vx = Math.cos(angle) * speed;
+    let vy = Math.sin(angle) * speed - 90;
+    let rot = Math.random() * Math.PI * 2;
+    const vRot = (Math.random() - 0.5) * 18;
+    const size = 5 + Math.random() * 8;
+    const color = colors[i % colors.length];
+    const duration = 0.42 + Math.random() * 0.25;
+    let elapsed = 0;
+
+    // Random jagged quad/triangle polygon
+    const pts = [
+      { x: -size * 0.7, y: -size * 0.4 },
+      { x: size * 0.85, y: -size * 0.25 },
+      { x: size * 0.55, y: size * 0.75 },
+      { x: -size * 0.6, y: size * 0.5 },
+    ];
+
+    out.push({
+      draw(ctx, dt) {
+        elapsed += dt;
+        const t = elapsed / duration;
+        if (t >= 1) return false;
+        vy += 760 * dt;
+        vx *= 0.965;
+        px += vx * dt;
+        py += vy * dt;
+        rot += vRot * dt;
+
+        ctx.globalAlpha = t < 0.7 ? 1 : 1 - (t - 0.7) / 0.3;
+        ctx.translate(px, py);
+        ctx.rotate(rot);
+        ctx.beginPath();
+        pts.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+        ctx.closePath();
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.strokeStyle = '#0d0d10';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+        return true;
+      },
+    });
+  }
+  return out;
+}
+
+export function mangaSfxText(
+  x: number,
+  y: number,
+  text: string,
+  opts: { duration?: number; color?: string } = {},
+): Particle {
+  const { duration = 0.55, color = '#ffd60a' } = opts;
+  let elapsed = 0;
+  const tilt = -0.18 + (Math.random() - 0.5) * 0.14;
+
+  return {
+    draw(ctx, dt) {
+      elapsed += dt;
+      const t = elapsed / duration;
+      if (t >= 1) return false;
+
+      // Punchy overshoot scale in, hold, snap out
+      let scale = 1;
+      if (t < 0.16) {
+        const k = t / 0.16;
+        scale = 0.3 + Math.sin(k * Math.PI * 0.65) * 0.98;
+      } else if (t < 0.65) {
+        scale = 1.12 - (t - 0.16) * 0.18;
+      } else {
+        scale = 1.03 - (t - 0.65) * 0.5;
+      }
+
+      const rise = t * 24;
+      ctx.globalAlpha = t < 0.68 ? 1 : 1 - (t - 0.68) / 0.32;
+      ctx.translate(x, y - rise);
+      ctx.rotate(tilt);
+      ctx.scale(scale, scale);
+
+      ctx.font = '900 30px "Archivo Black", "Impact", "Arial Black", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineJoin = 'round';
+
+      // Hard offset shadow
+      ctx.fillStyle = '#0d0d10';
+      ctx.fillText(text, 3.5, 3.5);
+
+      // Thick ink stroke
+      ctx.strokeStyle = '#0d0d10';
+      ctx.lineWidth = 7;
+      ctx.strokeText(text, 0, 0);
+
+      // Bold fill
+      ctx.fillStyle = color;
+      ctx.fillText(text, 0, 0);
+      return true;
+    },
+  };
+}
+
+export function smokePuffs(x: number, y: number, count = 8): Particle[] {
+  const out: Particle[] = [];
+  for (let i = 0; i < count; i++) {
+    const angle = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.4;
+    const speed = 36 + Math.random() * 68;
+    let px = x + Math.cos(angle) * 6;
+    let py = y + Math.sin(angle) * 4;
+    let vx = Math.cos(angle) * speed;
+    let vy = Math.sin(angle) * speed - 22;
+    const startR = 9 + Math.random() * 9;
+    const duration = 0.38 + Math.random() * 0.2;
+    let elapsed = 0;
+
+    out.push({
+      draw(ctx, dt) {
+        elapsed += dt;
+        const t = elapsed / duration;
+        if (t >= 1) return false;
+        vx *= 0.92;
+        vy *= 0.92;
+        px += vx * dt;
+        py += vy * dt;
+        const r = startR * (1 + t * 0.55) * (t > 0.72 ? 1 - (t - 0.72) / 0.28 : 1);
+        if (r <= 0.5) return false;
+
+        ctx.globalAlpha = t < 0.6 ? 1 : 1 - (t - 0.6) / 0.4;
+        ctx.beginPath();
+        ctx.arc(px, py, r, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.strokeStyle = '#0d0d10';
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+        return true;
+      },
+    });
+  }
+  return out;
+}
+
+/** Sharp branching manga ground/air crack lines radiating from impact point. */
+export function crackBolts(
+  x: number,
+  y: number,
+  opts: { count?: number; length?: number; duration?: number; color?: string } = {},
+): Particle[] {
+  const { count = 7, length = 72, duration = 0.28, color = '#0d0d10' } = opts;
+  const out: Particle[] = [];
+
+  for (let i = 0; i < count; i++) {
+    const baseAngle = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.35;
+    const segs = 4;
+    const pts: Array<{ x: number; y: number }> = [{ x: 0, y: 0 }];
+    let dist = 0;
+    for (let s = 1; s <= segs; s++) {
+      dist += (length / segs) * (0.75 + Math.random() * 0.5);
+      const jitter = (Math.random() - 0.5) * 0.42;
+      pts.push({
+        x: Math.cos(baseAngle + jitter) * dist,
+        y: Math.sin(baseAngle + jitter) * dist,
+      });
+    }
+    let elapsed = 0;
+    const strokeW = 2.4 + Math.random() * 1.8;
+
+    out.push({
+      draw(ctx, dt) {
+        elapsed += dt;
+        const t = elapsed / duration;
+        if (t >= 1) return false;
+        ctx.globalAlpha = t < 0.5 ? 1 : 1 - (t - 0.5) / 0.5;
+        ctx.translate(x, y);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = Math.max(0.8, strokeW * (1 - t * 0.65));
+        ctx.lineJoin = 'miter';
+        ctx.lineCap = 'butt';
+        ctx.beginPath();
+        pts.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+        ctx.stroke();
+        return true;
+      },
+    });
+  }
+  return out;
+}
+
+/** High-energy yellow/red electric manga sparks bursting outward. */
+export function impactSparks(
+  x: number,
+  y: number,
+  opts: { count?: number; duration?: number } = {},
+): Particle[] {
+  const { count = 10, duration = 0.24 } = opts;
+  const out: Particle[] = [];
+
+  for (let i = 0; i < count; i++) {
+    const angle = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.45;
+    const speed = 220 + Math.random() * 240;
+    let px = x;
+    let py = y;
+    const color = i % 2 === 0 ? '#ffd60a' : '#e6192e';
+    let elapsed = 0;
+
+    out.push({
+      draw(ctx, dt) {
+        elapsed += dt;
+        const t = elapsed / duration;
+        if (t >= 1) return false;
+        const dx = Math.cos(angle) * speed * dt;
+        const dy = Math.sin(angle) * speed * dt;
+        px += dx;
+        py += dy;
+        const tail = 14 + (1 - t) * 18;
+
+        ctx.globalAlpha = 1 - Math.pow(t, 1.5);
+        ctx.strokeStyle = '#0d0d10';
+        ctx.lineWidth = 5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(px - Math.cos(angle) * tail, py - Math.sin(angle) * tail);
+        ctx.lineTo(px, py);
+        ctx.stroke();
+
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(px - Math.cos(angle) * tail, py - Math.sin(angle) * tail);
+        ctx.lineTo(px, py);
+        ctx.stroke();
+        return true;
+      },
+    });
+  }
+  return out;
+}
+
+/** Razor-sharp diagonal anime slash blade cutting across an element. */
+export function diagonalSlash(
+  x: number,
+  y: number,
+  opts: {
+    length?: number;
+    angle?: number;
+    duration?: number;
+    color?: string;
+    coreColor?: string;
+  } = {},
+): Particle {
+  const {
+    length = 220,
+    angle = -0.38,
+    duration = 0.24,
+    color = '#c92a2a',
+    coreColor = '#facc15',
+  } = opts;
+  let elapsed = 0;
+
+  return {
+    draw(ctx, dt) {
+      elapsed += dt;
+      const t = elapsed / duration;
+      if (t >= 1) return false;
+
+      const grow = Math.min(1, t / 0.22);
+      const halfLen = (length * 0.5) * (0.35 + grow * 0.75);
+      const thickness = (1 - Math.pow(t, 1.3)) * 18;
+
+      ctx.globalAlpha = t < 0.35 ? 1 : 1 - (t - 0.35) / 0.65;
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+
+      // Outer crimson tapered blade
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(-halfLen, 0);
+      ctx.quadraticCurveTo(0, -thickness, halfLen, 0);
+      ctx.quadraticCurveTo(0, thickness, -halfLen, 0);
+      ctx.closePath();
+      ctx.fill();
+
+      // Inner blazing yellow/white core
+      const coreT = thickness * 0.48;
+      ctx.fillStyle = coreColor;
+      ctx.beginPath();
+      ctx.moveTo(-halfLen * 0.85, 0);
+      ctx.quadraticCurveTo(0, -coreT, halfLen * 0.85, 0);
+      ctx.quadraticCurveTo(0, coreT, -halfLen * 0.85, 0);
+      ctx.closePath();
+      ctx.fill();
+
+      return true;
+    },
+  };
+}
+
+/** Crisp, ultra-light manga hover tension ticks (2-4 razor sparks around an edge). */
+export function hoverTicks(
+  x: number,
+  y: number,
+  opts: { count?: number; radius?: number; color?: string } = {},
+): Particle[] {
+  const { count = 4, radius = 32, color = '#141416' } = opts;
+  const out: Particle[] = [];
+
+  for (let i = 0; i < count; i++) {
+    const angle = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.6;
+    const startR = radius + Math.random() * 8;
+    const len = 8 + Math.random() * 10;
+    const duration = 0.16 + Math.random() * 0.06;
+    let elapsed = 0;
+
+    out.push({
+      draw(ctx, dt) {
+        elapsed += dt;
+        const t = elapsed / duration;
+        if (t >= 1) return false;
+        const r0 = startR + t * 14;
+        const r1 = r0 + len * (1 - t * 0.6);
+
+        ctx.globalAlpha = 1 - t;
+        ctx.strokeStyle = i % 2 === 0 ? color : '#facc15';
+        ctx.lineWidth = 2.2 * (1 - t * 0.5);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(x + Math.cos(angle) * r0, y + Math.sin(angle) * r0);
+        ctx.lineTo(x + Math.cos(angle) * r1, y + Math.sin(angle) * r1);
+        ctx.stroke();
+        return true;
+      },
+    });
+  }
+  return out;
+}
+
+/**
+ * Sonic afterimage ghost chain + crackling dash arc between two rects.
+ * Draws staggered slanted manga afterimage silhouettes + a jagged yellow/ink
+ * lightning ribbon connecting the origin tab to the destination tab.
+ */
+export function afterimageDash(
+  from: { x: number; y: number; w: number; h: number },
+  to: { x: number; y: number; w: number; h: number },
+  opts: { ghosts?: number; duration?: number } = {},
+): Particle[] {
+  const { ghosts = 4, duration = 0.24 } = opts;
+  const out: Particle[] = [];
+
+  // 1. Staggered slanted ghost silhouettes along the dash trajectory
+  for (let i = 0; i < ghosts; i++) {
+    const frac = (i + 1) / (ghosts + 1);
+    const gx = from.x + (to.x - from.x) * frac;
+    const gy = from.y + (to.y - from.y) * frac;
+    const gw = from.w + (to.w - from.w) * frac;
+    const gh = from.h;
+    const delay = i * 0.018;
+    const isYellow = i % 2 === 0;
+    let elapsed = -delay;
+
+    out.push({
+      draw(ctx, dt) {
+        elapsed += dt;
+        if (elapsed < 0) return true;
+        const t = elapsed / duration;
+        if (t >= 1) return false;
+
+        const alpha = (1 - t) * (0.42 + frac * 0.28);
+        const stretchX = 1.18 - t * 0.18;
+        const squashY = 0.88 + t * 0.12;
+
+        ctx.globalAlpha = alpha;
+        ctx.translate(gx, gy);
+        ctx.transform(stretchX, 0, -0.21, squashY, 0, 0); // matches skewX(-12deg)
+
+        ctx.fillStyle = isYellow ? '#facc15' : '#c92a2a';
+        ctx.strokeStyle = '#141416';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(-gw / 2, -gh / 2, gw, gh, 5);
+        ctx.fill();
+        ctx.stroke();
+        return true;
+      },
+    });
+  }
+
+  // 2. Jagged procedural lightning/wind-shear arc snapping from origin -> target
+  const segs = 7;
+  const pts: Array<{ x: number; y: number }> = [];
+  for (let s = 0; s <= segs; s++) {
+    const f = s / segs;
+    const jitterY = s === 0 || s === segs ? 0 : (Math.random() - 0.5) * 18;
+    pts.push({
+      x: from.x + (to.x - from.x) * f,
+      y: from.y + (to.y - from.y) * f + jitterY,
+    });
+  }
+
+  let arcElapsed = 0;
+  const arcDur = 0.2;
+  out.push({
+    draw(ctx, dt) {
+      arcElapsed += dt;
+      const t = arcElapsed / arcDur;
+      if (t >= 1) return false;
+
+      ctx.globalAlpha = 1 - Math.pow(t, 1.3);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'miter';
+
+      // Thick ink outer stroke
+      ctx.strokeStyle = '#141416';
+      ctx.lineWidth = Math.max(1.5, 5.5 * (1 - t * 0.7));
+      ctx.beginPath();
+      pts.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+      ctx.stroke();
+
+      // Blazing hero-yellow inner bolt
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = Math.max(1, 2.8 * (1 - t * 0.7));
+      ctx.beginPath();
+      pts.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+      ctx.stroke();
+      return true;
+    },
+  });
+
+  return out;
+}
+
+/**
+ * Perspective uppercut impact burst right where the fist strikes upward:
+ * a flattened 3D air-pressure shockwave oval + upward fan of crisp manga
+ * punch-wind streaks blasting from the knuckles into the target.
+ */
+export function uppercutBurst(x: number, y: number): Particle[] {
+  const out: Particle[] = [];
+
+  // 1. Flattened perspective shockwave oval (classic anime uppercut air-ring)
+  let ringT = 0;
+  const ringDur = 0.22;
+  out.push({
+    draw(ctx, dt) {
+      ringT += dt;
+      const t = ringT / ringDur;
+      if (t >= 1) return false;
+      const ease = 1 - Math.pow(1 - t, 3);
+      const rx = 10 + ease * 36;
+      const ry = 4 + ease * 11;
+
+      ctx.globalAlpha = 1 - Math.pow(t, 1.3);
+      ctx.strokeStyle = '#141416';
+      ctx.lineWidth = Math.max(1.2, 3.2 * (1 - t * 0.75));
+      ctx.beginPath();
+      ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Inner hero-yellow energy ring
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = Math.max(0.8, 1.8 * (1 - t * 0.75));
+      ctx.beginPath();
+      ctx.ellipse(x, y, rx * 0.72, ry * 0.72, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      return true;
+    },
+  });
+
+  // 2. Upward-fanning punch wind streaks shooting from the knuckles into the tab
+  const streakCount = 7;
+  for (let i = 0; i < streakCount; i++) {
+    const spread = ((i / (streakCount - 1)) - 0.5) * 1.15; // fan around straight up (-PI/2)
+    const angle = -Math.PI / 2 + spread;
+    const startR = 4 + Math.random() * 6;
+    const travel = 26 + Math.random() * 20;
+    const len = 12 + Math.random() * 12;
+    const dur = 0.18 + Math.random() * 0.05;
+    const color = i % 3 === 0 ? '#c92a2a' : i % 3 === 1 ? '#facc15' : '#141416';
+    let elapsed = 0;
+
+    out.push({
+      draw(ctx, dt) {
+        elapsed += dt;
+        const t = elapsed / dur;
+        if (t >= 1) return false;
+        const ease = 1 - Math.pow(1 - t, 3);
+        const r0 = startR + travel * ease;
+        const r1 = r0 + len * (1 - t * 0.65);
+
+        ctx.globalAlpha = 1 - t;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = Math.max(1, 2.6 * (1 - t * 0.6));
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(x + Math.cos(angle) * r0, y + Math.sin(angle) * r0);
+        ctx.lineTo(x + Math.cos(angle) * r1, y + Math.sin(angle) * r1);
+        ctx.stroke();
+        return true;
+      },
+    });
+  }
+
+  return out;
+}
+
+/**
+ * Single inward-sucking manga energy streak converging toward (x, y) while charging.
+ * Spawned periodically during hold-to-charge for an anime vacuum-pull aura.
+ */
+export function chargePullSpark(
+  x: number,
+  y: number,
+  intensity = 0.5,
+): Particle {
+  const angle = Math.random() * Math.PI * 2;
+  const startR = 64 + Math.random() * 26;
+  const endR = 34;
+  const len = 10 + intensity * 12;
+  const dur = 0.24 - intensity * 0.08;
+  const color = Math.random() < 0.45 ? '#facc15' : Math.random() < 0.5 ? '#c92a2a' : '#141416';
+  let elapsed = 0;
+
+  return {
+    draw(ctx, dt) {
+      elapsed += dt;
+      const t = elapsed / dur;
+      if (t >= 1) return false;
+      const ease = t * t; // accelerates inward!
+      const rHead = startR - (startR - endR) * ease;
+      const rTail = rHead + len * (1 - t * 0.45);
+
+      ctx.globalAlpha = Math.sin(t * Math.PI);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.8 + intensity * 1.4;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x + Math.cos(angle) * rTail, y + Math.sin(angle) * rTail);
+      ctx.lineTo(x + Math.cos(angle) * rHead, y + Math.sin(angle) * rHead);
+      ctx.stroke();
+      return true;
+    },
+  };
+}
