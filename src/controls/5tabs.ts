@@ -198,14 +198,14 @@ TEMPLATE.innerHTML = /* html */ `
       position: fixed;
       left: 0;
       top: 0;
-      width: 34px;
-      height: 34px;
-      margin-left: -17px;
-      margin-top: -17px;
+      width: 24px;
+      height: 24px;
+      margin-left: -12px;
+      margin-top: -12px;
       pointer-events: none;
       z-index: 2147483001;
       opacity: 0;
-      transform: scale(1.45);
+      transform: scale(1.28);
       will-change: transform, opacity;
     }
 
@@ -213,35 +213,35 @@ TEMPLATE.innerHTML = /* html */ `
     @keyframes fist-punch-3d {
       0% {
         opacity: 0;
-        transform: scale(1.45) rotate(-6deg);
+        transform: scale(1.28) rotate(-5deg);
       }
-      22% {
+      24% {
         opacity: 1;
-        transform: scale(1.12) rotate(-2deg);
+        transform: scale(1.04) rotate(-2deg);
       }
-      44% {
+      46% {
         opacity: 1;
-        transform: scale(0.86) rotate(2deg);
+        transform: scale(0.84) rotate(2deg);
       }
-      65% {
+      66% {
         opacity: 1;
-        transform: scale(0.94) rotate(0deg);
+        transform: scale(0.92) rotate(0deg);
       }
       100% {
         opacity: 0;
-        transform: scale(0.68) rotate(2deg);
+        transform: scale(0.64) rotate(2deg);
       }
     }
 
     .fist-3d.is-punching {
-      animation: fist-punch-3d 250ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: fist-punch-3d 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     .fist-svg {
-      width: 34px;
-      height: 34px;
+      width: 24px;
+      height: 24px;
       display: block;
-      filter: drop-shadow(1.5px 1.5px 0 #facc15);
+      filter: drop-shadow(1px 1px 0 #facc15);
     }
   </style>
 

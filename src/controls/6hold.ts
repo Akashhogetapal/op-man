@@ -401,16 +401,10 @@ export class OpHold extends HTMLElement {
     this.holding = false;
     this.wrap.classList.remove('is-charging');
 
-    // If fully primed (>= 95%), FLICK the card spinning off-screen!
-    if (this.progress >= 0.95) {
-      this.triggerFlick();
-      return;
-    }
-
-    // Released too early -> uncoil gently with light smoke puffs
+    // Released before 100% -> uncoil gently with light smoke puffs
     this.hand.style.transform = '';
     this.card.style.transform = '';
-    if (this.progress > 0.15) {
+    if (this.progress > 0.15 && this.progress < 1) {
       fx.playPuff();
       const rect = this.hand.getBoundingClientRect();
       fx.addMany(smokePuffs(rect.right, rect.top + rect.height / 2, 3));
@@ -445,6 +439,16 @@ export class OpHold extends HTMLElement {
           const rect = this.hand.getBoundingClientRect();
           fx.add(chargePullSpark(rect.right - 4, rect.top + rect.height / 2, this.progress));
         }
+      }
+
+      // Automatically flick the instant charge hits 100%!
+      if (this.progress >= 1) {
+        this.holding = false;
+        this.wrap.classList.remove('is-charging');
+        this.renderCharge();
+        this.triggerFlick();
+        this.rafId = null;
+        return;
       }
     } else {
       this.progress = Math.max(0, this.progress - dt / 220);
