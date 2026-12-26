@@ -6,6 +6,7 @@ import './controls/4slider';
 import './controls/5tabs';
 import './controls/6hold';
 import './controls/7input';
+import './controls/8toast';
 import { fx } from './core/fx';
 
 const toggle = document.getElementById('demo-toggle');
@@ -15,6 +16,7 @@ const dial = document.getElementById('demo-dial');
 const tabs = document.getElementById('demo-tabs');
 const hold = document.getElementById('demo-hold');
 const input = document.getElementById('demo-input');
+const toast = document.getElementById('demo-toast');
 const soundBtn = document.getElementById('sound-btn');
 const readout = document.getElementById('state-readout');
 const hitReadout = document.getElementById('hit-readout');
@@ -23,6 +25,7 @@ const dialReadout = document.getElementById('dial-readout');
 const tabsReadout = document.getElementById('tabs-readout');
 const holdReadout = document.getElementById('hold-readout');
 const inputReadout = document.getElementById('input-readout');
+const toastReadout = document.getElementById('toast-readout');
 
 toggle?.addEventListener('change', (e) => {
   const checked = (e as CustomEvent<{ checked: boolean }>).detail.checked;
@@ -77,6 +80,14 @@ input?.addEventListener('op-submit', (e) => {
   if (inputReadout) {
     inputReadout.textContent = value.length > 12 ? `${value.slice(0, 12)}…` : value.toUpperCase();
     inputReadout.classList.add('is-serious');
+  }
+});
+
+toast?.addEventListener('toast', (e) => {
+  const { kind } = (e as CustomEvent<{ count: number; kind: string }>).detail;
+  if (toastReadout) {
+    toastReadout.textContent = kind.toUpperCase();
+    toastReadout.classList.toggle('is-serious', kind === 'delete');
   }
 });
 
