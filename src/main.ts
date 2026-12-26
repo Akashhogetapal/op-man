@@ -109,6 +109,90 @@ copy?.addEventListener('copy', () => {
 
 const sfxLabel = soundBtn?.querySelector('.sfx-label');
 const logo = document.querySelector<HTMLElement>('.op-logo');
+const headerRail = document.getElementById('header-rail');
+const railInk = document.getElementById('rail-ink');
+const railShadow = document.getElementById('rail-shadow');
+const railGlint = document.getElementById('rail-glint');
+const railAccent = document.getElementById('rail-accent');
+
+// Elastic guitar-string header divider: sweeping your mouse across it physically plucks & twangs the line!
+if (headerRail && railInk && railShadow && railGlint && railAccent && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  let bendY = 0;
+  let bendVel = 0;
+  let bendTarget = 0;
+  let ctrlX = 500;
+  let hoveringRail = false;
+  let railRaf: number | null = null;
+  let lastT = 0;
+
+  const drawRail = () => {
+    const cy = 16 + bendY;
+    const d = `M 0 16 Q ${ctrlX.toFixed(1)} ${cy.toFixed(1)} 1000 16`;
+    railInk.setAttribute('d', d);
+    railShadow.setAttribute('d', d);
+    railGlint.setAttribute('d', d);
+
+    // Crimson energy accent spans right around the pluck point!
+    const aStart = Math.max(0, ctrlX - 95);
+    const aEnd = Math.min(1000, ctrlX + 95);
+    const t0 = aStart / 1000;
+    const t1 = aEnd / 1000;
+    const yAt = (t: number) => (1 - t) * (1 - t) * 16 + 2 * (1 - t) * t * cy + t * t * 16;
+    const midT = (t0 + t1) / 2;
+    const ad = `M ${aStart.toFixed(1)} ${yAt(t0).toFixed(1)} Q ${ctrlX.toFixed(1)} ${(yAt(midT) + bendY * 0.35).toFixed(1)} ${aEnd.toFixed(1)} ${yAt(t1).toFixed(1)}`;
+    railAccent.setAttribute('d', ad);
+  };
+
+  const stepRail = (now: number) => {
+    const dt = Math.min((now - lastT) / 1000, 0.04);
+    lastT = now;
+
+    const stiffness = 340;
+    const damping = 11;
+    bendVel = (bendVel + (bendTarget - bendY) * stiffness * dt) * Math.exp(-damping * dt);
+    bendY += bendVel * dt;
+    drawRail();
+
+    const active = hoveringRail || Math.abs(bendY) > 0.2 || Math.abs(bendVel) > 0.5;
+    headerRail.classList.toggle('is-vibrating', Math.abs(bendY) > 0.8);
+    if (active) {
+      railRaf = requestAnimationFrame(stepRail);
+    } else {
+      bendY = 0;
+      bendVel = 0;
+      drawRail();
+      headerRail.classList.remove('is-vibrating');
+      railRaf = null;
+    }
+  };
+
+  const startRailLoop = () => {
+    if (railRaf === null) {
+      lastT = performance.now();
+      railRaf = requestAnimationFrame(stepRail);
+    }
+  };
+
+  headerRail.addEventListener('mousemove', (e) => {
+    hoveringRail = true;
+    const rect = headerRail.getBoundingClientRect();
+    ctrlX = Math.max(80, Math.min(920, ((e.clientX - rect.left) / rect.width) * 1000));
+    const dy = e.clientY - (rect.top + rect.height / 2);
+    bendTarget = Math.max(-18, Math.min(18, dy * 1.15));
+    startRailLoop();
+  });
+
+  headerRail.addEventListener('mouseleave', (e) => {
+    hoveringRail = false;
+    bendTarget = 0;
+    // Extra pluck kick in the exit direction so it twangs cleanly!
+    const rect = headerRail.getBoundingClientRect();
+    const dy = e.clientY - (rect.top + rect.height / 2);
+    bendVel += Math.sign(dy || 1) * 140;
+    fx.addMany(hoverTicks(e.clientX, rect.top + rect.height / 2, { count: 3, radius: 10, color: '#c92a2a' }));
+    startRailLoop();
+  });
+}
 
 // "Consecutive Normal Punches" — tiny fists surround & punch OP-MAN on hover or click!
 function spawnLogoPunch(rect: DOMRect): void {
@@ -172,6 +256,18 @@ logo?.addEventListener('click', () => {
   }
 });
 
+const SFX_STORAGE_KEY = 'op-man:sfx-muted';
+
+// Restore persisted SFX mute preference across page reloads
+try {
+  fx.muted = localStorage.getItem(SFX_STORAGE_KEY) === 'true';
+} catch {
+  fx.muted = false;
+}
+
+if (sfxLabel) sfxLabel.textContent = fx.muted ? 'SFX: OFF' : 'SFX: ON';
+soundBtn?.setAttribute('aria-pressed', String(fx.muted));
+
 soundBtn?.addEventListener('mouseenter', () => {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const rect = soundBtn.getBoundingClientRect();
@@ -180,6 +276,11 @@ soundBtn?.addEventListener('mouseenter', () => {
 
 soundBtn?.addEventListener('click', () => {
   fx.muted = !fx.muted;
+  try {
+    localStorage.setItem(SFX_STORAGE_KEY, String(fx.muted));
+  } catch {
+    // Ignore storage errors in private browsing
+  }
   if (sfxLabel) sfxLabel.textContent = fx.muted ? 'SFX: OFF' : 'SFX: ON';
   soundBtn.setAttribute('aria-pressed', String(fx.muted));
 

@@ -157,14 +157,14 @@ TEMPLATE.innerHTML = /* html */ `
       z-index: 2;
       transform: translate3d(-105%, 0, 0);
       will-change: transform;
-      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 420ms cubic-bezier(0.3, 0.9, 0.35, 1);
     }
 
     .copy-btn.is-copied .icon-shutter {
       transform: translate3d(0%, 0, 0);
     }
 
-    /* Razor-sharp 4-bladed black shuriken rolling all the way from LEFT -> RIGHT across the button into the yellow cell! */
+    /* Razor-sharp 4-bladed black shuriken — stays 100% opaque while rolling clearly LEFT -> RIGHT and reversing RIGHT -> LEFT! */
     .copied-star {
       position: absolute;
       right: 10px;
@@ -175,17 +175,14 @@ TEMPLATE.innerHTML = /* html */ `
       overflow: visible;
       pointer-events: none;
       z-index: 6;
-      opacity: 0;
-      transform: translate3d(-210px, 0, 0) rotate(-720deg) scale(0.85);
-      will-change: transform, opacity;
-      transition:
-        transform 380ms cubic-bezier(0.22, 1, 0.36, 1),
-        opacity 120ms ease;
+      opacity: 1;
+      transform: translate3d(-232px, 0, 0) rotate(-720deg);
+      will-change: transform;
+      transition: transform 520ms cubic-bezier(0.3, 0.9, 0.35, 1);
     }
 
     .copy-btn.is-copied .copied-star {
-      opacity: 1;
-      transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+      transform: translate3d(0, 0, 0) rotate(0deg);
     }
 
     .sheet-back,
@@ -221,7 +218,7 @@ TEMPLATE.innerHTML = /* html */ `
       letter-spacing: 0.08em;
       text-transform: uppercase;
       clip-path: polygon(0 0, 0 0, -14% 100%, 0 100%);
-      transition: clip-path 220ms cubic-bezier(0.22, 1, 0.36, 1);
+      transition: clip-path 420ms cubic-bezier(0.3, 0.9, 0.35, 1);
       pointer-events: none;
       z-index: 4;
     }
