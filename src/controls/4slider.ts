@@ -205,6 +205,70 @@ TEMPLATE.innerHTML = /* html */ `
       0%   { opacity: 0.95; transform: skewX(-24deg) translate3d(0, 0, 0); }
       100% { opacity: 0;    transform: skewX(-24deg) translate3d(420%, 0, 0); }
     }
+
+    /* Floating manga speech-cloud bubble above the thumb while dragging */
+    .cloud-bubble {
+      position: absolute;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 5;
+      opacity: 0;
+      will-change: transform, opacity;
+      transition: opacity 140ms ease;
+    }
+
+    .stage.is-dragging .cloud-bubble {
+      opacity: 1;
+    }
+
+    .cloud-inner {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      height: 28px;
+      padding: 0 0.5rem;
+      background: #ffffff;
+      color: #141416;
+      border: 2.5px solid #141416;
+      border-radius: 999px;
+      box-shadow: 2.5px 2.5px 0 #facc15;
+      font-family: "Archivo Black", "Impact", "Arial Black", system-ui, sans-serif;
+      font-size: 0.72rem;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+
+    /* Cute comic cloud tail pointing down toward the thumb */
+    .cloud-inner::before,
+    .cloud-inner::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2px solid #141416;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .cloud-inner::before {
+      width: 9px;
+      height: 9px;
+      bottom: -6px;
+    }
+
+    .cloud-inner::after {
+      width: 6px;
+      height: 6px;
+      bottom: -11px;
+    }
+
+    .stage.is-max .cloud-inner {
+      background: #facc15;
+      box-shadow: 2.5px 2.5px 0 #c92a2a;
+    }
   </style>
 
   <div
@@ -232,6 +296,10 @@ TEMPLATE.innerHTML = /* html */ `
       </g>
     </svg>
 
+    <div class="cloud-bubble" aria-hidden="true">
+      <span class="cloud-inner">40%</span>
+    </div>
+
     <div class="thumb">40</div>
   </div>
 `;
@@ -249,6 +317,8 @@ export class OpDial extends HTMLElement {
   private fillPath: SVGPathElement;
   private rightAnchor: SVGCircleElement;
   private thumb: HTMLDivElement;
+  private cloudBubble: HTMLDivElement;
+  private cloudText: HTMLSpanElement;
 
   private dragging = false;
   private wasMax = false;
@@ -280,6 +350,8 @@ export class OpDial extends HTMLElement {
     this.fillPath = root.querySelector('.bow-fill')!;
     this.rightAnchor = root.querySelector('.anchor.right')!;
     this.thumb = root.querySelector('.thumb')!;
+    this.cloudBubble = root.querySelector('.cloud-bubble')!;
+    this.cloudText = root.querySelector('.cloud-inner')!;
   }
 
   connectedCallback(): void {
@@ -357,6 +429,12 @@ export class OpDial extends HTMLElement {
     const sy = baseScale / Math.sqrt(this.stretchX);
     this.thumb.style.transform = `translate3d(${endPt.x.toFixed(1)}px, ${endPt.y.toFixed(1)}px, 0) translate(-50%, -50%) rotate(${this.tiltDeg.toFixed(1)}deg) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
     this.thumb.textContent = String(v);
+
+    // Floating manga cloud bubble follows the thumb & leans into the drag direction!
+    const cloudLagX = -this.tiltDeg * 0.45;
+    const cloudTilt = this.tiltDeg * 0.9;
+    this.cloudBubble.style.transform = `translate3d(${(endPt.x + cloudLagX).toFixed(1)}px, ${(endPt.y - 39).toFixed(1)}px, 0) translate(-50%, -50%) rotate(${cloudTilt.toFixed(1)}deg)`;
+    this.cloudText.textContent = `${v}%`;
 
     this.stage.classList.toggle('is-max', isMax);
     this.rightAnchor.classList.toggle('is-max', isMax);

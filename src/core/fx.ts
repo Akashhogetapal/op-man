@@ -1189,3 +1189,124 @@ export function dragWindStreak(x: number, y: number, dir: 1 | -1, power = 0.5): 
 
   return out;
 }
+
+/**
+ * Tatsumaki (Tornado of Terror) Psychic Esper Vortex:
+ * Swirling emerald & ink spiral telekinesis arcs + levitating manga rock chunks
+ * orbiting outward on 100% esper release.
+ */
+export function psychicVortex(x: number, y: number): Particle[] {
+  const out: Particle[] = [];
+
+  // 1. 3 swirling spiral psychic energy arcs expanding & rotating
+  for (let i = 0; i < 3; i++) {
+    const baseAngle = (i / 3) * Math.PI * 2;
+    const dur = 0.42;
+    let elapsed = 0;
+
+    out.push({
+      draw(ctx, dt) {
+        elapsed += dt;
+        const t = elapsed / dur;
+        if (t >= 1) return false;
+        const ease = 1 - Math.pow(1 - t, 3);
+        const r = 16 + ease * 58;
+        const rot = baseAngle + t * 3.8;
+
+        ctx.globalAlpha = 1 - Math.pow(t, 1.4);
+        ctx.strokeStyle = i === 1 ? '#141416' : '#10b981';
+        ctx.lineWidth = Math.max(1.2, 3.6 * (1 - t * 0.7));
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(x, y, r, rot, rot + 1.35);
+        ctx.stroke();
+        return true;
+      },
+    });
+  }
+
+  // 2. 6 levitating ink-outlined manga rock chunks swirling upward in telekinesis
+  for (let i = 0; i < 6; i++) {
+    let angle = (i / 6) * Math.PI * 2 + Math.random() * 0.4;
+    let radius = 14 + Math.random() * 14;
+    let liftY = 0;
+    const size = 4 + Math.random() * 4.5;
+    const dur = 0.48 + Math.random() * 0.14;
+    let elapsed = 0;
+
+    out.push({
+      draw(ctx, dt) {
+        elapsed += dt;
+        const t = elapsed / dur;
+        if (t >= 1) return false;
+        angle += (4.8 - t * 1.5) * dt;
+        radius += (110 * (1 - t)) * dt;
+        liftY -= 42 * dt;
+
+        const px = x + Math.cos(angle) * radius;
+        const py = y + Math.sin(angle) * (radius * 0.55) + liftY;
+
+        ctx.globalAlpha = t < 0.65 ? 1 : 1 - (t - 0.65) / 0.35;
+        ctx.translate(px, py);
+        ctx.rotate(angle * 1.6);
+
+        // Emerald psychic aura glow behind each floating rock
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.35)';
+        ctx.beginPath();
+        ctx.arc(0, 0, size * 1.35, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Crisp angular manga rock polygon
+        ctx.fillStyle = i % 2 === 0 ? '#ffffff' : '#d4d4d8';
+        ctx.strokeStyle = '#141416';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(-size, -size * 0.4);
+        ctx.lineTo(size * 0.3, -size * 0.9);
+        ctx.lineTo(size, size * 0.2);
+        ctx.lineTo(-size * 0.2, size * 0.85);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        return true;
+      },
+    });
+  }
+
+  return out;
+}
+
+/**
+ * Single swirling emerald esper wisp orbiting inward while psychic power charges.
+ */
+export function psychicWisp(x: number, y: number, progress: number): Particle {
+  let angle = Math.random() * Math.PI * 2;
+  let radius = 48 + Math.random() * 24;
+  const dur = 0.32;
+  let elapsed = 0;
+
+  return {
+    draw(ctx, dt) {
+      elapsed += dt;
+      const t = elapsed / dur;
+      if (t >= 1) return false;
+      angle += (5.5 + progress * 4) * dt;
+      radius *= 1 - dt * 2.4;
+
+      const px = x + Math.cos(angle) * radius;
+      const py = y + Math.sin(angle) * (radius * 0.48);
+      const px2 = x + Math.cos(angle - 0.28) * (radius + 4);
+      const py2 = y + Math.sin(angle - 0.28) * ((radius + 4) * 0.48);
+
+      ctx.globalAlpha = Math.sin(t * Math.PI) * 0.9;
+      ctx.strokeStyle = Math.random() < 0.75 ? '#10b981' : '#facc15';
+      ctx.lineWidth = 2.4 * (1 - t * 0.4);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(px2, py2);
+      ctx.lineTo(px, py);
+      ctx.stroke();
+      return true;
+    },
+  };
+}
