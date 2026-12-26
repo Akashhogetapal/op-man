@@ -20,7 +20,8 @@ import {
   crackBolts,
   fx,
   hoverTicks,
-  uppercutBurst,
+  shockwaveRing,
+  speedLines,
 } from '../core/fx';
 
 const TEMPLATE = document.createElement('template');
@@ -192,105 +193,93 @@ TEMPLATE.innerHTML = /* html */ `
       animation: knock-right 260ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* Moving red hero fist lane sitting right below the dock */
-    .fist-lane {
-      position: relative;
-      height: 36px;
-      margin-top: 8px;
-      pointer-events: none;
-      z-index: 3;
-    }
-
-    .fist-mover {
-      position: absolute;
-      top: 2px;
+    /* 3D Z-axis punch overlay — flies straight from camera into the exact cursor (x, y), slams, then hides */
+    .fist-3d {
+      position: fixed;
       left: 0;
-      width: 34px;
-      height: 34px;
-      will-change: transform;
-      transition: transform 210ms cubic-bezier(0.22, 1, 0.36, 1);
+      top: 0;
+      width: 52px;
+      height: 52px;
+      margin-left: -26px;
+      margin-top: -26px;
+      pointer-events: none;
+      z-index: 2147483001;
+      opacity: 0;
+      transform: scale(2.4);
+      will-change: transform, opacity, filter;
     }
 
-    .fist-body {
-      width: 34px;
-      height: 34px;
-      display: block;
-      transform-origin: center bottom;
-      transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
+    /* Fly from viewer (huge, soft) -> SLAM sharp onto cursor -> vanish cleanly */
+    @keyframes fist-punch-3d {
+      0% {
+        opacity: 0;
+        transform: scale(2.5) rotate(-10deg);
+        filter: blur(2.5px) drop-shadow(0 12px 10px rgba(20, 20, 22, 0.25));
+      }
+      18% {
+        opacity: 0.95;
+        transform: scale(1.55) rotate(-5deg);
+        filter: blur(1px) drop-shadow(0 6px 6px rgba(20, 20, 22, 0.22));
+      }
+      38% {
+        opacity: 1;
+        transform: scale(0.84) rotate(2deg);
+        filter: blur(0px) drop-shadow(2px 2px 0 #facc15);
+      }
+      56% {
+        opacity: 1;
+        transform: scale(0.96) rotate(0deg);
+        filter: blur(0px) drop-shadow(2px 2px 0 #facc15);
+      }
+      100% {
+        opacity: 0;
+        transform: scale(0.62) rotate(4deg);
+        filter: blur(0px) drop-shadow(0 0 0 transparent);
+      }
     }
 
-    .fist-body.lean-right {
-      transform: rotate(12deg) translateY(-1px);
-    }
-
-    .fist-body.lean-left {
-      transform: rotate(-12deg) translateY(-1px);
-    }
-
-    /* Uppercut punch-up animation right into the bottom of the selected tab! */
-    @keyframes fist-uppercut {
-      0%   { transform: translateY(3px) scale(1.08, 0.88); }
-      32%  { transform: translateY(-12px) scale(0.86, 1.22); }
-      64%  { transform: translateY(2px) scale(1.06, 0.94); }
-      100% { transform: translateY(0) scale(1, 1); }
-    }
-
-    .fist-body.is-punching {
-      animation: fist-uppercut 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    .fist-3d.is-punching {
+      animation: fist-punch-3d 330ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     .fist-svg {
-      width: 34px;
-      height: 34px;
+      width: 52px;
+      height: 52px;
       display: block;
-      filter: drop-shadow(2px 2px 0 #facc15);
     }
   </style>
 
   <div class="wrapper">
     <div class="dock" role="tablist"></div>
 
-    <!-- Upward-aimed red hero fist that dashes under & uppercuts the active tab -->
-    <div class="fist-lane" aria-hidden="true">
-      <div class="fist-mover">
-        <span class="fist-body">
-          <svg class="fist-svg" viewBox="0 0 48 48">
-            <!-- Rotated -90deg so the clenched red glove punches straight UP! -->
-            <g transform="rotate(-90 24 24)">
-              <rect x="3" y="16" width="9" height="16" rx="3" fill="#7f1d1d" stroke="#141416" stroke-width="2.8" />
-              <rect x="9" y="15" width="4" height="18" rx="1" fill="#facc15" stroke="#141416" stroke-width="2" />
-              <path
-                d="M12 14
-                   Q12 8 20 8
-                   L34 8
-                   Q43 8 43 18
-                   L43 30
-                   Q43 40 33 40
-                   L20 40
-                   Q12 40 12 34 Z"
-                fill="#c92a2a"
-                stroke="#141416"
-                stroke-width="2.8"
-                stroke-linejoin="round"
-              />
-              <path
-                d="M14 31 Q22 36 40 31 L40 33 Q38 38 32 38 L20 38 Q14 38 14 33 Z"
-                fill="#8c1d22"
-              />
-              <path d="M34 14 L34 21" stroke="#141416" stroke-width="2.2" stroke-linecap="round" />
-              <path d="M34 25 L34 32" stroke="#141416" stroke-width="2.2" stroke-linecap="round" />
-              <path
-                d="M16 28 Q21 23 28 26 Q31 28 29 33 Q23 36 16 32 Z"
-                fill="#c92a2a"
-                stroke="#141416"
-                stroke-width="2.2"
-                stroke-linejoin="round"
-              />
-              <path d="M18 13 Q26 12 31 14" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" opacity="0.88" />
-            </g>
-          </svg>
-        </span>
-      </div>
+    <!-- Front-facing 3D clenched red hero fist (knuckles straight into the screen!) -->
+    <div class="fist-3d" aria-hidden="true">
+      <svg class="fist-svg" viewBox="0 0 56 56">
+        <!-- Main clenched knuckles mass facing straight into screen -->
+        <rect x="7" y="12" width="42" height="32" rx="12" fill="#c92a2a" stroke="#141416" stroke-width="3.2" />
+        <!-- Lower palm depth shade -->
+        <path d="M10 34 Q28 42 46 34 L46 36 Q45 42 36 42 L20 42 Q11 42 10 36 Z" fill="#8c1d22" />
+        <!-- 4 individual finger knuckles across top -->
+        <path d="M18 13 L18 25" stroke="#141416" stroke-width="2.6" stroke-linecap="round" />
+        <path d="M28 12 L28 25" stroke="#141416" stroke-width="2.6" stroke-linecap="round" />
+        <path d="M38 13 L38 25" stroke="#141416" stroke-width="2.6" stroke-linecap="round" />
+        <!-- Knuckle crease line -->
+        <path d="M11 26 Q28 29 45 26" fill="none" stroke="#141416" stroke-width="2.6" stroke-linecap="round" />
+        <!-- Tucked thumb across bottom-left -->
+        <path
+          d="M11 29 Q17 24 27 28 Q31 30 29 36 Q21 40 12 36 Z"
+          fill="#c92a2a"
+          stroke="#141416"
+          stroke-width="2.6"
+          stroke-linejoin="round"
+        />
+        <!-- Crisp comic knuckle gleam highlights -->
+        <path d="M12 16 Q15 15 16 16" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" opacity="0.9" />
+        <path d="M21 15 Q24 14 26 15" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" opacity="0.9" />
+        <path d="M31 15 Q34 14 36 15" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" opacity="0.9" />
+        <!-- Subtle hero-yellow cuff rim peeking at wrist bottom -->
+        <rect x="17" y="42" width="22" height="5" rx="2" fill="#facc15" stroke="#141416" stroke-width="2.2" />
+      </svg>
     </div>
   </div>
 `;
@@ -301,40 +290,32 @@ export class OpTabs extends HTMLElement {
   }
 
   private dock: HTMLDivElement;
-  private fistMover: HTMLDivElement;
-  private fistBody: HTMLSpanElement;
+  private fist3d: HTMLDivElement;
   private slots: HTMLDivElement[] = [];
   private buttons: HTMLButtonElement[] = [];
-  private resizeObs: ResizeObserver;
 
   constructor() {
     super();
     const root = this.attachShadow({ mode: 'open' });
     root.appendChild(TEMPLATE.content.cloneNode(true));
     this.dock = root.querySelector('.dock')!;
-    this.fistMover = root.querySelector('.fist-mover')!;
-    this.fistBody = root.querySelector('.fist-body')!;
-    this.resizeObs = new ResizeObserver(() => this.positionFist(true));
+    this.fist3d = root.querySelector('.fist-3d')!;
   }
 
   connectedCallback(): void {
     this.renderTabs();
     this.dock.addEventListener('keydown', this.onKeyDown);
-    this.dock.addEventListener('mouseleave', this.onDockLeave);
-    this.resizeObs.observe(this.dock);
   }
 
   disconnectedCallback(): void {
     this.dock.removeEventListener('keydown', this.onKeyDown);
-    this.dock.removeEventListener('mouseleave', this.onDockLeave);
-    this.resizeObs.disconnect();
   }
 
   attributeChangedCallback(name: string): void {
     if (name === 'tabs') {
       this.renderTabs();
     } else if (name === 'active') {
-      this.syncSelected(false);
+      this.syncSelected();
     }
   }
 
@@ -385,7 +366,7 @@ export class OpTabs extends HTMLElement {
       span.textContent = label;
       btn.appendChild(span);
 
-      btn.addEventListener('click', () => this.selectTab(idx));
+      btn.addEventListener('click', (e) => this.selectTab(idx, e));
       btn.addEventListener('mouseenter', () => this.onTabEnter(btn, idx));
 
       slot.appendChild(socket);
@@ -396,11 +377,10 @@ export class OpTabs extends HTMLElement {
       this.buttons.push(btn);
     });
 
-    this.syncSelected(true);
-    requestAnimationFrame(() => this.positionFist(true));
+    this.syncSelected();
   }
 
-  private syncSelected(instant: boolean): void {
+  private syncSelected(): void {
     const current = this.active;
     this.buttons.forEach((btn, idx) => {
       const selected = idx === current;
@@ -409,27 +389,9 @@ export class OpTabs extends HTMLElement {
       if (!selected) btn.classList.remove('is-arriving');
       this.slots[idx]?.classList.toggle('is-active', selected);
     });
-    this.positionFist(instant);
   }
 
-  private positionFist(instant: boolean): void {
-    const slot = this.slots[this.active];
-    if (!slot) return;
-    const centerX = slot.offsetLeft + slot.offsetWidth / 2 - 17;
-
-    if (instant) {
-      const prev = this.fistMover.style.transition;
-      this.fistMover.style.transition = 'none';
-      this.fistMover.style.transform = `translate3d(${centerX.toFixed(1)}px, 0, 0)`;
-      void this.fistMover.offsetWidth;
-      this.fistMover.style.transition = prev;
-      return;
-    }
-
-    this.fistMover.style.transform = `translate3d(${centerX.toFixed(1)}px, 0, 0)`;
-  }
-
-  private selectTab(nextIdx: number): void {
+  private selectTab(nextIdx: number, clickEvent?: MouseEvent): void {
     const prevIdx = this.active;
     if (this.hasAttribute('disabled') || nextIdx === prevIdx) return;
 
@@ -437,10 +399,10 @@ export class OpTabs extends HTMLElement {
     const nextBtn = this.buttons[nextIdx];
     const fromRect = prevBtn?.getBoundingClientRect();
     const toRect = nextBtn?.getBoundingClientRect();
+    const dockRect = this.dock.getBoundingClientRect();
 
-    this.fistBody.classList.remove('lean-left', 'lean-right');
     this.active = nextIdx;
-    this.syncSelected(false);
+    this.syncSelected();
     const label = this.tabLabels[nextIdx] || '';
     this.dispatchEvent(new CustomEvent('change', { detail: { index: nextIdx, label }, bubbles: true }));
 
@@ -453,10 +415,24 @@ export class OpTabs extends HTMLElement {
       fx.playTick(0.3 + ratio * 0.65);
     }
 
-    // 1. Uppercut punch-up on the moving red hero fist!
-    this.fistBody.classList.remove('is-punching');
-    void this.fistBody.offsetWidth;
-    this.fistBody.classList.add('is-punching');
+    // 1. Fire front-facing 3D fist straight into the screen at the exact cursor (x, y), then vanish!
+    const hasPointer = clickEvent && (clickEvent.clientX !== 0 || clickEvent.clientY !== 0);
+    const hitX = hasPointer
+      ? clickEvent.clientX
+      : toRect
+        ? toRect.left + toRect.width / 2
+        : dockRect.left + dockRect.width / 2;
+    const hitY = hasPointer
+      ? clickEvent.clientY
+      : toRect
+        ? toRect.top + toRect.height / 2
+        : dockRect.top + dockRect.height / 2;
+
+    this.fist3d.style.left = `${hitX.toFixed(1)}px`;
+    this.fist3d.style.top = `${hitY.toFixed(1)}px`;
+    this.fist3d.classList.remove('is-punching');
+    void this.fist3d.offsetWidth;
+    this.fist3d.classList.add('is-punching');
 
     // 2. Procedural Canvas 2D afterimage ghost chain + crackling lightning dash arc
     if (fromRect && toRect) {
@@ -479,46 +455,37 @@ export class OpTabs extends HTMLElement {
       );
     }
 
-    // 3. Arrival squash-and-stretch slam on target tab
-    if (nextBtn) {
-      nextBtn.classList.remove('is-arriving');
-      void nextBtn.offsetWidth;
-      nextBtn.classList.add('is-arriving');
-    }
+    // 3. Arrival squash-and-stretch slam on target tab + 3D screen-punch impact timed with fist contact
+    window.setTimeout(() => {
+      if (nextBtn) {
+        nextBtn.classList.remove('is-arriving');
+        void nextBtn.offsetWidth;
+        nextBtn.classList.add('is-arriving');
+      }
 
-    // 4. Air-pressure knockback recoil on neighboring tabs
-    this.slots.forEach((slot, idx) => {
-      if (idx === nextIdx) return;
-      const cls = idx < nextIdx ? 'knock-left' : 'knock-right';
-      slot.classList.remove('knock-left', 'knock-right');
-      void slot.offsetWidth;
-      slot.classList.add(cls);
-    });
+      // Air-pressure knockback recoil on neighboring tabs
+      this.slots.forEach((slot, idx) => {
+        if (idx === nextIdx) return;
+        const cls = idx < nextIdx ? 'knock-left' : 'knock-right';
+        slot.classList.remove('knock-left', 'knock-right');
+        void slot.offsetWidth;
+        slot.classList.add(cls);
+      });
 
-    // 5. Perspective uppercut shockwave oval + upward punch-wind streaks right where the fist hits!
-    if (toRect) {
-      const dockRect = this.dock.getBoundingClientRect();
-      const strikeX = toRect.left + toRect.width / 2;
-      const strikeY = dockRect.bottom - 1;
-      fx.addMany(uppercutBurst(strikeX, strikeY));
-      fx.addMany(crackBolts(strikeX, strikeY, { count: 3, length: 22, duration: 0.16, color: '#141416' }));
-    }
+      // Tight radial 3D screen-impact shockwave + cracks + speed lines right at cursor (hitX, hitY)
+      fx.add(shockwaveRing(hitX, hitY, { startRadius: 8, endRadius: 52, duration: 0.22, color: '#141416', lineWidth: 2.8 }));
+      fx.add(shockwaveRing(hitX, hitY, { startRadius: 5, endRadius: 34, duration: 0.18, color: '#c92a2a', lineWidth: 2, delay: 0.02 }));
+      fx.addMany(crackBolts(hitX, hitY, { count: 4, length: 28, duration: 0.18, color: '#141416' }));
+      fx.addMany(speedLines(hitX, hitY, { count: 6, minDist: 14, maxDist: 52, duration: 0.18 }));
+    }, 85);
   }
 
   private onTabEnter(btn: HTMLButtonElement, idx: number): void {
-    if (this.hasAttribute('disabled')) return;
-    this.fistBody.classList.remove('lean-left', 'lean-right');
-    if (idx > this.active) this.fistBody.classList.add('lean-right');
-    else if (idx < this.active) this.fistBody.classList.add('lean-left');
-
-    if (idx === this.active || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (this.hasAttribute('disabled') || idx === this.active) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const rect = btn.getBoundingClientRect();
     fx.addMany(hoverTicks(rect.left + rect.width / 2, rect.top + 2, { count: 3, radius: 10, color: '#141416' }));
   }
-
-  private onDockLeave = (): void => {
-    this.fistBody.classList.remove('lean-left', 'lean-right');
-  };
 
   private onKeyDown = (e: KeyboardEvent): void => {
     if (this.hasAttribute('disabled')) return;
