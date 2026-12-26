@@ -15,11 +15,21 @@
     <main class="page">
       <header class="topbar">
         <div class="brand">
-          <h1>OP-MAN</h1>
+          <h1 class="op-logo" aria-label="OP-MAN">
+            <span class="op-red">OP</span><span class="op-dash">-</span><span class="op-ink">MAN</span>
+          </h1>
           <p class="subtitle">Zero-dependency manga impact VFX web components.</p>
         </div>
-        <button id="sound-btn" type="button" class="mini-btn" aria-pressed="false">
-          SFX: ON
+        <button id="sound-btn" type="button" class="sfx-core" aria-pressed="false" aria-label="Toggle sound effects">
+          <span class="sfx-inner">
+            <span class="core-ring" aria-hidden="true">
+              <span class="core-dot"></span>
+            </span>
+            <span class="eq" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </span>
+            <span class="sfx-label">SFX: ON</span>
+          </span>
         </button>
       </header>
 
@@ -144,14 +154,18 @@
           </div>
         </article>
 
-        <!-- #09 placeholder -->
-        <article class="card card--empty" aria-label="Slot 9 coming soon">
+        <!-- #09 -->
+        <article class="card">
           <div class="card-head">
-            <span class="badge badge--muted">#09</span>
-            <span class="card-title">Next control</span>
+            <span class="badge">#09</span>
+            <span class="card-title">Slash Copy</span>
           </div>
           <div class="card-stage">
-            <span class="empty-label">COMING SOON</span>
+            <op-copy id="demo-copy" value="npm i op-man"></op-copy>
+          </div>
+          <div class="card-foot">
+            <span class="card-file">9copy.ts</span>
+            <span class="hint" id="copy-readout">READY</span>
           </div>
         </article>
       </section>

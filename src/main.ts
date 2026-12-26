@@ -7,7 +7,8 @@ import './controls/5tabs';
 import './controls/6hold';
 import './controls/7input';
 import './controls/8toast';
-import { fx } from './core/fx';
+import './controls/9copy';
+import { atomicSlash, fx, hoverTicks, miniFistStrike, shockwaveRing, smokePuffs, speedLines } from './core/fx';
 
 const toggle = document.getElementById('demo-toggle');
 const button = document.getElementById('demo-button');
@@ -17,6 +18,7 @@ const tabs = document.getElementById('demo-tabs');
 const hold = document.getElementById('demo-hold');
 const input = document.getElementById('demo-input');
 const toast = document.getElementById('demo-toast');
+const copy = document.getElementById('demo-copy');
 const soundBtn = document.getElementById('sound-btn');
 const readout = document.getElementById('state-readout');
 const hitReadout = document.getElementById('hit-readout');
@@ -26,6 +28,7 @@ const tabsReadout = document.getElementById('tabs-readout');
 const holdReadout = document.getElementById('hold-readout');
 const inputReadout = document.getElementById('input-readout');
 const toastReadout = document.getElementById('toast-readout');
+const copyReadout = document.getElementById('copy-readout');
 
 toggle?.addEventListener('change', (e) => {
   const checked = (e as CustomEvent<{ checked: boolean }>).detail.checked;
@@ -91,8 +94,113 @@ toast?.addEventListener('toast', (e) => {
   }
 });
 
+let copyResetTimer: number | null = null;
+copy?.addEventListener('copy', () => {
+  if (copyReadout) {
+    copyReadout.textContent = 'COPIED!';
+    copyReadout.classList.add('is-serious');
+    if (copyResetTimer !== null) window.clearTimeout(copyResetTimer);
+    copyResetTimer = window.setTimeout(() => {
+      copyReadout.textContent = 'READY';
+      copyReadout.classList.remove('is-serious');
+    }, 1350);
+  }
+});
+
+const sfxLabel = soundBtn?.querySelector('.sfx-label');
+const logo = document.querySelector<HTMLElement>('.op-logo');
+
+// "Consecutive Normal Punches" — tiny fists surround & punch OP-MAN on hover or click!
+function spawnLogoPunch(rect: DOMRect): void {
+  // Pick a random point along the perimeter of the logo, fist punches inward!
+  const edge = Math.floor(Math.random() * 4);
+  let tx: number;
+  let ty: number;
+  let angle: number;
+
+  if (edge === 0) {
+    // Top edge punching downward
+    tx = rect.left + Math.random() * rect.width;
+    ty = rect.top + 6;
+    angle = Math.PI / 2 + (Math.random() - 0.5) * 0.5;
+  } else if (edge === 1) {
+    // Bottom edge punching upward
+    tx = rect.left + Math.random() * rect.width;
+    ty = rect.bottom - 6;
+    angle = -Math.PI / 2 + (Math.random() - 0.5) * 0.5;
+  } else if (edge === 2) {
+    // Left edge punching right
+    tx = rect.left + 8;
+    ty = rect.top + Math.random() * rect.height;
+    angle = (Math.random() - 0.5) * 0.5;
+  } else {
+    // Right edge punching left
+    tx = rect.right - 8;
+    ty = rect.top + Math.random() * rect.height;
+    angle = Math.PI + (Math.random() - 0.5) * 0.5;
+  }
+
+  fx.addMany(miniFistStrike(tx, ty, angle));
+}
+
+// 1. Continuous SILENT ambient loop: tiny fists surround & punch OP-MAN automatically!
+if (logo && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  window.setInterval(() => {
+    if (document.hidden) return;
+    const rect = logo.getBoundingClientRect();
+    // Only punch while logo is visible on screen
+    if (rect.bottom < 0 || rect.top > window.innerHeight) return;
+    spawnLogoPunch(rect);
+  }, 340);
+}
+
+// 2. Hovering OP-MAN triggers a DIFFERENT visual effect: silent Atomic Samurai slash across the logo!
+logo?.addEventListener('mouseenter', () => {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const rect = logo.getBoundingClientRect();
+  fx.addMany(atomicSlash(rect.left + rect.width / 2, rect.top + rect.height / 2, rect.width * 0.9));
+});
+
+// 3. Clicking OP-MAN unleashes a 6-fist Serious burst!
+logo?.addEventListener('click', () => {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const rect = logo.getBoundingClientRect();
+  fx.playPunch();
+  fx.shake(logo, 3.5, 160);
+  for (let i = 0; i < 6; i++) {
+    window.setTimeout(() => spawnLogoPunch(rect), i * 38);
+  }
+});
+
+soundBtn?.addEventListener('mouseenter', () => {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const rect = soundBtn.getBoundingClientRect();
+  fx.addMany(hoverTicks(rect.right - 8, rect.top + 4, { count: 3, radius: 11, color: '#141416' }));
+});
+
 soundBtn?.addEventListener('click', () => {
   fx.muted = !fx.muted;
-  soundBtn.textContent = fx.muted ? 'SFX: OFF' : 'SFX: ON';
+  if (sfxLabel) sfxLabel.textContent = fx.muted ? 'SFX: OFF' : 'SFX: ON';
   soundBtn.setAttribute('aria-pressed', String(fx.muted));
+
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  soundBtn.classList.remove('is-kicking');
+  void soundBtn.offsetWidth;
+  soundBtn.classList.add('is-kicking');
+
+  const rect = soundBtn.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+
+  if (!fx.muted) {
+    // Genos Core Reactor power-up burst!
+    fx.playPunch();
+    fx.add(shockwaveRing(cx, cy, { startRadius: 8, endRadius: 52, duration: 0.22, color: '#141416', lineWidth: 2.8 }));
+    fx.add(shockwaveRing(cx, cy, { startRadius: 5, endRadius: 36, duration: 0.18, color: '#facc15', lineWidth: 2.2, delay: 0.02 }));
+    fx.addMany(speedLines(cx, cy, { count: 6, minDist: 16, maxDist: 56, duration: 0.18 }));
+  } else {
+    // Powered-down steam/smoke puffs
+    fx.addMany(smokePuffs(cx, cy, 4));
+  }
 });

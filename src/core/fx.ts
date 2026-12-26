@@ -986,3 +986,139 @@ export function flickTrail(x: number, y: number): Particle[] {
 
   return out;
 }
+
+/**
+ * Atomic Samurai "Atomic Slash": 3 rapid, staggered, crisscrossing razor-thin
+ * katana blade slashes cutting cleanly across (x, y).
+ */
+export function atomicSlash(x: number, y: number, span = 120): Particle[] {
+  const angles = [-0.42, 0.36, -0.08];
+  const out: Particle[] = [];
+
+  angles.forEach((ang, idx) => {
+    const delay = idx * 0.032;
+    const dur = 0.16;
+    const ox = (idx - 1) * 18;
+    const oy = (idx % 2 === 0 ? -1 : 1) * 5;
+    let elapsed = -delay;
+
+    out.push({
+      draw(ctx, dt) {
+        elapsed += dt;
+        if (elapsed < 0) return true;
+        const t = elapsed / dur;
+        if (t >= 1) return false;
+
+        const half = (span * 0.5) * (0.4 + Math.min(1, t / 0.25) * 0.65);
+        const thick = (1 - t) * 7;
+
+        ctx.globalAlpha = t < 0.35 ? 1 : 1 - (t - 0.35) / 0.65;
+        ctx.translate(x + ox, y + oy);
+        ctx.rotate(ang);
+
+        // Ink outer slash
+        ctx.fillStyle = '#141416';
+        ctx.beginPath();
+        ctx.moveTo(-half, 0);
+        ctx.quadraticCurveTo(0, -thick, half, 0);
+        ctx.quadraticCurveTo(0, thick, -half, 0);
+        ctx.closePath();
+        ctx.fill();
+
+        // Blazing yellow/white inner blade core
+        ctx.fillStyle = idx === 1 ? '#ffffff' : '#facc15';
+        ctx.beginPath();
+        ctx.moveTo(-half * 0.85, 0);
+        ctx.quadraticCurveTo(0, -thick * 0.45, half * 0.85, 0);
+        ctx.quadraticCurveTo(0, thick * 0.45, -half * 0.85, 0);
+        ctx.closePath();
+        ctx.fill();
+
+        return true;
+      },
+    });
+  });
+
+  return out;
+}
+
+/**
+ * Tiny rapid-fire red hero fist darting inward from the perimeter toward (tx, ty)
+ * ("Consecutive Normal Punches" logo easter egg!).
+ */
+export function miniFistStrike(tx: number, ty: number, angle: number): Particle[] {
+  const out: Particle[] = [];
+  const startDist = 28 + Math.random() * 12;
+  const dur = 0.22;
+  let elapsed = 0;
+
+  // 1. Tiny red boxing glove darting inward -> hitting -> snapping back
+  out.push({
+    draw(ctx, dt) {
+      elapsed += dt;
+      const t = elapsed / dur;
+      if (t >= 1) return false;
+
+      // Fast lunge in (0..0.42), brief hit, quick retract (0.42..1)
+      let dist: number;
+      let scale = 1;
+      if (t < 0.42) {
+        const k = t / 0.42;
+        dist = startDist * (1 - k * k);
+        scale = 0.8 + k * 0.28;
+      } else {
+        const k = (t - 0.42) / 0.58;
+        dist = startDist * 0.45 * k;
+        scale = 1.08 - k * 0.35;
+      }
+
+      const px = tx - Math.cos(angle) * dist;
+      const py = ty - Math.sin(angle) * dist;
+
+      ctx.globalAlpha = t < 0.72 ? 1 : 1 - (t - 0.72) / 0.28;
+      ctx.translate(px, py);
+      ctx.rotate(angle);
+      ctx.scale(scale, scale);
+
+      // Tiny crisp wrist + yellow band + red fist (total ~18px)
+      ctx.fillStyle = '#facc15';
+      ctx.strokeStyle = '#141416';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.roundRect(-10, -4, 4, 8, 1);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#c92a2a';
+      ctx.beginPath();
+      ctx.roundRect(-6, -6, 13, 12, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      // Tiny white knuckle gleam
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.6;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-2, -3);
+      ctx.lineTo(3, -3);
+      ctx.stroke();
+
+      return true;
+    },
+  });
+
+  // 2. Micro impact ring right at (tx, ty) synced to impact moment (~85ms)
+  out.push(
+    shockwaveRing(tx, ty, {
+      startRadius: 3,
+      endRadius: 17,
+      duration: 0.16,
+      color: '#141416',
+      lineWidth: 2,
+      delay: 0.085,
+    }),
+  );
+
+  return out;
+}
