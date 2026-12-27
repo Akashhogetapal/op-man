@@ -270,7 +270,7 @@ TEMPLATE.innerHTML = /* html */ `
   </style>
 
   <button class="copy-btn" type="button" aria-label="Copy command to clipboard">
-    <span class="cmd"><span class="prompt">$</span><span class="cmd-text">npm i op-man</span></span>
+    <span class="cmd"><span class="prompt">$</span><span class="cmd-text">npm i @akashhogetapal/op-man</span></span>
 
     <span class="icon-cell" aria-hidden="true">
       <svg class="sheets-svg" viewBox="0 0 22 22" fill="none">
@@ -340,7 +340,7 @@ export class OpCopy extends HTMLElement {
   }
 
   get value(): string {
-    return this.getAttribute('value') || 'npm i op-man';
+    return this.getAttribute('value') || 'npm i @akashhogetapal/op-man';
   }
 
   private syncAttrs(): void {

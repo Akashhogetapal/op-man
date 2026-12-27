@@ -1013,7 +1013,7 @@ soundBtn?.addEventListener('click', () => {
       copyBtn.textContent = 'Copy';
       copyBtn.title = `Copy <${tagName}> usage snippet`;
       copyBtn.addEventListener('click', () => {
-        const snippet = `import 'op-man/controls/${fileName.replace(/\.ts$/, '')}';\n<${tagName}></${tagName}>`;
+        const snippet = `import '@akashhogetapal/op-man/controls/${fileName.replace(/\.ts$/, '')}';\n<${tagName}></${tagName}>`;
         navigator.clipboard?.writeText(snippet).catch(() => {});
         copyBtn.textContent = 'COPIED ✓';
         copyBtn.classList.add('is-copied');

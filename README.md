@@ -30,12 +30,12 @@ Most UI component libraries look and feel identical. **OP-MAN** brings tactile, 
 ## Install
 
 ```bash
-npm i op-man
+npm i @akashhogetapal/op-man
 ```
 
 ```ts
-import 'op-man';                   // registers all 13 controls
-import 'op-man/controls/1toggle';  // or import a single control
+import '@akashhogetapal/op-man';                   // registers all 13 controls
+import '@akashhogetapal/op-man/controls/1toggle';  // or import a single control
 ```
 
 > **SSR note (Next.js / Nuxt / Astro):** Controls self-register via `customElements.define` at import time. In SSR frameworks, import them client-side only (inside a `'use client'` component, `useEffect`, or `onMounted`).
@@ -100,7 +100,7 @@ npm run test:e2e    # Playwright + Axe-core accessibility & smoke suite
 <op-hold label="HOLD TO DELETE" broken-label="DELETED"></op-hold>
 <op-input placeholder="Type & hit Enter..."></op-input>
 <op-toast></op-toast>
-<op-copy value="npm i op-man"></op-copy>
+<op-copy value="npm i @akashhogetapal/op-man"></op-copy>
 <op-progress></op-progress>
 <op-rating value="3"></op-rating>
 <op-king></op-king>
@@ -122,7 +122,7 @@ document.querySelector('op-input')?.addEventListener('op-submit', (e) => {
 ### Controlling Global SFX
 
 ```ts
-import { fx } from 'op-man';
+import { fx } from '@akashhogetapal/op-man';
 
 fx.muted = true; // Silence all procedural Web Audio effects
 ```
