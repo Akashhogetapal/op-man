@@ -234,8 +234,8 @@ TEMPLATE.innerHTML = /* html */ `
 
     .label {
       position: relative;
-      font-size: 0.85rem;
-      letter-spacing: 0.08em;
+      font-size: 0.88rem;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
       color: #141416;
       padding-bottom: 3px;
@@ -244,14 +244,14 @@ TEMPLATE.innerHTML = /* html */ `
 
     .state-sub {
       font-family: "IBM Plex Mono", ui-monospace, monospace;
-      font-size: 0.62rem;
+      font-size: 0.72rem;
       font-weight: 600;
-      letter-spacing: 0.08em;
-      padding: 1px 5px;
+      letter-spacing: 0.06em;
+      padding: 2px 6px;
       border-radius: 3px;
       border: 1.5px solid #d4d4d8;
       background: #f4f4f5;
-      color: #52525b;
+      color: #3f3f46;
       transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
     }
 

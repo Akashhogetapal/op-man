@@ -243,8 +243,8 @@ TEMPLATE.innerHTML = /* html */ `
 
     .label {
       font-family: "Archivo Black", "Impact", "Arial Black", system-ui, sans-serif;
-      font-size: 0.74rem;
-      letter-spacing: 0.07em;
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
       color: #141416;
       white-space: nowrap;
@@ -253,10 +253,10 @@ TEMPLATE.innerHTML = /* html */ `
 
     .pct {
       font-family: "IBM Plex Mono", ui-monospace, monospace;
-      font-size: 0.68rem;
+      font-size: 0.74rem;
       font-weight: 600;
       font-variant-numeric: tabular-nums;
-      color: #66666e;
+      color: #52525b;
       pointer-events: none;
     }
 

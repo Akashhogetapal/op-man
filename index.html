@@ -4,6 +4,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>op-man — Manga Impact VFX UI</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='12' fill='%23141416'/%3E%3Crect x='8' y='24' width='9' height='16' rx='2' fill='%23facc15' stroke='%23141416' stroke-width='2'/%3E%3Cpath d='M17 18 L43 18 Q54 18 54 32 Q54 46 43 46 L17 46 Z' fill='%23c92a2a' stroke='%23ffffff' stroke-width='2.5' stroke-linejoin='round'/%3E%3Cpath d='M36 20 L36 44 M45 20 L45 44' stroke='%23141416' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -359,7 +364,7 @@
           </div>
         </article>
 
-        <!-- #04 (Full 3-column wide flagship Sonic Dash Tabs — 5 headers, alternating L/R punch entrance!) -->
+        <!-- #04 (Full 3-column wide flagship Sonic Dash Tabs — 5 headers, punch entrance!) -->
         <article class="card card--full">
           <div class="card-head">
             <div class="head-top">
@@ -368,16 +373,16 @@
             </div>
             <div class="head-sub">
               <span class="verb-tag">DASH</span>
-              <span class="head-cue"><strong>5 headers punch in on load</strong> · click any tab to supersonic dash &amp; ripple neighbors</span>
+              <span class="head-cue"><strong>5 headers punch in</strong> · click any tab to dash across</span>
             </div>
           </div>
           <div class="card-stage">
             <op-tabs id="demo-tabs" tabs="NORMAL,SERIOUS,SONIC,BURST,MAX"></op-tabs>
           </div>
           <div class="card-foot">
-            <span class="card-file">5tabs.ts</span>
+            <span class="card-file">4tabs.ts</span>
             <span class="foot-actions">
-              <button type="button" class="replay-btn" id="replay-tabs" title="Replay alternating left &amp; right punch entrance">↻ Replay</button>
+              <button type="button" class="replay-btn" id="replay-tabs" title="Replay punch entrance">↻ Replay</button>
               <span class="state-pill" id="tabs-readout">NORMAL</span>
             </span>
           </div>
@@ -399,7 +404,7 @@
             <op-dial id="demo-dial" value="40"></op-dial>
           </div>
           <div class="card-foot">
-            <span class="card-file">4slider.ts</span>
+            <span class="card-file">5slider.ts</span>
             <span class="foot-actions">
               <button type="button" class="replay-btn" id="reset-dial" hidden title="Reset slider to 40%">↺ Reset</button>
               <span class="state-pill" id="dial-readout">40%</span>
@@ -485,7 +490,7 @@
             </div>
             <div class="head-sub">
               <span class="verb-tag">COPY</span>
-              <span class="head-cue"><strong>Katana-slash</strong> &amp; roll shuriken across</span>
+              <span class="head-cue"><strong>Click to slash</strong> &amp; roll a shuriken across</span>
             </div>
           </div>
           <div class="card-stage">
@@ -557,19 +562,8 @@
               <span class="head-cue"><strong>Hover to roar</strong> · click to lock 210 BPM overdrive</span>
             </div>
           </div>
-          <div class="card-stage card-stage--split">
+          <div class="card-stage">
             <op-king id="demo-king"></op-king>
-            <div class="king-dossier" aria-label="King Engine concept details">
-              <div class="dossier-kicker">STATUS BADGE · HOVER POPOVER</div>
-              <p class="dossier-desc">
-                Drop-in live telemetry pill for <strong>API health</strong>, <strong>player ranks</strong>, or <strong>alert spikes</strong> — calm at rest, roaring sub-bass heartbeat &amp; seismic rings on hover.
-              </p>
-              <div class="dossier-specs">
-                <span>72 BPM IDLE</span>
-                <span>148 BPM HOVER</span>
-                <span>210 BPM LOCK</span>
-              </div>
-            </div>
           </div>
           <div class="card-foot">
             <span class="card-file">12king.ts</span>

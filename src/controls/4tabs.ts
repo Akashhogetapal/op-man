@@ -29,6 +29,7 @@ TEMPLATE.innerHTML = /* html */ `
   <style>
     :host {
       display: inline-block;
+      max-width: 100%;
       user-select: none;
       -webkit-tap-highlight-color: transparent;
     }
@@ -43,6 +44,7 @@ TEMPLATE.innerHTML = /* html */ `
       display: inline-flex;
       flex-direction: column;
       align-items: stretch;
+      max-width: 100%;
     }
 
     /* Full-width manga tactical dock housing the 5 big slanted headers */
@@ -52,6 +54,8 @@ TEMPLATE.innerHTML = /* html */ `
       flex-wrap: wrap;
       justify-content: center;
       align-items: center;
+      max-width: 100%;
+      box-sizing: border-box;
       gap: 16px;
       padding: 18px 26px 26px;
       background: #ffffff;

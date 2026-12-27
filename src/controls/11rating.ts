@@ -200,27 +200,15 @@ TEMPLATE.innerHTML = /* html */ `
 
     .void-num {
       font-family: "Archivo Black", "Impact", "Arial Black", system-ui, sans-serif;
-      font-size: 1.05rem;
+      font-size: 1.18rem;
       color: #ffffff;
       text-shadow: 1.5px 1.5px 0 #c92a2a;
       font-variant-numeric: tabular-nums;
     }
 
-    .void-tier {
-      margin-top: 3px;
-      font-family: "Archivo Black", "Impact", "Arial Black", system-ui, sans-serif;
-      font-size: 0.52rem;
-      letter-spacing: 0.08em;
-      color: #facc15;
-    }
-
     .cosmos.is-god .void-num {
       color: #facc15;
       text-shadow: 2px 2px 0 #c92a2a;
-    }
-
-    .cosmos.is-god .void-tier {
-      color: #ffffff;
     }
 
     /* Implosion kick animation on click */
@@ -238,22 +226,22 @@ TEMPLATE.innerHTML = /* html */ `
     /* ================= 5 ORBITING SUBSPACE PORTAL NODES ================= */
     .node {
       position: absolute;
-      width: 28px;
-      height: 28px;
-      margin-left: -14px;
-      margin-top: -14px;
+      width: 30px;
+      height: 30px;
+      margin-left: -15px;
+      margin-top: -15px;
       padding: 0;
       border-radius: 50%;
       border: 2.4px solid #141416;
       background: #ffffff;
-      color: #71717a;
+      color: #52525b;
       box-shadow: 2.5px 2.5px 0 #141416;
       cursor: pointer;
       outline: none;
       display: grid;
       place-items: center;
       font-family: "Archivo Black", "Impact", "Arial Black", system-ui, sans-serif;
-      font-size: 0.66rem;
+      font-size: 0.76rem;
       line-height: 1;
       transition:
         transform 150ms cubic-bezier(0.22, 1.45, 0.36, 1),
@@ -321,17 +309,17 @@ TEMPLATE.innerHTML = /* html */ `
 
     .rating-tag {
       font-family: "IBM Plex Mono", ui-monospace, monospace;
-      font-size: 0.56rem;
+      font-size: 0.7rem;
       font-weight: 700;
-      letter-spacing: 0.08em;
-      color: #52525b;
+      letter-spacing: 0.06em;
+      color: #3f3f46;
     }
 
     .rating-stars {
       display: inline-flex;
       align-items: center;
-      gap: 1.5px;
-      font-size: 0.72rem;
+      gap: 2px;
+      font-size: 0.82rem;
       line-height: 1;
     }
 
@@ -381,8 +369,7 @@ TEMPLATE.innerHTML = /* html */ `
       <span class="galaxy-ring" aria-hidden="true"></span>
       <span class="galaxy-ring r2" aria-hidden="true"></span>
       <span class="void-readout">
-        <span class="void-num">★ 3/5</span>
-        <span class="void-tier">DEMON</span>
+        <span class="void-num">3/5</span>
       </span>
     </button>
 
@@ -404,7 +391,6 @@ export class OpRating extends HTMLElement {
   private cosmos: HTMLDivElement;
   private singularity: HTMLButtonElement;
   private voidNum: HTMLSpanElement;
-  private voidTier: HTMLSpanElement;
   private arcActive: SVGPathElement;
   private tetherBeam: SVGLineElement;
   private nodes: HTMLButtonElement[];
@@ -420,7 +406,6 @@ export class OpRating extends HTMLElement {
     this.cosmos = root.querySelector('.cosmos')!;
     this.singularity = root.querySelector('.singularity')!;
     this.voidNum = root.querySelector('.void-num')!;
-    this.voidTier = root.querySelector('.void-tier')!;
     this.arcActive = root.querySelector('.arc-active')!;
     this.tetherBeam = root.querySelector('.tether-beam')!;
     this.nodes = Array.from(root.querySelectorAll<HTMLButtonElement>('.node'));
@@ -474,8 +459,7 @@ export class OpRating extends HTMLElement {
     this.cosmos.style.setProperty('--spin', tier.speed);
     this.cosmos.classList.toggle('is-god', isGod);
 
-    this.voidNum.textContent = `★ ${activeVal}/5`;
-    this.voidTier.textContent = tier.name;
+    this.voidNum.textContent = `${activeVal}/5`;
 
     // Fill the orbital arc smoothly from node 1 -> activeVal
     const frac = (activeVal - 1) / 4;

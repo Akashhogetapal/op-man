@@ -100,10 +100,10 @@ TEMPLATE.innerHTML = /* html */ `
     .phase-badge {
       display: inline-flex;
       align-items: center;
-      gap: 0.4rem;
+      gap: 0.45rem;
       font-family: "Archivo Black", "Impact", "Arial Black", system-ui, sans-serif;
-      font-size: 0.66rem;
-      letter-spacing: 0.08em;
+      font-size: 0.76rem;
+      letter-spacing: 0.06em;
       color: #141416;
     }
 
@@ -117,39 +117,11 @@ TEMPLATE.innerHTML = /* html */ `
       transition: background-color 160ms ease, box-shadow 160ms ease;
     }
 
-    .hud-right {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .boost-tag {
-      padding: 0.13rem 0.45rem;
-      border-radius: 4px;
-      background: #facc15;
-      border: 1.6px solid #141416;
-      box-shadow: 1.5px 1.5px 0 #141416;
-      font-family: "Archivo Black", "Impact", "Arial Black", system-ui, sans-serif;
-      font-size: 0.54rem;
-      letter-spacing: 0.07em;
-      color: #141416;
-      transition: transform 120ms ease, background-color 140ms ease, color 140ms ease;
-    }
-
-    .arena:hover .boost-tag {
-      transform: translate(-1px, -1px);
-    }
-
-    .arena.is-done .boost-tag {
-      background: #c92a2a;
-      color: #ffffff;
-    }
-
     .pct-readout {
-      min-width: 44px;
+      min-width: 48px;
       text-align: right;
       font-family: "Archivo Black", "Impact", "Arial Black", system-ui, sans-serif;
-      font-size: 0.96rem;
+      font-size: 1.04rem;
       letter-spacing: -0.02em;
       font-variant-numeric: tabular-nums;
       color: #141416;
@@ -408,40 +380,15 @@ TEMPLATE.innerHTML = /* html */ `
     .battle-frame.is-jolting {
       animation: arena-jolt 180ms cubic-bezier(0.22, 1, 0.36, 1);
     }
-
-    /* Bottom Manga Battle Telemetry Caption */
-    .foot-caption {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 2px;
-      font-family: "IBM Plex Mono", ui-monospace, monospace;
-      font-size: 0.6rem;
-      font-weight: 600;
-      letter-spacing: 0.05em;
-      color: #52525b;
-    }
-
-    .stage-call {
-      color: #141416;
-      font-weight: 700;
-    }
-
-    .arena.is-done .stage-call {
-      color: #c92a2a;
-    }
   </style>
 
   <button class="arena" type="button" aria-label="Lord Boros Meteoric Burst Progress — click to surge or replay">
     <span class="hud">
       <span class="phase-badge">
         <span class="eye-pip" aria-hidden="true"></span>
-        <span class="mode-title">BOROS · ARMOR SEALED</span>
+        <span class="mode-title">ARMOR SEALED</span>
       </span>
-      <span class="hud-right">
-        <span class="boost-tag">⚡ TAP +18% SURGE</span>
-        <span class="pct-readout">32%</span>
-      </span>
+      <span class="pct-readout">32%</span>
     </span>
 
     <span class="battle-frame">
@@ -522,11 +469,6 @@ TEMPLATE.innerHTML = /* html */ `
 
       <span class="bw-flash" aria-hidden="true"></span>
     </span>
-
-    <span class="foot-caption">
-      <span class="armor-readout">SEAL PLATES: 4/4 INTACT</span>
-      <span class="stage-call">COLLAPSING STAR CHARGING</span>
-    </span>
   </button>
 `;
 
@@ -534,10 +476,7 @@ export class OpProgress extends HTMLElement {
   private arena: HTMLButtonElement;
   private battleFrame: HTMLSpanElement;
   private modeTitleEl: HTMLSpanElement;
-  private boostTagEl: HTMLSpanElement;
   private pctEl: HTMLSpanElement;
-  private armorReadoutEl: HTMLSpanElement;
-  private stageCallEl: HTMLSpanElement;
   private bwFlash: HTMLSpanElement;
 
   private beamCone: SVGPathElement;
@@ -567,10 +506,7 @@ export class OpProgress extends HTMLElement {
     this.arena = root.querySelector('.arena')!;
     this.battleFrame = root.querySelector('.battle-frame')!;
     this.modeTitleEl = root.querySelector('.mode-title')!;
-    this.boostTagEl = root.querySelector('.boost-tag')!;
     this.pctEl = root.querySelector('.pct-readout')!;
-    this.armorReadoutEl = root.querySelector('.armor-readout')!;
-    this.stageCallEl = root.querySelector('.stage-call')!;
     this.bwFlash = root.querySelector('.bw-flash')!;
 
     this.beamCone = root.querySelector('.beam-cone')!;
@@ -695,7 +631,6 @@ export class OpProgress extends HTMLElement {
     this.boost = 0;
     this.armorShatteredFxFired = initialValue >= 35;
     this.arena.classList.remove('is-done', 'phase-yellow', 'phase-green', 'armor-broken');
-    this.boostTagEl.textContent = '⚡ TAP +18% SURGE';
     this.renderArena(performance.now(), true);
     this.dispatchEvent(new CustomEvent('start', { bubbles: true }));
 
@@ -744,7 +679,6 @@ export class OpProgress extends HTMLElement {
       this.value = 100;
       this.runs += 1;
       this.arena.classList.add('is-done');
-      this.boostTagEl.textContent = '↻ TAP REPLAY';
       this.renderArena(now, false);
 
       const rect = this.battleFrame.getBoundingClientRect();
@@ -792,23 +726,15 @@ export class OpProgress extends HTMLElement {
 
     if (p >= 100) {
       this.modeTitleEl.textContent = 'SERIOUS PUNCH · V-SPLIT!';
-      this.armorReadoutEl.textContent = 'BOROS CORE: SHATTERED';
-      this.stageCallEl.textContent = 'BEAM & SKY PARTED IN V-WEDGE!';
       return;
     }
 
     if (isGreen) {
-      this.modeTitleEl.textContent = 'BOROS · METEORIC BURST!';
-      this.armorReadoutEl.textContent = 'LIMITER: VAPORIZED';
-      this.stageCallEl.textContent = 'COLLAPSING STAR ROARING CANNON!';
+      this.modeTitleEl.textContent = 'METEORIC BURST!';
     } else if (isYellow) {
-      this.modeTitleEl.textContent = 'BOROS · ARMOR SHATTERED';
-      this.armorReadoutEl.textContent = 'SEAL PLATES: BROKEN OFF';
-      this.stageCallEl.textContent = 'TRUE POWER UNLEASHED';
+      this.modeTitleEl.textContent = 'ARMOR SHATTERED';
     } else {
-      this.modeTitleEl.textContent = 'BOROS · ARMOR SEALED';
-      this.armorReadoutEl.textContent = 'SEAL PLATES: 4/4 INTACT';
-      this.stageCallEl.textContent = 'PRESSURIZING CHEST CORE...';
+      this.modeTitleEl.textContent = 'ARMOR SEALED';
     }
 
     // Update live Roaring Cannon SVG geometry stretching from x=4 -> x=BEAM_MAX_X
