@@ -93,16 +93,39 @@ TEMPLATE.innerHTML = /* html */ `
       position: relative;
       display: inline-flex;
       align-items: center;
-      height: 44px;
+      height: 48px;
       background: #141416;
       color: #ffffff;
       border: 3px solid #141416;
-      border-radius: 7px;
-      box-shadow: 4.5px 4.5px 0 #facc15;
+      border-radius: 8px;
+      box-shadow: 5px 5px 0 #facc15;
       overflow: hidden;
       transition:
         transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
         box-shadow 140ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Resting visual hint: 3 subtle fanned silver blade tips peeking above the scabbard */
+    .fan-peek {
+      position: absolute;
+      left: 50%;
+      top: -12px;
+      width: 112px;
+      height: 20px;
+      margin-left: -56px;
+      pointer-events: none;
+      z-index: 2;
+      transition: opacity 140ms ease, transform 180ms cubic-bezier(0.22, 1.35, 0.36, 1);
+    }
+
+    .sheath:hover ~ .fan-peek,
+    .wrap:hover .fan-peek {
+      transform: translateY(-4px) scale(1.06);
+    }
+
+    .wrap.is-open .fan-peek {
+      opacity: 0;
+      transform: translateY(-10px) scale(1.15);
     }
 
     .sheath:hover .scabbard {
@@ -226,13 +249,13 @@ TEMPLATE.innerHTML = /* html */ `
       transform: scale(1);
     }
 
-    /* Individual razor-tipped katana rank blade */
+    /* Individual razor-tipped katana rank blade (42px tall for easy tapping) */
     .blade {
       position: absolute;
-      left: -58px;
+      left: -60px;
       bottom: 18px;
-      width: 116px;
-      height: 36px;
+      width: 120px;
+      height: 42px;
       padding: 0 18px 0 10px;
       display: inline-flex;
       align-items: center;
@@ -351,6 +374,13 @@ TEMPLATE.innerHTML = /* html */ `
   </style>
 
   <div class="wrap">
+    <!-- Resting 3-blade silver fan hint peeking above the scabbard -->
+    <svg class="fan-peek" viewBox="0 0 112 22" aria-hidden="true">
+      <path d="M 16 20 L 28 5 L 44 16 Z" fill="#f4f4f5" stroke="#141416" stroke-width="2" stroke-linejoin="round" />
+      <path d="M 46 18 L 56 2 L 66 18 Z" fill="#facc15" stroke="#141416" stroke-width="2" stroke-linejoin="round" />
+      <path d="M 68 16 L 84 5 L 96 20 Z" fill="#f4f4f5" stroke="#141416" stroke-width="2" stroke-linejoin="round" />
+    </svg>
+
     <!-- Radial Katana Blade Fan (bursts upward on click!) -->
     <div class="fan" role="listbox" aria-label="Hero Association Ranks">
       <svg class="fan-arc" viewBox="0 0 248 108" aria-hidden="true">

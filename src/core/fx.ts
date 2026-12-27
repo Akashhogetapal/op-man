@@ -24,6 +24,7 @@ class FXEngine {
     if (this.canvas) return;
     const canvas = document.createElement('canvas');
     canvas.setAttribute('data-op-man-fx', '');
+    canvas.setAttribute('aria-hidden', 'true');
     Object.assign(canvas.style, {
       position: 'fixed',
       inset: '0',

@@ -57,12 +57,12 @@ TEMPLATE.innerHTML = /* html */ `
 
     .box {
       position: relative;
-      width: 44px;
-      height: 44px;
-      border-radius: 9px;
+      width: 50px;
+      height: 50px;
+      border-radius: 10px;
       border: 3px solid #141416;
       background: #ffffff;
-      box-shadow: 4px 4px 0 #141416;
+      box-shadow: 5px 5px 0 #141416;
       display: grid;
       place-items: center;
       overflow: visible;

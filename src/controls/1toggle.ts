@@ -40,7 +40,7 @@ TEMPLATE.innerHTML = /* html */ `
 
     .track {
       position: relative;
-      width: 146px;
+      width: 140px;
       height: 58px;
       padding: 0;
       border-radius: 999px;
@@ -141,8 +141,8 @@ TEMPLATE.innerHTML = /* html */ `
       top: 50%;
       transform: translateY(-50%);
       font-family: "Archivo Black", "Impact", "Arial Black", system-ui, sans-serif;
-      font-size: 0.64rem;
-      letter-spacing: 0.06em;
+      font-size: 0.76rem;
+      letter-spacing: 0.05em;
       pointer-events: none;
       white-space: nowrap;
       transition: opacity 120ms ease, transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -150,9 +150,9 @@ TEMPLATE.innerHTML = /* html */ `
     }
 
     .mode-normal {
-      right: 18px;
+      right: 14px;
       color: #141416;
-      opacity: 0.92;
+      opacity: 0.96;
       text-decoration: underline;
       text-decoration-color: #facc15;
       text-decoration-thickness: 2.5px;
@@ -160,7 +160,7 @@ TEMPLATE.innerHTML = /* html */ `
     }
 
     .mode-serious {
-      left: 16px;
+      left: 13px;
       color: #ffffff;
       text-shadow: 1.5px 1.5px 0 #141416;
       text-decoration: underline;

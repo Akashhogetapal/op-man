@@ -526,14 +526,16 @@ if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
 // Global 60fps Manga Lock-On Kinetic Cursor + Paper-Crack Click Effect!
 if (
   !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
-  window.matchMedia('(pointer: fine)').matches
+  window.matchMedia('(hover: hover) and (pointer: fine)').matches
 ) {
   document.documentElement.classList.add('has-op-cursor');
 
-  // Pierce Shadow DOM of all 10 custom elements so OS cursor never flashes back over controls
+  // Pierce Shadow DOM of all custom elements on desktop fine-pointer, preserving I-beam in text inputs
   try {
     const hideCursorSheet = new CSSStyleSheet();
-    hideCursorSheet.replaceSync('*, *::before, *::after { cursor: none !important; }');
+    hideCursorSheet.replaceSync(
+      '*, *::before, *::after { cursor: none; } input, textarea { cursor: text; }',
+    );
     document.querySelectorAll('*').forEach((el) => {
       if (el.shadowRoot) {
         el.shadowRoot.adoptedStyleSheets = [...el.shadowRoot.adoptedStyleSheets, hideCursorSheet];

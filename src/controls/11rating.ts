@@ -251,6 +251,14 @@ TEMPLATE.innerHTML = /* html */ `
       z-index: 4;
     }
 
+    /* Invisible 46x46px touch target around each 30px orbital node */
+    .node::after {
+      content: "";
+      position: absolute;
+      inset: -8px;
+      border-radius: 50%;
+    }
+
     .node:hover {
       transform: scale(1.22);
       background: #facc15;
