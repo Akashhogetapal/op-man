@@ -2,8 +2,10 @@
 
 **Zero-dependency manga impact VFX web components** — built with TypeScript, Shadow DOM Custom Elements, HTML5 Canvas 2D, and procedural Web Audio API.
 
+[![npm](https://img.shields.io/npm/v/@akashhogetapal/op-man?style=flat-square&color=c92a2a)](https://www.npmjs.com/package/@akashhogetapal/op-man)
+[![CI](https://github.com/Akashhogetapal/op-man/actions/workflows/ci.yml/badge.svg)](https://github.com/Akashhogetapal/op-man/actions/workflows/ci.yml)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-0-141416?style=flat-square)](./package.json)
-[![Bundle Size](https://img.shields.io/badge/gzipped-~55%20kB-c92a2a?style=flat-square)](./package.json)
+[![Bundle Size](https://img.shields.io/badge/gzipped-~55%20kB-c92a2a?style=flat-square)](https://www.npmjs.com/package/@akashhogetapal/op-man)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.8-facc15?style=flat-square&logoColor=141416)](./tsconfig.json)
 [![License: MIT](https://img.shields.io/badge/license-MIT-16a34a?style=flat-square)](./LICENSE)
 
