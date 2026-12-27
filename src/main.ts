@@ -58,8 +58,17 @@ toggle?.addEventListener('change', (e) => {
   }
 });
 
+const haptic = (ms = 12) => {
+  try {
+    navigator.vibrate?.(ms);
+  } catch {
+    // Ignore on unsupported browsers
+  }
+};
+
 button?.addEventListener('save', (e) => {
   const saved = (e as CustomEvent<{ saved: boolean }>).detail.saved;
+  if (saved) haptic(14);
   if (hitReadout) {
     hitReadout.textContent = saved ? 'SAVED!' : 'READY';
     hitReadout.classList.toggle('is-serious', saved);
@@ -101,6 +110,7 @@ resetDialBtn?.addEventListener('click', () => {
 
 tabs?.addEventListener('change', (e) => {
   const { index, label } = (e as CustomEvent<{ index: number; label: string }>).detail;
+  haptic(12);
   if (tabsReadout) {
     tabsReadout.textContent = label;
     tabsReadout.classList.toggle('is-serious', index === 4);
@@ -184,6 +194,7 @@ progress?.addEventListener('click', () => {
 });
 
 progress?.addEventListener('done', () => {
+  haptic(18);
   if (progressReadout) {
     progressReadout.textContent = 'V-SPLIT!';
     progressReadout.classList.add('is-serious');
@@ -216,6 +227,7 @@ king?.addEventListener('engine', (e) => {
 
 select?.addEventListener('change', (e) => {
   const { value, index } = (e as CustomEvent<{ value: string; index: number }>).detail;
+  haptic(12);
   if (selectReadout) {
     selectReadout.textContent = value;
     selectReadout.classList.toggle('is-serious', index === 0);
@@ -565,6 +577,21 @@ if (
       <!-- White comic highlight -->
       <path d="M11.5 8.2 Q16 7.5 19 8.6" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" opacity="0.92"/>
     </svg>
+    <!-- Context cursor #09: spinning 4-blade shuriken -->
+    <svg class="cursor-alt cursor-shuriken" viewBox="0 0 28 28" aria-hidden="true">
+      <path d="M14 2 L17.5 10.5 L26 14 L17.5 17.5 L14 26 L10.5 17.5 L2 14 L10.5 10.5 Z" fill="#141416" stroke="#ffffff" stroke-width="1.2" stroke-linejoin="round"/>
+      <circle cx="14" cy="14" r="3" fill="#facc15" stroke="#141416" stroke-width="1.4"/>
+    </svg>
+    <!-- Context cursor #05/#06: open grabbing hero glove -->
+    <svg class="cursor-alt cursor-grab" viewBox="0 0 28 28" aria-hidden="true">
+      <path d="M7 13 V7.5 C7 6.2 9.2 6.2 9.2 7.5 V12 M10.2 12 V5.8 C10.2 4.5 12.6 4.5 12.6 5.8 V12 M13.6 12 V6.2 C13.6 4.9 16 4.9 16 6.2 V12 M17 12.5 V8.2 C17 7 19.2 7 19.2 8.2 V16 C19.2 21 15.8 23.5 12 23.5 C8.2 23.5 6 20.5 6 16.5 V13.5 C6 12.4 7 12.4 7 13 Z" fill="#c92a2a" stroke="#141416" stroke-width="2" stroke-linejoin="round"/>
+      <rect x="8" y="21" width="9" height="3" rx="1" fill="#facc15" stroke="#141416" stroke-width="1.5"/>
+    </svg>
+    <!-- Context cursor #13: Atomic Samurai katana blade -->
+    <svg class="cursor-alt cursor-katana" viewBox="0 0 28 28" aria-hidden="true">
+      <path d="M4 22 L20 6 L25 3 L22 8 L6 24 Z" fill="#ffffff" stroke="#141416" stroke-width="2" stroke-linejoin="round"/>
+      <line x1="7" y1="16" x2="12" y2="21" stroke="#facc15" stroke-width="3" stroke-linecap="round"/>
+    </svg>
     <span class="cursor-ibeam" aria-hidden="true"></span>
   `;
 
@@ -595,6 +622,7 @@ if (
     const path = e.composedPath();
     let isText = false;
     let isInteractive = false;
+    let mode: '' | 'shuriken' | 'grab' | 'katana' = '';
 
     for (const node of path) {
       if (!(node instanceof Element)) continue;
@@ -603,6 +631,9 @@ if (
         isText = true;
         break;
       }
+      if (tag === 'OP-COPY') mode = 'shuriken';
+      else if (tag === 'OP-DIAL' || tag === 'OP-HOLD') mode = 'grab';
+      else if (tag === 'OP-SELECT') mode = 'katana';
       if (node.matches(INTERACTIVE_SEL)) {
         isInteractive = true;
       }
@@ -612,6 +643,9 @@ if (
     bracketsEl.classList.toggle('is-text', isText);
     coreEl.classList.toggle('is-hover', !isText && isInteractive);
     bracketsEl.classList.toggle('is-hover', !isText && isInteractive);
+    coreEl.classList.toggle('is-shuriken', !isText && mode === 'shuriken');
+    coreEl.classList.toggle('is-grab', !isText && mode === 'grab');
+    coreEl.classList.toggle('is-katana', !isText && mode === 'katana');
   };
 
   const tickCursor = () => {
@@ -775,30 +809,65 @@ soundBtn?.addEventListener('click', () => {
   let finaleShown = false;
   const clearedCards = new Set<HTMLElement>();
 
-  const showImpactModal = (kicker: string, title: string, sub: string, btnLabel: string, onAction?: () => void) => {
+  const showImpactModal = (opts: {
+    kicker: string;
+    title: string;
+    sub: string;
+    bodyHtml?: string;
+    btnLabel: string;
+    secondaryLabel?: string;
+    onAction?: () => void;
+    onSecondary?: (btn: HTMLButtonElement) => void;
+  }) => {
     document.querySelector('.op-impact-modal')?.remove();
+    const prevFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+
     const modal = document.createElement('div');
     modal.className = 'op-impact-modal';
     modal.setAttribute('role', 'dialog');
     modal.setAttribute('aria-modal', 'true');
     modal.innerHTML = `
       <div class="op-impact-panel">
-        <span class="op-impact-kicker">${kicker}</span>
-        <h2 class="op-impact-title">${title}</h2>
-        <p class="op-impact-sub">${sub}</p>
-        <button type="button" class="op-impact-btn">${btnLabel}</button>
+        <span class="op-impact-kicker">${opts.kicker}</span>
+        <h2 class="op-impact-title">${opts.title}</h2>
+        <p class="op-impact-sub">${opts.sub}</p>
+        ${opts.bodyHtml || ''}
+        <div class="op-impact-actions">
+          ${opts.secondaryLabel ? `<button type="button" class="op-impact-btn op-impact-btn--secondary" data-secondary>${opts.secondaryLabel}</button>` : ''}
+          <button type="button" class="op-impact-btn" data-primary>${opts.btnLabel}</button>
+        </div>
       </div>
     `;
-    const close = () => {
-      modal.remove();
-      onAction?.();
-    };
-    modal.addEventListener('click', (e) => {
-      if (e.target === modal) modal.remove();
-    });
-    modal.querySelector('.op-impact-btn')?.addEventListener('click', close);
-    document.body.appendChild(modal);
 
+    const closeModal = (runAction = false) => {
+      window.removeEventListener('keydown', onModalKey);
+      modal.remove();
+      prevFocus?.focus?.();
+      if (runAction) opts.onAction?.();
+    };
+
+    const onModalKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeModal(false);
+      }
+    };
+
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal(false);
+    });
+    const primaryBtn = modal.querySelector<HTMLButtonElement>('[data-primary]');
+    primaryBtn?.addEventListener('click', () => closeModal(true));
+    const secondaryBtn = modal.querySelector<HTMLButtonElement>('[data-secondary]');
+    secondaryBtn?.addEventListener('click', () => {
+      if (secondaryBtn) opts.onSecondary?.(secondaryBtn);
+    });
+
+    window.addEventListener('keydown', onModalKey);
+    document.body.appendChild(modal);
+    primaryBtn?.focus();
+
+    haptic(18);
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       fx.playPunch();
       const cx = window.innerWidth / 2;
@@ -857,14 +926,38 @@ soundBtn?.addEventListener('click', () => {
 
       if (clearedCards.size === totalCards && !finaleShown) {
         finaleShown = true;
+        const today = new Date().toISOString().slice(0, 10);
+        const shareText = `I cleared OP-MAN 13/13 in ${hits} hits — S-CLASS HERO https://onepman.vercel.app/`;
         window.setTimeout(() => {
-          showImpactModal(
-            'S-CLASS · 13/13 CLEARED',
-            'ONE PUNCH!',
-            `You triggered all ${totalCards} manga VFX controls in ${hits} hits.`,
-            '↻ RESET RUN',
-            resetPlayground,
-          );
+          showImpactModal({
+            kicker: 'S-CLASS · 13/13 CLEARED',
+            title: 'ONE PUNCH!',
+            sub: `You triggered all ${totalCards} manga VFX controls in ${hits} hits.`,
+            bodyHtml: `
+              <div class="op-share-card" aria-label="Shareable S-Class Hero clear stamp">
+                <div class="op-share-top">
+                  <span class="op-share-rank">S-CLASS HERO</span>
+                  <span class="op-share-date">${today}</span>
+                </div>
+                <div class="op-share-stats">
+                  <span>13 / 13 CLEARED</span>
+                  <span>${hits} HITS</span>
+                </div>
+                <div class="op-share-url">onepman.vercel.app · screenshot to share</div>
+              </div>
+            `,
+            secondaryLabel: 'COPY RESULT',
+            onSecondary: (btn) => {
+              navigator.clipboard?.writeText(shareText).catch(() => {});
+              btn.textContent = 'COPIED ✓';
+              fx.playTick(0.9);
+              window.setTimeout(() => {
+                btn.textContent = 'COPY RESULT';
+              }, 1600);
+            },
+            btnLabel: '↻ RESET RUN',
+            onAction: resetPlayground,
+          });
         }, 320);
       }
     }
@@ -945,12 +1038,187 @@ soundBtn?.addEventListener('click', () => {
     });
   }
 
-  // Easter Egg #1: Click OP-MAN logo (or the ← TAP 3× pill beside it) 3× -> 1/3 -> 2/3 -> Full-screen "OK." frame!
+  // Rotating tagline under logo (free discoverability for eggs & shortcuts)
+  const taglineEl = document.getElementById('rotating-tagline');
+  if (taglineEl && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const taglines = [
+      '<strong>13 real manga impact interactions</strong> — click, drag, or hold anything.',
+      '<strong>Secret:</strong> Tap OP-MAN 3× for "OK." · or hold 1.5s for ONE PUNCH.',
+      '<strong>Try typing</strong> ONE or SERIOUS anywhere · press ? for shortcuts.',
+    ];
+    let tagIdx = 0;
+    window.setInterval(() => {
+      if (document.hidden) return;
+      tagIdx = (tagIdx + 1) % taglines.length;
+      taglineEl.classList.add('is-swapping');
+      window.setTimeout(() => {
+        taglineEl.innerHTML = taglines[tagIdx];
+        taglineEl.classList.remove('is-swapping');
+      }, 220);
+    }, 4600);
+  }
+
+  // Whole-page SERIOUS MODE (type SERIOUS anywhere -> 4s red/black palette flip + shockwave)
+  let seriousTimer: number | null = null;
+  const triggerSeriousMode = () => {
+    document.documentElement.classList.add('is-serious-mode');
+    document.querySelector('.serious-banner')?.remove();
+    const banner = document.createElement('div');
+    banner.className = 'serious-banner';
+    banner.textContent = 'SERIOUS SERIES: SERIOUS MODE (4s)';
+    document.body.appendChild(banner);
+    haptic(20);
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      fx.playPunch();
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight / 2;
+      fx.add(shockwaveRing(cx, cy, { startRadius: 30, endRadius: 320, duration: 0.42, color: '#c92a2a', lineWidth: 6 }));
+      fx.add(shockwaveRing(cx, cy, { startRadius: 20, endRadius: 240, duration: 0.34, color: '#facc15', lineWidth: 4, delay: 0.05 }));
+      fx.addMany(speedLines(cx, cy, { count: 20, minDist: 60, maxDist: 320, duration: 0.36 }));
+    }
+    if (seriousTimer !== null) window.clearTimeout(seriousTimer);
+    seriousTimer = window.setTimeout(() => {
+      document.documentElement.classList.remove('is-serious-mode');
+      banner.remove();
+    }, 4000);
+  };
+
+  // ? Shortcut Cheat Sheet Modal
+  const openCheatSheet = () => {
+    showImpactModal({
+      kicker: `CHEAT SHEET · ${clearedCards.size}/${totalCards} CLEARED`,
+      title: 'SHORTCUTS',
+      sub: `${hits} hits logged this run. Press Esc anytime to close.`,
+      bodyHtml: `
+        <ul class="op-cheatsheet-list">
+          <li><span>Jump to card #01–#09</span><kbd>1 – 9</kbd></li>
+          <li><span>Replay hovered / focused card</span><kbd>R</kbd></li>
+          <li><span>Deadpan "OK." impact frame</span><kbd>TAP 3× / ONE</kbd></li>
+          <li><span>Full-screen ONE PUNCH impact</span><kbd>HOLD LOGO 1.5s</kbd></li>
+          <li><span>4-second red/black Serious Mode</span><kbd>SERIOUS</kbd></li>
+          <li><span>Open this shortcut panel</span><kbd>?</kbd></li>
+        </ul>
+      `,
+      btnLabel: 'GOT IT',
+    });
+  };
+
+  // Header 🎲 RANDOM tour button: jumps to & auto-plays one random control
+  const randomBtn = document.getElementById('random-btn');
+  let lastRandomIdx = -1;
+  randomBtn?.addEventListener('click', () => {
+    let idx = Math.floor(Math.random() * cards.length);
+    if (idx === lastRandomIdx) idx = (idx + 1) % cards.length;
+    lastRandomIdx = idx;
+    const card = cards[idx];
+    if (!card) return;
+    activeCard = card;
+    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    card.classList.add('is-random-spot');
+    window.setTimeout(() => card.classList.remove('is-random-spot'), 1300);
+
+    window.setTimeout(() => {
+      const replay = card.querySelector<HTMLButtonElement>('.replay-btn:not([hidden])');
+      if (replay) {
+        replay.click();
+        registerHit(card);
+        return;
+      }
+      const ctrl = card.querySelector<HTMLElement>('.card-stage > *');
+      if (!ctrl) return;
+      const shadowBtn = ctrl.shadowRoot?.querySelector<HTMLElement>('button, [role="switch"], [role="checkbox"], [role="combobox"], .orb');
+      if (shadowBtn) {
+        shadowBtn.click();
+      } else {
+        ctrl.click();
+      }
+      registerHit(card);
+    }, 360);
+  });
+
+  // 15-second idle Saitama glove tap on the nearest visible card
+  let idleTimer: number | null = null;
+  const resetIdleTimer = () => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (idleTimer !== null) window.clearTimeout(idleTimer);
+    idleTimer = window.setTimeout(() => {
+      if (document.hidden || document.querySelector('.op-impact-modal')) return;
+      const midY = window.innerHeight * 0.48;
+      let nearest: HTMLElement | null = null;
+      let bestDist = Infinity;
+      for (const c of cards) {
+        const r = c.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > window.innerHeight) continue;
+        const dist = Math.abs((r.top + r.bottom) / 2 - midY);
+        if (dist < bestDist) {
+          bestDist = dist;
+          nearest = c;
+        }
+      }
+      if (!nearest) return;
+      const r = nearest.getBoundingClientRect();
+      const glove = document.createElement('div');
+      glove.className = 'idle-glove';
+      glove.style.left = `${r.right - 26}px`;
+      glove.style.top = `${r.top + r.height * 0.52}px`;
+      glove.innerHTML = `<svg viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="10" width="5" height="9" rx="2" fill="#7f1d1d" stroke="#141416" stroke-width="2.2"/><rect x="5.5" y="9.5" width="3" height="10" rx="1" fill="#facc15" stroke="#141416" stroke-width="1.8"/><path d="M8 9.2 Q8 5.2 13 5.2 L20.5 5.2 Q26 5.2 26 11.2 L26 17.8 Q26 23.8 20 23.8 L13 23.8 Q8 23.8 8 19.8 Z" fill="#c92a2a" stroke="#141416" stroke-width="2.3" stroke-linejoin="round"/></svg>`;
+      document.body.appendChild(glove);
+      nearest.classList.add('is-nudged');
+      fx.add(shockwaveRing(r.right - 34, r.top + r.height * 0.52, { startRadius: 6, endRadius: 34, duration: 0.24, color: '#facc15', lineWidth: 2.4 }));
+      window.setTimeout(() => {
+        glove.remove();
+        nearest?.classList.remove('is-nudged');
+      }, 950);
+      resetIdleTimer();
+    }, 15000);
+  };
+  ['pointerdown', 'pointermove', 'keydown', 'scroll'].forEach((ev) => {
+    window.addEventListener(ev, resetIdleTimer, { passive: true });
+  });
+  resetIdleTimer();
+
+  // Easter Egg #1 (3-tap OK.) & #2 (Hold OP-MAN logo 1.5s -> ONE PUNCH impact frame!)
   let logoClicks = 0;
   let logoTimer: number | null = null;
+  let holdLogoTimer: number | null = null;
+  let heldTriggered = false;
   const secretPill = document.getElementById('secret-pill');
 
+  const startLogoHold = () => {
+    heldTriggered = false;
+    logo?.classList.add('is-charging');
+    if (holdLogoTimer !== null) window.clearTimeout(holdLogoTimer);
+    holdLogoTimer = window.setTimeout(() => {
+      heldTriggered = true;
+      logoClicks = 0;
+      logo?.classList.remove('is-charging');
+      showImpactModal({
+        kicker: 'SERIOUS SERIES · HOLD 1.5s',
+        title: 'ONE PUNCH!',
+        sub: 'You charged the OP-MAN logo to full limiter break.',
+        btnLabel: 'DISMISS',
+      });
+    }, 1500);
+  };
+
+  const cancelLogoHold = () => {
+    logo?.classList.remove('is-charging');
+    if (holdLogoTimer !== null) {
+      window.clearTimeout(holdLogoTimer);
+      holdLogoTimer = null;
+    }
+  };
+
+  logo?.addEventListener('pointerdown', startLogoHold);
+  logo?.addEventListener('pointerup', cancelLogoHold);
+  logo?.addEventListener('pointerleave', cancelLogoHold);
+  logo?.addEventListener('pointercancel', cancelLogoHold);
+
   const triggerLogoTap = () => {
+    if (heldTriggered) {
+      heldTriggered = false;
+      return;
+    }
     logoClicks += 1;
     if (logoTimer !== null) window.clearTimeout(logoTimer);
     logoTimer = window.setTimeout(() => {
@@ -977,30 +1245,63 @@ soundBtn?.addEventListener('click', () => {
     }
 
     logoClicks = 0;
-    showImpactModal('SECRET UNLOCKED', 'OK.', 'You tapped OP-MAN 3×. Serious Series approved.', 'DISMISS');
+    showImpactModal({
+      kicker: 'SECRET UNLOCKED',
+      title: 'OK.',
+      sub: 'You tapped OP-MAN 3×. Serious Series approved.',
+      btnLabel: 'DISMISS',
+    });
   };
 
   logo?.addEventListener('click', triggerLogoTap);
   secretPill?.addEventListener('click', triggerLogoTap);
 
-  // Keyboard shortcuts: 1-9 jump to cards, R replays focused/hovered card, typing "ONE" triggers secret!
+  // Keyboard shortcuts: 1-9 jump, R replay, ? cheat sheet, type ONE or SERIOUS (idle-reset + exact word, ignores e.repeat!)
   let secretBuf = '';
+  let secretResetTimer: number | null = null;
   window.addEventListener('keydown', (e) => {
+    if (e.repeat) return;
     const target = e.target as HTMLElement | null;
     if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
 
-    const key = e.key.toLowerCase();
-    if (/^[a-z]$/.test(key)) {
-      secretBuf = (secretBuf + key).slice(-3);
-      if (secretBuf === 'one') {
-        secretBuf = '';
-        showImpactModal('SECRET CODE · ONE', 'OK.', 'Serious Series: One Punch Easter Egg triggered.', 'DISMISS');
-        return;
-      }
+    if (e.key === '?') {
+      e.preventDefault();
+      openCheatSheet();
+      return;
     }
 
-    if (key === 'r' && activeCard) {
+    const key = e.key.toLowerCase();
+    if (/^[a-z]$/.test(key)) {
+      if (secretResetTimer !== null) window.clearTimeout(secretResetTimer);
+      secretBuf += key;
+      secretResetTimer = window.setTimeout(() => {
+        secretBuf = '';
+      }, 800);
+
+      if (secretBuf === 'one') {
+        secretBuf = '';
+        showImpactModal({
+          kicker: 'SECRET CODE · ONE',
+          title: 'OK.',
+          sub: 'Serious Series: One Punch Easter Egg triggered.',
+          btnLabel: 'DISMISS',
+        });
+        return;
+      }
+      if (secretBuf === 'serious') {
+        secretBuf = '';
+        triggerSeriousMode();
+        return;
+      }
+      if (secretBuf.length > 10) {
+        secretBuf = '';
+      }
+    } else {
+      secretBuf = '';
+    }
+
+    if (key === 'r' && activeCard && !document.querySelector('.op-impact-modal')) {
       const replayBtn = activeCard.querySelector<HTMLButtonElement>('.replay-btn:not([hidden])');
       if (replayBtn) {
         e.preventDefault();
@@ -1009,7 +1310,7 @@ soundBtn?.addEventListener('click', () => {
       return;
     }
 
-    if (/^[1-9]$/.test(key)) {
+    if (/^[1-9]$/.test(key) && !document.querySelector('.op-impact-modal')) {
       const targetCard = cards[Number(key) - 1];
       if (targetCard) {
         activeCard = targetCard;

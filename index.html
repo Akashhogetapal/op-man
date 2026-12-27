@@ -8,6 +8,23 @@
       content="13 zero-dependency One Punch Man manga impact VFX web components — click, drag, or hold anything. Pure TypeScript, Shadow DOM & Canvas 2D."
     />
     <title>op-man — Manga Impact VFX UI</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://onepman.vercel.app/" />
+    <meta property="og:title" content="OP-MAN — Manga Impact VFX UI" />
+    <meta
+      property="og:description"
+      content="13 zero-dependency One Punch Man manga impact VFX web components — click, drag, or hold anything."
+    />
+    <meta property="og:image" content="https://onepman.vercel.app/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="OP-MAN — Manga Impact VFX UI" />
+    <meta
+      name="twitter:description"
+      content="13 zero-dependency One Punch Man manga impact VFX web components — click, drag, or hold anything."
+    />
+    <meta name="twitter:image" content="https://onepman.vercel.app/og-image.png" />
     <link
       rel="icon"
       type="image/svg+xml"
@@ -272,21 +289,25 @@
       <header class="topbar">
         <div class="brand">
           <div class="brand-row">
-            <h1 class="op-logo" aria-label="OP-MAN" title="Click 3× for a secret">
+            <h1 class="op-logo" aria-label="OP-MAN" title="Click 3× for OK. · Hold 1.5s for ONE PUNCH">
               <span class="op-red">OP</span><span class="op-dash">-</span><span class="op-ink">MAN</span>
             </h1>
-            <button type="button" class="secret-pill" id="secret-pill" title="Tap OP-MAN 3 times or type ONE">
+            <button type="button" class="secret-pill" id="secret-pill" title="Tap OP-MAN 3 times, hold 1.5s, or type ONE">
               <span class="secret-arrow" aria-hidden="true">←</span>
               <span>TAP 3×</span>
               <span class="secret-or">or type</span>
               <kbd>ONE</kbd>
+              <span class="secret-q" aria-hidden="true">?</span>
             </button>
           </div>
-          <p class="subtitle">
+          <p class="subtitle" id="rotating-tagline">
             <strong>13 real manga impact interactions</strong> — click, drag, or hold anything.
           </p>
         </div>
         <div class="topbar-right">
+          <button type="button" class="random-btn" id="random-btn" title="Jump to &amp; auto-play a random control">
+            <span aria-hidden="true">🎲</span> RANDOM
+          </button>
           <div class="combo-hud" id="combo-hud" aria-live="polite" title="Interact with all 13 controls to clear the sheet">
             <span class="combo-hits">HITS <strong id="hits-count">000</strong></span>
             <span class="combo-sep" aria-hidden="true">·</span>

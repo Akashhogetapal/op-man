@@ -249,13 +249,13 @@ TEMPLATE.innerHTML = /* html */ `
       transform: scale(1);
     }
 
-    /* Individual razor-tipped katana rank blade (42px tall for easy tapping) */
+    /* Individual razor-tipped katana rank blade (46px tall for comfortable 44px+ touch targets) */
     .blade {
       position: absolute;
       left: -60px;
       bottom: 18px;
       width: 120px;
-      height: 42px;
+      height: 46px;
       padding: 0 18px 0 10px;
       display: inline-flex;
       align-items: center;
