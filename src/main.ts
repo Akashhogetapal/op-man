@@ -1,7 +1,9 @@
 import './style.css';
 
-// Load Vercel Web Analytics only on production hosts (avoids 404 console errors on localhost/CI)
-if (location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+// Opt-in Vercel Web Analytics. Enable Web Analytics in the Vercel dashboard first,
+// then add <meta name="vercel-analytics" content="1" /> to index.html. Without the
+// meta tag the insights script is not requested, so the page never logs a 404.
+if (document.querySelector('meta[name="vercel-analytics"]')) {
   const s = document.createElement('script');
   s.defer = true;
   s.src = '/_vercel/insights/script.js';

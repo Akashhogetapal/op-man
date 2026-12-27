@@ -176,6 +176,17 @@ OP-MAN is a pure static Vite frontend (zero backend, zero environment variables)
 2. Import **`Akashhogetapal/op-man`** on [vercel.com](https://vercel.com).
 3. Vercel auto-detects **Vite** (`npm run build` → `dist/`) — click **Deploy**.
 
+### Optional: Vercel Web Analytics
+
+1. In the Vercel dashboard, open the project → **Analytics** → **Enable**.
+2. Add this tag inside `<head>` in `index.html`:
+
+```html
+<meta name="vercel-analytics" content="1" />
+```
+
+The loader in `src/main.ts` only requests `/_vercel/insights/script.js` when this tag is present, so the page never logs a 404 when analytics is off.
+
 ## License
 
 MIT © 2026 [H Akash](https://github.com/Akashhogetapal)
