@@ -365,6 +365,7 @@ TEMPLATE.innerHTML = /* html */ `
       }
       .tab {
         min-width: auto;
+        min-height: 44px;
         padding: 0.68rem 1.05rem;
         font-size: 0.78rem;
       }

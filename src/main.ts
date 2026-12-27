@@ -740,13 +740,258 @@ soundBtn?.addEventListener('click', () => {
   const cy = rect.top + rect.height / 2;
 
   if (!fx.muted) {
-    // Genos Core Reactor power-up burst!
+    // Genos Core Reactor power-up burst + floating SFX ON! sticker!
     fx.playPunch();
     fx.add(shockwaveRing(cx, cy, { startRadius: 8, endRadius: 52, duration: 0.22, color: '#141416', lineWidth: 2.8 }));
     fx.add(shockwaveRing(cx, cy, { startRadius: 5, endRadius: 36, duration: 0.18, color: '#facc15', lineWidth: 2.2, delay: 0.02 }));
     fx.addMany(speedLines(cx, cy, { count: 6, minDist: 16, maxDist: 56, duration: 0.18 }));
+
+    const burst = document.createElement('span');
+    burst.className = 'sfx-burst';
+    burst.textContent = 'SFX ON!';
+    burst.style.left = `${cx}px`;
+    burst.style.top = `${rect.top}px`;
+    document.body.appendChild(burst);
+    window.setTimeout(() => burst.remove(), 760);
   } else {
     // Powered-down steam/smoke puffs
     fx.addMany(smokePuffs(cx, cy, 4));
   }
 });
+
+// ================= PLAYGROUND: GLOBAL HITS/COMBO HUD, 13/13 CLEARED FINALE, CODE COPY, SCROLL SLAM & EASTER EGG =================
+(() => {
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('.card'));
+  const comboHud = document.getElementById('combo-hud');
+  const hitsEl = document.getElementById('hits-count');
+  const multEl = document.getElementById('combo-mult');
+  const clearedEl = document.getElementById('cleared-count');
+  const totalCards = cards.length;
+
+  let hits = 0;
+  let combo = 0;
+  let comboTimer: number | null = null;
+  let flashTimer: number | null = null;
+  let finaleShown = false;
+  const clearedCards = new Set<HTMLElement>();
+
+  const showImpactModal = (kicker: string, title: string, sub: string, btnLabel: string, onAction?: () => void) => {
+    document.querySelector('.op-impact-modal')?.remove();
+    const modal = document.createElement('div');
+    modal.className = 'op-impact-modal';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.innerHTML = `
+      <div class="op-impact-panel">
+        <span class="op-impact-kicker">${kicker}</span>
+        <h2 class="op-impact-title">${title}</h2>
+        <p class="op-impact-sub">${sub}</p>
+        <button type="button" class="op-impact-btn">${btnLabel}</button>
+      </div>
+    `;
+    const close = () => {
+      modal.remove();
+      onAction?.();
+    };
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) modal.remove();
+    });
+    modal.querySelector('.op-impact-btn')?.addEventListener('click', close);
+    document.body.appendChild(modal);
+
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      fx.playPunch();
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight / 2;
+      fx.add(shockwaveRing(cx, cy, { startRadius: 24, endRadius: 240, duration: 0.36, color: '#c92a2a', lineWidth: 5 }));
+      fx.add(shockwaveRing(cx, cy, { startRadius: 16, endRadius: 180, duration: 0.3, color: '#facc15', lineWidth: 3.5, delay: 0.04 }));
+      fx.addMany(speedLines(cx, cy, { count: 16, minDist: 50, maxDist: 260, duration: 0.32 }));
+    }
+  };
+
+  const resetPlayground = () => {
+    clearedCards.clear();
+    finaleShown = false;
+    hits = 0;
+    combo = 0;
+    if (hitsEl) hitsEl.textContent = '000';
+    if (multEl) multEl.textContent = '×0';
+    if (clearedEl) clearedEl.textContent = `0/${totalCards}`;
+    comboHud?.classList.remove('is-hot');
+    cards.forEach((card) => {
+      const badge = card.querySelector<HTMLElement>('.badge');
+      if (badge && badge.dataset.orig) {
+        badge.textContent = badge.dataset.orig;
+        badge.classList.remove('is-cleared');
+      }
+    });
+  };
+
+  const registerHit = (card: HTMLElement) => {
+    hits += 1;
+    combo += 1;
+    if (hitsEl) hitsEl.textContent = String(hits).padStart(3, '0');
+    if (multEl) multEl.textContent = `×${combo}`;
+    if (comboHud) {
+      comboHud.classList.add('is-flash');
+      comboHud.classList.toggle('is-hot', combo >= 3);
+      if (flashTimer !== null) window.clearTimeout(flashTimer);
+      flashTimer = window.setTimeout(() => comboHud.classList.remove('is-flash'), 170);
+    }
+    if (comboTimer !== null) window.clearTimeout(comboTimer);
+    comboTimer = window.setTimeout(() => {
+      combo = 0;
+      if (multEl) multEl.textContent = '×0';
+      comboHud?.classList.remove('is-hot');
+    }, 2600);
+
+    if (!clearedCards.has(card)) {
+      clearedCards.add(card);
+      const badge = card.querySelector<HTMLElement>('.badge');
+      if (badge) {
+        if (!badge.dataset.orig) badge.dataset.orig = badge.textContent || '';
+        badge.textContent = `✓ ${badge.dataset.orig}`;
+        badge.classList.add('is-cleared');
+      }
+      if (clearedEl) clearedEl.textContent = `${clearedCards.size}/${totalCards}`;
+
+      if (clearedCards.size === totalCards && !finaleShown) {
+        finaleShown = true;
+        window.setTimeout(() => {
+          showImpactModal(
+            'S-CLASS · 13/13 CLEARED',
+            'ONE PUNCH!',
+            `You triggered all ${totalCards} manga VFX controls in ${hits} hits.`,
+            '↻ RESET RUN',
+            resetPlayground,
+          );
+        }, 320);
+      }
+    }
+  };
+
+  // Attach interaction tracker + one-click Copy TS chip to every card
+  let activeCard: HTMLElement | null = null;
+  cards.forEach((card, idx) => {
+    const stage = card.querySelector<HTMLElement>('.card-stage');
+    const customEl = stage?.firstElementChild;
+    const tagName = customEl?.tagName.toLowerCase() || 'op-control';
+
+    card.addEventListener('mouseenter', () => {
+      activeCard = card;
+    });
+    card.addEventListener('focusin', () => {
+      activeCard = card;
+    });
+
+    if (stage) {
+      stage.addEventListener('pointerdown', () => registerHit(card));
+      ['change', 'save', 'detonate', 'op-submit', 'spawn', 'copy'].forEach((ev) => {
+        stage.addEventListener(ev, () => registerHit(card));
+      });
+    }
+
+    // Inject tiny "Copy" snippet button right next to the filename in card footer
+    const fileEl = card.querySelector<HTMLElement>('.card-file');
+    if (fileEl && fileEl.parentElement) {
+      const fileName = fileEl.textContent?.trim() || `${idx + 1}.ts`;
+      const group = document.createElement('span');
+      group.className = 'file-group';
+      fileEl.parentElement.insertBefore(group, fileEl);
+      group.appendChild(fileEl);
+
+      const copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.className = 'code-copy-btn';
+      copyBtn.textContent = 'Copy';
+      copyBtn.title = `Copy <${tagName}> usage snippet`;
+      copyBtn.addEventListener('click', () => {
+        const snippet = `import 'op-man/controls/${fileName.replace(/\.ts$/, '')}';\n<${tagName}></${tagName}>`;
+        navigator.clipboard?.writeText(snippet).catch(() => {});
+        copyBtn.textContent = 'COPIED ✓';
+        copyBtn.classList.add('is-copied');
+        fx.playTick(0.8);
+        window.setTimeout(() => {
+          copyBtn.textContent = 'Copy';
+          copyBtn.classList.remove('is-copied');
+        }, 1400);
+      });
+      group.appendChild(copyBtn);
+    }
+  });
+
+  // Scroll-in slam stagger for cards below the fold
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && typeof IntersectionObserver !== 'undefined') {
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const el = entry.target as HTMLElement;
+          el.classList.remove('scroll-wait');
+          el.classList.add('scroll-in');
+          io.unobserve(el);
+        });
+      },
+      { threshold: 0.12 },
+    );
+
+    cards.forEach((card, idx) => {
+      const rect = card.getBoundingClientRect();
+      if (rect.top > window.innerHeight * 0.92) {
+        card.classList.add('scroll-wait');
+        if (idx % 2 === 1) card.classList.add('from-right');
+        io.observe(card);
+      }
+    });
+  }
+
+  // Easter Egg #1: Click OP-MAN logo 3× quickly -> Full-screen deadpan "OK." frame!
+  let logoClicks = 0;
+  let logoTimer: number | null = null;
+  logo?.addEventListener('click', () => {
+    logoClicks += 1;
+    if (logoTimer !== null) window.clearTimeout(logoTimer);
+    logoTimer = window.setTimeout(() => {
+      logoClicks = 0;
+    }, 900);
+    if (logoClicks >= 3) {
+      logoClicks = 0;
+      showImpactModal('SECRET UNLOCKED', 'OK.', 'You clicked the OP-MAN logo 3×. Serious Series approved.', 'DISMISS');
+    }
+  });
+
+  // Keyboard shortcuts: 1-9 jump to cards, R replays focused/hovered card, typing "ONE" triggers secret!
+  let secretBuf = '';
+  window.addEventListener('keydown', (e) => {
+    const target = e.target as HTMLElement | null;
+    if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+    const key = e.key.toLowerCase();
+    if (/^[a-z]$/.test(key)) {
+      secretBuf = (secretBuf + key).slice(-3);
+      if (secretBuf === 'one') {
+        secretBuf = '';
+        showImpactModal('SECRET CODE · ONE', 'OK.', 'Serious Series: One Punch Easter Egg triggered.', 'DISMISS');
+        return;
+      }
+    }
+
+    if (key === 'r' && activeCard) {
+      const replayBtn = activeCard.querySelector<HTMLButtonElement>('.replay-btn:not([hidden])');
+      if (replayBtn) {
+        e.preventDefault();
+        replayBtn.click();
+      }
+      return;
+    }
+
+    if (/^[1-9]$/.test(key)) {
+      const targetCard = cards[Number(key) - 1];
+      if (targetCard) {
+        activeCard = targetCard;
+        targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+  });
+})();

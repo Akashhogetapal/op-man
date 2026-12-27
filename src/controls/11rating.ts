@@ -134,6 +134,12 @@ TEMPLATE.innerHTML = /* html */ `
       transition:
         transform 160ms cubic-bezier(0.22, 1.4, 0.36, 1),
         box-shadow 180ms ease;
+      animation: singularity-idle 2.8s ease-in-out infinite;
+    }
+
+    @keyframes singularity-idle {
+      0%, 100% { box-shadow: 0 0 0 4px var(--glow), 4px 4px 0 #141416; }
+      50%      { box-shadow: 0 0 0 8px var(--glow), 4px 4px 0 #141416; }
     }
 
     .singularity:hover {

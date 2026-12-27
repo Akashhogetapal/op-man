@@ -3,6 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="13 zero-dependency One Punch Man manga impact VFX web components — click, drag, or hold anything. Pure TypeScript, Shadow DOM & Canvas 2D."
+    />
     <title>op-man — Manga Impact VFX UI</title>
     <link
       rel="icon"
@@ -267,13 +271,21 @@
     <main class="page">
       <header class="topbar">
         <div class="brand">
-          <h1 class="op-logo" aria-label="OP-MAN">
+          <h1 class="op-logo" aria-label="OP-MAN" title="Click 3× for a secret">
             <span class="op-red">OP</span><span class="op-dash">-</span><span class="op-ink">MAN</span>
           </h1>
-          <p class="subtitle">Zero-dependency manga impact VFX web components — pure TypeScript, Shadow DOM &amp; Canvas 2D.</p>
+          <p class="subtitle">
+            <strong>13 real manga impact interactions</strong> — click, drag, or hold anything.
+            <span class="subtitle-sub">Zero deps · TypeScript · Shadow DOM</span>
+          </p>
         </div>
         <div class="topbar-right">
-          <span class="meta-strip">13 Controls · 0 Deps · MIT</span>
+          <div class="combo-hud" id="combo-hud" aria-live="polite" title="Interact with all 13 controls to clear the sheet">
+            <span class="combo-hits">HITS <strong id="hits-count">000</strong></span>
+            <span class="combo-sep" aria-hidden="true">·</span>
+            <span class="combo-mult" id="combo-mult">×0</span>
+            <span class="combo-clear" id="cleared-count">0/13</span>
+          </div>
           <button id="sound-btn" type="button" class="sfx-core" aria-pressed="false" aria-label="Toggle sound effects" title="Toggle procedural manga sound effects">
             <span class="sfx-inner">
               <span class="core-ring" aria-hidden="true">
