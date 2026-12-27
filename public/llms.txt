@@ -1,0 +1,48 @@
+# OP-MAN
+
+> Zero-dependency manga impact VFX web components inspired by One Punch Man key animation. 13 interactive custom elements built with TypeScript, Shadow DOM, Canvas 2D and procedural Web Audio. No framework, no runtime dependencies.
+
+## Links
+
+- Live playground: https://onepman.vercel.app/
+- GitHub: https://github.com/Akashhogetapal/op-man
+- npm: https://www.npmjs.com/package/@akashhogetapal/op-man
+- Social preview image: https://onepman.vercel.app/og-image.png
+
+## Install
+
+```bash
+npm i @akashhogetapal/op-man
+```
+
+```ts
+import '@akashhogetapal/op-man'; // registers all 13 controls
+import '@akashhogetapal/op-man/controls/1toggle'; // or import a single control
+```
+
+## Components
+
+- `<op-toggle>` Fist Punch Toggle
+- `<op-button>` Slash-Save Button
+- `<op-checkbox>` Impact Checkbox
+- `<op-tabs>` Sonic Dash Tabs
+- `<op-dial>` Elastic Power Slider
+- `<op-hold>` Saitama Flick Delete
+- `<op-input>` Impact Input
+- `<op-toast>` Manga Toasts
+- `<op-copy>` Slash Copy
+- `<op-progress>` Boros Meteoric Burst
+- `<op-rating>` Cosmic Singularity Rating
+- `<op-king>` King Engine Badge
+- `<op-select>` Katana Fan Select
+
+## Playground highlights
+
+- HITS / COMBO HUD, per-card `CLEARED` stamps, and a 13/13 S-CLASS HERO finale share card.
+- Keyboard shortcuts: `1-9` jump, `R` replay focused card, `?` cheat sheet.
+- Easter eggs: tap OP-MAN 3 times or type `ONE`, hold OP-MAN for 1.5s, type `SERIOUS` for 4-second Serious Mode.
+- Zero axe-core violations, keyboard accessible, prefers-reduced-motion support, 44px+ touch targets, zero horizontal overflow down to 320px.
+
+## Keywords
+
+web components, custom elements, TypeScript, Canvas 2D, VFX, anime UI, manga UI, One Punch Man, zero dependencies, UI library, micro-interactions
