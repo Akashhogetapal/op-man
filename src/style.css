@@ -1066,12 +1066,81 @@ body {
 }
 
 /* ================= GLOBAL PLAYGROUND: COMBO HUD, CLEARED BADGES, FINALE & EASTER EGG ================= */
-.subtitle-sub {
-  display: inline-block;
-  margin-left: 0.45rem;
+/* Bold, unmistakable manga secret callout right beside the OP-MAN logo */
+.brand-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+}
+
+.secret-pill {
+  position: relative;
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.36rem;
+  padding: 0.34rem 0.72rem;
+  border-radius: 6px;
+  border: 2.2px solid var(--ink);
+  background: #facc15;
+  color: var(--ink);
+  box-shadow: 3.5px 3.5px 0 #c92a2a;
+  font-family: "Archivo Black", "Impact", sans-serif;
+  font-size: 0.78rem;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transform: skewX(-8deg);
+  animation: secret-nudge 2.6s ease-in-out infinite;
+  transition: transform 140ms cubic-bezier(0.22, 1.4, 0.36, 1), background-color 120ms ease, color 120ms ease;
+}
+
+.secret-pill::after {
+  content: "";
+  position: absolute;
+  inset: -8px -4px;
+}
+
+@keyframes secret-nudge {
+  0%, 72%, 100% { transform: skewX(-8deg) translateX(0); }
+  82%           { transform: skewX(-8deg) translateX(-4px); }
+  90%           { transform: skewX(-8deg) translateX(1px); }
+}
+
+.secret-pill:hover {
+  animation: none;
+  background: #c92a2a;
+  color: #ffffff;
+  box-shadow: 4px 4px 0 var(--ink);
+  transform: skewX(-8deg) translate(-1px, -2px);
+}
+
+.secret-arrow {
+  font-weight: 900;
+  color: #c92a2a;
+}
+
+.secret-pill:hover .secret-arrow {
+  color: #facc15;
+}
+
+.secret-or {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 0.75rem;
+  font-weight: 700;
+  opacity: 0.85;
+}
+
+.secret-pill kbd {
+  padding: 0.08rem 0.36rem;
+  border-radius: 4px;
+  border: 1.6px solid #141416;
+  background: #ffffff;
+  color: #141416;
   font-family: "IBM Plex Mono", ui-monospace, monospace;
-  font-size: 0.72rem;
-  color: #71717a;
+  font-size: 0.74rem;
+  font-weight: 700;
+  box-shadow: 1.5px 1.5px 0 #141416;
 }
 
 .combo-hud {

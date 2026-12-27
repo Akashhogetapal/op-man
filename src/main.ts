@@ -945,20 +945,43 @@ soundBtn?.addEventListener('click', () => {
     });
   }
 
-  // Easter Egg #1: Click OP-MAN logo 3× quickly -> Full-screen deadpan "OK." frame!
+  // Easter Egg #1: Click OP-MAN logo (or the ← TAP 3× pill beside it) 3× -> 1/3 -> 2/3 -> Full-screen "OK." frame!
   let logoClicks = 0;
   let logoTimer: number | null = null;
-  logo?.addEventListener('click', () => {
+  const secretPill = document.getElementById('secret-pill');
+
+  const triggerLogoTap = () => {
     logoClicks += 1;
     if (logoTimer !== null) window.clearTimeout(logoTimer);
     logoTimer = window.setTimeout(() => {
       logoClicks = 0;
-    }, 900);
-    if (logoClicks >= 3) {
-      logoClicks = 0;
-      showImpactModal('SECRET UNLOCKED', 'OK.', 'You clicked the OP-MAN logo 3×. Serious Series approved.', 'DISMISS');
+    }, 1600);
+
+    const anchor = logo || secretPill;
+    if (!anchor) return;
+    const rect = anchor.getBoundingClientRect();
+    const lx = rect.left + rect.width / 2;
+    const ly = rect.top;
+
+    if (logoClicks < 3) {
+      fx.playTick(0.45 + logoClicks * 0.25);
+      fx.shake(anchor, logoClicks === 2 ? 4 : 2.5, 130);
+      const pop = document.createElement('span');
+      pop.className = 'sfx-burst';
+      pop.textContent = logoClicks === 1 ? '1/3...' : '2/3 · ONE MORE!';
+      pop.style.left = `${lx}px`;
+      pop.style.top = `${ly}px`;
+      document.body.appendChild(pop);
+      window.setTimeout(() => pop.remove(), 760);
+      return;
     }
-  });
+
+    logoClicks = 0;
+    showImpactModal('SECRET UNLOCKED', 'OK.', 'You tapped OP-MAN 3×. Serious Series approved.', 'DISMISS');
+  };
+
+  logo?.addEventListener('click', triggerLogoTap);
+  secretPill?.addEventListener('click', triggerLogoTap);
 
   // Keyboard shortcuts: 1-9 jump to cards, R replays focused/hovered card, typing "ONE" triggers secret!
   let secretBuf = '';

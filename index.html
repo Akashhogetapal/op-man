@@ -271,12 +271,19 @@
     <main class="page">
       <header class="topbar">
         <div class="brand">
-          <h1 class="op-logo" aria-label="OP-MAN" title="Click 3× for a secret">
-            <span class="op-red">OP</span><span class="op-dash">-</span><span class="op-ink">MAN</span>
-          </h1>
+          <div class="brand-row">
+            <h1 class="op-logo" aria-label="OP-MAN" title="Click 3× for a secret">
+              <span class="op-red">OP</span><span class="op-dash">-</span><span class="op-ink">MAN</span>
+            </h1>
+            <button type="button" class="secret-pill" id="secret-pill" title="Tap OP-MAN 3 times or type ONE">
+              <span class="secret-arrow" aria-hidden="true">←</span>
+              <span>TAP 3×</span>
+              <span class="secret-or">or type</span>
+              <kbd>ONE</kbd>
+            </button>
+          </div>
           <p class="subtitle">
             <strong>13 real manga impact interactions</strong> — click, drag, or hold anything.
-            <span class="subtitle-sub">Zero deps · TypeScript · Shadow DOM</span>
           </p>
         </div>
         <div class="topbar-right">
