@@ -1103,9 +1103,11 @@ soundBtn?.addEventListener('click', () => {
     });
   };
 
-  // Header 🎲 RANDOM tour button: jumps to & auto-plays one random control
+  // Header 🎲 RANDOM tour button: dims other cards, locks bright hero-yellow spotlight + shockwave onto a random control & auto-plays it
   const randomBtn = document.getElementById('random-btn');
+  const gridEl = document.querySelector<HTMLElement>('.grid');
   let lastRandomIdx = -1;
+  let randomClearTimer: number | null = null;
   randomBtn?.addEventListener('click', () => {
     let idx = Math.floor(Math.random() * cards.length);
     if (idx === lastRandomIdx) idx = (idx + 1) % cards.length;
@@ -1113,11 +1115,32 @@ soundBtn?.addEventListener('click', () => {
     const card = cards[idx];
     if (!card) return;
     activeCard = card;
-    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+    // Clear any previous spotlight cleanly
+    cards.forEach((c) => {
+      c.classList.remove('is-random-spot');
+      c.querySelector('.random-spot-tag')?.remove();
+    });
+    if (randomClearTimer !== null) window.clearTimeout(randomClearTimer);
+
+    gridEl?.classList.add('has-random-spot');
     card.classList.add('is-random-spot');
-    window.setTimeout(() => card.classList.remove('is-random-spot'), 1300);
+    const tag = document.createElement('span');
+    tag.className = 'random-spot-tag';
+    tag.textContent = '🎲 RANDOM PICK!';
+    card.appendChild(tag);
+
+    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
 
     window.setTimeout(() => {
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const r = card.getBoundingClientRect();
+        const cx = r.left + r.width / 2;
+        const cy = r.top + r.height / 2;
+        fx.add(shockwaveRing(cx, cy, { startRadius: 24, endRadius: 140, duration: 0.32, color: '#facc15', lineWidth: 5 }));
+        fx.add(shockwaveRing(cx, cy, { startRadius: 16, endRadius: 110, duration: 0.28, color: '#c92a2a', lineWidth: 3.5, delay: 0.04 }));
+        fx.addMany(speedLines(cx, cy, { count: 12, minDist: 40, maxDist: 160, duration: 0.26 }));
+      }
       const replay = card.querySelector<HTMLButtonElement>('.replay-btn:not([hidden])');
       if (replay) {
         replay.click();
@@ -1134,6 +1157,12 @@ soundBtn?.addEventListener('click', () => {
       }
       registerHit(card);
     }, 360);
+
+    randomClearTimer = window.setTimeout(() => {
+      card.classList.remove('is-random-spot');
+      tag.remove();
+      gridEl?.classList.remove('has-random-spot');
+    }, 2000);
   });
 
   // 15-second idle Saitama glove tap on the nearest visible card
@@ -1279,6 +1308,16 @@ soundBtn?.addEventListener('click', () => {
         secretBuf = '';
       }, 800);
 
+      // Keep buffer clean on mismatch: if typing "phone" then "serious" (<800ms), recover 'serious' prefix
+      // without letting suffixes like "done"/"phone" falsely trigger "one".
+      if (!'one'.startsWith(secretBuf) && !'serious'.startsWith(secretBuf)) {
+        if (key === 's') {
+          secretBuf = 's';
+        } else if (secretBuf.length > 10) {
+          secretBuf = secretBuf.slice(-6);
+        }
+      }
+
       if (secretBuf === 'one') {
         secretBuf = '';
         showImpactModal({
@@ -1293,9 +1332,6 @@ soundBtn?.addEventListener('click', () => {
         secretBuf = '';
         triggerSeriousMode();
         return;
-      }
-      if (secretBuf.length > 10) {
-        secretBuf = '';
       }
     } else {
       secretBuf = '';
