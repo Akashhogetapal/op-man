@@ -1,13 +1,12 @@
-# OP-MAN
+# OP-MAN — Manga Impact VFX Web Components
 
-> Zero-dependency manga impact VFX web components inspired by One Punch Man key animation. 13 interactive custom elements built with TypeScript, Shadow DOM, Canvas 2D and procedural Web Audio. No framework, no runtime dependencies.
+> Zero-dependency One Punch Man manga impact VFX UI web components built with TypeScript, Shadow DOM Custom Elements, HTML5 Canvas 2D, and procedural Web Audio API. Works in plain HTML, React, Next.js, Vue, Svelte, and Astro.
 
-## Links
-
-- Live playground: https://onepman.vercel.app/
-- GitHub: https://github.com/Akashhogetapal/op-man
-- npm: https://www.npmjs.com/package/@akashhogetapal/op-man
-- Social preview image: https://onepman.vercel.app/og-image.png
+- Live Demo: https://onepman.vercel.app/
+- npm Package: https://www.npmjs.com/package/@akashhogetapal/op-man
+- GitHub Repository: https://github.com/Akashhogetapal/op-man
+- License: MIT
+- Author: H Akash (https://github.com/Akashhogetapal)
 
 ## Install
 
@@ -16,33 +15,31 @@ npm i @akashhogetapal/op-man
 ```
 
 ```ts
-import '@akashhogetapal/op-man'; // registers all 13 controls
-import '@akashhogetapal/op-man/controls/1toggle'; // or import a single control
+import '@akashhogetapal/op-man';                  // registers all 13 controls
+import '@akashhogetapal/op-man/controls/1toggle'; // or import one control (tree-shakeable)
 ```
 
-## Components
+> SSR note (Next.js / Nuxt / Astro): Controls call `customElements.define` on import; import them client-side only (`'use client'`, `useEffect`, or `onMounted`).
 
-- `<op-toggle>` Fist Punch Toggle
-- `<op-button>` Slash-Save Button
-- `<op-checkbox>` Impact Checkbox
-- `<op-tabs>` Sonic Dash Tabs
-- `<op-dial>` Elastic Power Slider
-- `<op-hold>` Saitama Flick Delete
-- `<op-input>` Impact Input
-- `<op-toast>` Manga Toasts
-- `<op-copy>` Slash Copy
-- `<op-progress>` Boros Meteoric Burst
-- `<op-rating>` Cosmic Singularity Rating
-- `<op-king>` King Engine Badge
-- `<op-select>` Katana Fan Select
+## 13 Controls
 
-## Playground highlights
+1. `<op-toggle>` (`1toggle.ts`) — Fist Punch Toggle. Event: `change` (`{ checked: boolean }`).
+2. `<op-button>` (`2button.ts`) — Slash-Save Button. Event: `save` (`{ saved: boolean }`).
+3. `<op-checkbox>` (`3checkbox.ts`) — Panel-Break Impact Checkbox. Event: `change` (`{ checked: boolean }`).
+4. `<op-tabs>` (`4tabs.ts`) — 5-Header Sonic Dash Tabs with punch-in entrance & Sky-Drop Meteor Slam. Event: `change` (`{ index: number, label: string }`).
+5. `<op-dial>` (`5slider.ts`) — Elastic Bowstring Power Slider. Event: `input` (`{ value: number }`).
+6. `<op-hold>` (`6hold.ts`) — Saitama Flick Delete (hold to 100%). Events: `detonate` (`{ count: number }`), `reset`.
+7. `<op-input>` (`7input.ts`) — Impact Command Input. Event: `op-submit` (`{ value: string }`).
+8. `<op-toast>` (`8toast.ts`) — 3 Interactive Swipe-to-Flick Manga Toasts (`success`, `process`, `delete`). Event: `toast`.
+9. `<op-copy>` (`9copy.ts`) — Slash Copy with 720° rolling shuriken & clipboard fallback. Event: `copy` (`{ value: string }`).
+10. `<op-progress>` (`10progress.ts`) — Boros Meteoric Burst vs. Saitama Serious Punch V-Split progress bar. Events: `start`, `done`.
+11. `<op-rating>` (`11rating.ts`) — Cosmic Singularity 1–5 Star Rating (`WOLF` to `GOD`). Event: `change` (`{ value: number, level: string }`).
+12. `<op-king>` (`12king.ts`) — King Engine Heartbeat Badge (72 → 210 BPM overdrive). Event: `engine`.
+13. `<op-select>` (`13select.ts`) — Atomic Samurai Katana Fan-Wheel Select (`S/A/B/C-CLASS`). Event: `change` (`{ value: string, index: number }`).
 
-- HITS / COMBO HUD, per-card `CLEARED` stamps, and a 13/13 S-CLASS HERO finale share card.
-- Keyboard shortcuts: `1-9` jump, `R` replay focused card, `?` cheat sheet.
-- Easter eggs: tap OP-MAN 3 times or type `ONE`, hold OP-MAN for 1.5s, type `SERIOUS` for 4-second Serious Mode.
-- Zero axe-core violations, keyboard accessible, prefers-reduced-motion support, 44px+ touch targets, zero horizontal overflow down to 320px.
+## Global SFX Control
 
-## Keywords
-
-web components, custom elements, TypeScript, Canvas 2D, VFX, anime UI, manga UI, One Punch Man, zero dependencies, UI library, micro-interactions
+```ts
+import { fx } from '@akashhogetapal/op-man';
+fx.muted = true; // disable procedural Web Audio API sound effects
+```

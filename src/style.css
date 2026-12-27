@@ -1702,6 +1702,56 @@ html.is-serious-mode .rail-ink {
   white-space: nowrap;
 }
 
+/* Minimalist crawlable site footer (GitHub, npm, llms.txt) */
+.site-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  margin-top: 0.5rem;
+  padding-top: 1.25rem;
+  border-top: 2.5px solid var(--ink);
+  font-size: 0.84rem;
+  color: #3f3f46;
+}
+
+.foot-brand strong {
+  font-family: "Archivo Black", "Impact", sans-serif;
+  color: var(--ink);
+  letter-spacing: 0.03em;
+}
+
+.foot-links {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.foot-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.78rem;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: #ffffff;
+  color: var(--ink);
+  box-shadow: 2.5px 2.5px 0 var(--ink);
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 120ms ease, background-color 120ms ease, box-shadow 120ms ease;
+}
+
+.foot-links a:hover {
+  background: #facc15;
+  transform: translate(-1px, -1px);
+  box-shadow: 3.5px 3.5px 0 #c92a2a;
+}
+
 /* Responsive collapse: 2-col on tablet (641-960px), 1-col on mobile (<=640px) */
 @media (max-width: 960px) {
   .grid {
