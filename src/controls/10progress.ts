@@ -380,6 +380,24 @@ TEMPLATE.innerHTML = /* html */ `
     .battle-frame.is-jolting {
       animation: arena-jolt 180ms cubic-bezier(0.22, 1, 0.36, 1);
     }
+
+    @media (max-width: 640px) {
+      .battle-frame {
+        height: 124px;
+      }
+
+      .boros-zone {
+        width: 66px;
+      }
+
+      .orb-wrap {
+        transform: scale(0.8);
+      }
+
+      .clash-svg {
+        min-width: 0;
+      }
+    }
   </style>
 
   <button class="arena" type="button" aria-label="Lord Boros Meteoric Burst Progress — click to surge or replay">
@@ -412,7 +430,7 @@ TEMPLATE.innerHTML = /* html */ `
       </span>
 
       <!-- Center-to-Right: Roaring Energy Cannon vs. Saitama's Serious Punch V-Split -->
-      <svg class="clash-svg" viewBox="0 0 340 112" preserveAspectRatio="none" aria-hidden="true">
+      <svg class="clash-svg" viewBox="0 0 340 112" preserveAspectRatio="xMaxYMid meet" aria-hidden="true">
         <!-- Faint target guide rail -->
         <line x1="0" y1="56" x2="286" y2="56" stroke="#d4d4d8" stroke-width="2" stroke-dasharray="5 5" />
 

@@ -371,6 +371,51 @@ TEMPLATE.innerHTML = /* html */ `
       letter-spacing: 0.05em;
       white-space: nowrap;
     }
+
+    @media (max-width: 640px) {
+      .fan-arc {
+        left: -102px;
+        width: 204px;
+        height: 92px;
+      }
+
+      .blade {
+        left: -52px;
+        width: 104px;
+        padding: 0 10px 0 8px;
+      }
+
+      /* Clean 2-tier staggered arc on phones so all 4 blades have zero overlap & stay inside card width */
+      .wrap.is-open .blade:nth-of-type(1) {
+        transform: translate3d(-74px, -54px, 0) rotate(-14deg) scale(0.95);
+      }
+      .wrap.is-open .blade:nth-of-type(2) {
+        transform: translate3d(-58px, -110px, 0) rotate(-6deg) scale(0.95);
+      }
+      .wrap.is-open .blade:nth-of-type(3) {
+        transform: translate3d(58px, -110px, 0) rotate(6deg) scale(0.95);
+      }
+      .wrap.is-open .blade:nth-of-type(4) {
+        transform: translate3d(74px, -54px, 0) rotate(14deg) scale(0.95);
+      }
+
+      .wrap.is-open .blade:nth-of-type(1):hover,
+      .wrap.is-open .blade:nth-of-type(1).is-focused {
+        transform: translate3d(-78px, -60px, 0) rotate(-14deg) scale(1.02);
+      }
+      .wrap.is-open .blade:nth-of-type(2):hover,
+      .wrap.is-open .blade:nth-of-type(2).is-focused {
+        transform: translate3d(-60px, -116px, 0) rotate(-6deg) scale(1.02);
+      }
+      .wrap.is-open .blade:nth-of-type(3):hover,
+      .wrap.is-open .blade:nth-of-type(3).is-focused {
+        transform: translate3d(60px, -116px, 0) rotate(6deg) scale(1.02);
+      }
+      .wrap.is-open .blade:nth-of-type(4):hover,
+      .wrap.is-open .blade:nth-of-type(4).is-focused {
+        transform: translate3d(78px, -60px, 0) rotate(14deg) scale(1.02);
+      }
+    }
   </style>
 
   <div class="wrap">

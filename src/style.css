@@ -866,6 +866,20 @@ body {
   --stage-scale: 1.12;
 }
 
+.card-stage--boros {
+  min-height: 180px;
+}
+
+.card-stage--king {
+  min-height: 175px;
+  padding-top: 4.5rem;
+}
+
+.card-stage--fan {
+  min-height: 190px;
+  padding-top: 5.5rem;
+}
+
 /* 2-column wide manga feature panel */
 .card--wide {
   grid-column: span 2;
@@ -1818,8 +1832,25 @@ html.is-serious-mode .rail-ink {
   }
 
   .card-stage {
-    padding: 1.1rem 0.65rem;
-    overflow: hidden;
+    padding: 1.15rem 0.75rem;
+    overflow: visible;
+  }
+
+  .card-stage--boros {
+    min-height: 196px;
+    padding: 1.25rem 0.65rem;
+  }
+
+  .card-stage--king {
+    min-height: 230px;
+    padding: 8.2rem 0.75rem 1.6rem;
+    align-content: end;
+  }
+
+  .card-stage--fan {
+    min-height: 270px;
+    padding: 10.5rem 0.65rem 1.7rem;
+    align-content: end;
   }
 }
 

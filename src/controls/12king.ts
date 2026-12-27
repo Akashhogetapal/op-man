@@ -23,6 +23,7 @@ TEMPLATE.innerHTML = /* html */ `
     :host {
       display: inline-block;
       position: relative;
+      max-width: 100%;
       user-select: none;
       -webkit-tap-highlight-color: transparent;
     }
@@ -44,7 +45,7 @@ TEMPLATE.innerHTML = /* html */ `
       position: absolute;
       bottom: calc(100% + 14px);
       left: 50%;
-      width: 248px;
+      width: min(248px, calc(100vw - 56px));
       padding: 0.65rem 0.82rem;
       background: #ffffff;
       color: #141416;
@@ -170,7 +171,8 @@ TEMPLATE.innerHTML = /* html */ `
     .badge-btn {
       position: relative;
       appearance: none;
-      min-width: 244px;
+      min-width: min(244px, 100%);
+      max-width: 100%;
       display: inline-flex;
       align-items: center;
       justify-content: space-between;
