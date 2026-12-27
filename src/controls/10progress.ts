@@ -1,38 +1,47 @@
 /**
  * Control #10 — <op-progress>
- * Tatsumaki (Tornado of Terror) Psychic Esper Levitation Progress Bar.
- * Zero punches, zero blades, zero generic striped bars:
- * - Inside the levitating tube: a live crackling SVG anime lightning spine +
- *   blazing white-hot leading energy tip transitioning Red -> Yellow -> Green!
- * - Around the tube: 4 floating telekinetic pebbles that rise higher as power
- *   climbs + orbiting Canvas 2D emerald/yellow esper wisps.
- * - At 100%: 2-frame B&W impact flash + double emerald/yellow shockwave +
- *   swirling Tatsumaki Psychic Vortex lifting manga rock chunks!
+ * Lord Boros "Meteoric Burst & Collapsing Star Roaring Cannon" vs. Saitama Serious V-Split!
+ * Deep-cut Season 1 Finale manga battle stage (zero generic progress bars!):
+ *
+ *   - Left: Boros's Cyclops Chest-Eye Orb locked behind 4 interlocking Golden
+ *     Power-Seal Armor Plates! The pupil tracks your mouse cursor live.
+ *   - Stage 1 (0–34% · RED · ARMOR SEALED): Armor plates tremble as crimson seams glow.
+ *   - Stage 2 (35–72% · YELLOW · ARMOR SHATTERED!): All 4 golden armor plates
+ *     physically fracture & fly apart, exposing Boros's blazing vertical-slit eye!
+ *   - Stage 3 (73–99% · EMERALD/WHITE · METEORIC BURST!): Violent helical plasma
+ *     ribbons + live crackling lightning surge the Collapsing Star beam across
+ *     scrolling manga speed-lines toward Saitama's poised Red Fist on the right!
+ *   - Climax (100% · SERIOUS V-SPLIT!): Saitama's Red Fist punches LEFT straight
+ *     into the beam, triggering a 2-frame B&W manga invert flash and physically
+ *     SPLITTING the entire plasma beam & atmosphere in a razor-sharp V-WEDGE across
+ *     the arena while Boros's regeneration core fractures!
  *
  * Attributes:
  *   autoplay      Auto-play on mount (default: true unless "false")
  *   disabled      Boolean disabled state
  *
  * Events:
+ *   start         CustomEvent
  *   done          CustomEvent<{ runs: number }>
  */
 
 import {
+  crackBolts,
   fx,
   hoverTicks,
-  psychicVortex,
-  psychicWisp,
+  seriousVParting,
   shockwaveRing,
 } from '../core/fx';
 
-const W = 236;
-const H = 98;
+const BEAM_MAX_X = 286; // SVG X coordinate where beam meets Saitama's fist
 
 const TEMPLATE = document.createElement('template');
 TEMPLATE.innerHTML = /* html */ `
   <style>
     :host {
-      display: inline-block;
+      display: block;
+      width: 100%;
+      max-width: 500px;
       user-select: none;
       -webkit-tap-highlight-color: transparent;
     }
@@ -42,229 +51,335 @@ TEMPLATE.innerHTML = /* html */ `
       pointer-events: none;
     }
 
-    .stage {
-      --esper: #dc2626;
-      --esper-soft: rgba(220, 38, 38, 0.36);
+    .arena {
+      --beam-main: #dc2626;
+      --beam-edge: #991b1b;
+      --beam-glow: rgba(220, 38, 38, 0.28);
+      --panel-tint: #fff5f5;
       position: relative;
-      width: ${W}px;
-      height: ${H}px;
+      width: 100%;
       padding: 0;
       border: 0;
       background: transparent;
+      display: flex;
+      flex-direction: column;
+      gap: 0.48rem;
       cursor: pointer;
       outline: none;
-      overflow: visible;
+      text-align: left;
+    }
+
+    .arena.phase-yellow {
+      --beam-main: #facc15;
+      --beam-edge: #d97706;
+      --beam-glow: rgba(250, 204, 21, 0.38);
+      --panel-tint: #fefce8;
+    }
+
+    .arena.phase-green {
+      --beam-main: #10b981;
+      --beam-edge: #047857;
+      --beam-glow: rgba(16, 185, 129, 0.38);
+      --panel-tint: #ecfdf5;
+    }
+
+    .arena:focus-visible .battle-frame {
+      outline: 3px solid #c92a2a;
+      outline-offset: 4px;
+    }
+
+    /* Top Manga Battle HUD Strip */
+    .hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0 2px;
+    }
+
+    .phase-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-family: "Archivo Black", "Impact", "Arial Black", system-ui, sans-serif;
+      font-size: 0.66rem;
+      letter-spacing: 0.08em;
+      color: #141416;
+    }
+
+    .eye-pip {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--beam-main);
+      border: 1.8px solid #141416;
+      box-shadow: 0 0 0 3px var(--beam-glow);
+      transition: background-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    .hud-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .boost-tag {
+      padding: 0.13rem 0.45rem;
+      border-radius: 4px;
+      background: #facc15;
+      border: 1.6px solid #141416;
+      box-shadow: 1.5px 1.5px 0 #141416;
+      font-family: "Archivo Black", "Impact", "Arial Black", system-ui, sans-serif;
+      font-size: 0.54rem;
+      letter-spacing: 0.07em;
+      color: #141416;
+      transition: transform 120ms ease, background-color 140ms ease, color 140ms ease;
+    }
+
+    .arena:hover .boost-tag {
+      transform: translate(-1px, -1px);
+    }
+
+    .arena.is-done .boost-tag {
+      background: #c92a2a;
+      color: #ffffff;
+    }
+
+    .pct-readout {
+      min-width: 44px;
+      text-align: right;
+      font-family: "Archivo Black", "Impact", "Arial Black", system-ui, sans-serif;
+      font-size: 0.96rem;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      color: #141416;
+    }
+
+    /* Main Manga Widescreen Battle Panel */
+    .battle-frame {
+      position: relative;
+      width: 100%;
+      height: 112px;
+      border-radius: 9px;
+      border: 3px solid #141416;
+      background: linear-gradient(90deg, var(--panel-tint) 0%, #ffffff 55%, #fafafa 100%);
+      box-shadow: 5px 5px 0 #141416;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      transition: box-shadow 160ms ease, background 200ms ease;
+    }
+
+    .arena:hover .battle-frame {
+      box-shadow: 6px 6px 0 var(--beam-main);
+    }
+
+    /* Scrolling Manga Speed-Lines Background */
+    .speed-bg {
+      position: absolute;
+      inset: 0;
+      background-image:
+        repeating-linear-gradient(
+          0deg,
+          transparent 0px,
+          transparent 11px,
+          rgba(20, 20, 22, 0.055) 11px,
+          rgba(20, 20, 22, 0.055) 12.5px
+        );
+      pointer-events: none;
+    }
+
+    /* ================= LEFT: BOROS ARMOR-SEALED CYCLOPS CORE ================= */
+    .boros-zone {
+      position: relative;
+      z-index: 4;
+      width: 96px;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .orb-wrap {
+      position: relative;
+      width: 66px;
+      height: 66px;
       display: grid;
       place-items: center;
     }
 
-    .stage.phase-yellow {
-      --esper: #eab308;
-      --esper-soft: rgba(250, 204, 21, 0.48);
-    }
-
-    .stage.phase-green {
-      --esper: #10b981;
-      --esper-soft: rgba(16, 185, 129, 0.44);
-    }
-
-    .stage:focus-visible .bar {
-      outline: 3px solid var(--esper);
-      outline-offset: 6px;
-    }
-
-    /* Ground shadow shrinking below as the bar levitates higher */
-    .ground-shadow {
-      position: absolute;
-      bottom: 8px;
-      left: 50%;
-      width: 196px;
-      height: 10px;
-      border-radius: 50%;
-      background: rgba(20, 20, 22, 0.16);
-      transform: translateX(-50%) scaleX(1);
-      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 280ms ease;
-      pointer-events: none;
-    }
-
-    .stage.is-floating .ground-shadow {
-      transform: translateX(-50%) scaleX(0.7);
-      opacity: 0.5;
-    }
-
-    .levitate-wrap {
+    /* Glowing Boros Cyclops Regeneration Eye underneath the 4 armor plates */
+    .cyclops-eye {
       position: relative;
-      width: 214px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 9px;
-      transform: translate3d(var(--lx, 0px), var(--ly, 0px), 0) rotate(var(--lrot, 0deg));
-      will-change: transform;
-      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .stage.is-floating .levitate-wrap {
-      transform: translate3d(var(--lx, 0px), calc(-10px + var(--ly, 0px)), 0) rotate(var(--lrot, 0deg));
-    }
-
-    /* 4 Floating comic pebbles suspended around the bar (dynamically pulled by cursor telekinesis!) */
-    .pebble {
-      position: absolute;
-      background: #ffffff;
-      border: 2px solid #141416;
-      box-shadow: 0 0 0 3px var(--esper-soft);
-      pointer-events: none;
-      will-change: transform;
-      transition: transform 130ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease;
-    }
-
-    .pebble.p1 {
-      width: 9px; height: 7px; top: -13px; left: 12px;
-      border-radius: 3px 5px 2px 4px;
-      transform: translate3d(var(--px, 0px), var(--py, 0px), 0) rotate(-12deg);
-    }
-    .pebble.p2 {
-      width: 7px; height: 7px; top: -15px; right: 20px;
-      border-radius: 4px 2px 4px 2px;
-      transform: translate3d(calc(var(--px, 0px) * -1.1), calc(var(--py, 0px) * 0.9), 0) rotate(16deg);
-    }
-    .pebble.p3 {
-      width: 8px; height: 6px; bottom: -11px; left: 32px;
-      border-radius: 2px 4px 3px 4px;
-      transform: translate3d(calc(var(--px, 0px) * 0.8), calc(var(--py, 0px) * -1.1), 0) rotate(-8deg);
-    }
-    .pebble.p4 {
-      width: 10px; height: 7px; bottom: -12px; right: 14px;
-      border-radius: 4px 3px 5px 2px;
-      transform: translate3d(calc(var(--px, 0px) * -0.9), calc(var(--py, 0px) * -0.8), 0) rotate(12deg);
-    }
-
-    .meta {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 2px;
-    }
-
-    .esper-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
-      font-family: "Archivo Black", "Impact", "Arial Black", system-ui, sans-serif;
-      font-size: 0.64rem;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: #141416;
-    }
-
-    .esper-orb {
-      width: 10px;
-      height: 10px;
+      width: 52px;
+      height: 52px;
       border-radius: 50%;
-      background: var(--esper);
-      border: 2px solid #141416;
-      box-shadow: 0 0 0 3px var(--esper-soft);
-      transition: background-color 180ms ease, box-shadow 180ms ease;
-    }
-
-    .pct {
-      font-family: "Archivo Black", "Impact", "Arial Black", system-ui, sans-serif;
-      font-size: 0.84rem;
-      font-variant-numeric: tabular-nums;
-      color: var(--esper);
-      transition: color 180ms ease;
-    }
-
-    /* Main psychic bar */
-    .bar {
-      display: block;
-      position: relative;
-      width: 100%;
-      height: 26px;
-      border-radius: 999px;
+      background: radial-gradient(circle at 42% 38%, #ffffff 0%, var(--beam-main) 48%, #141416 100%);
       border: 3px solid #141416;
-      background: #141416;
-      box-shadow: 0 0 0 3.5px var(--esper-soft), 4px 4px 0 #141416;
+      box-shadow: 0 0 0 4px var(--beam-glow);
+      display: grid;
+      place-items: center;
       overflow: hidden;
-      transition: box-shadow 200ms ease;
+      transition: box-shadow 160ms ease, transform 140ms ease;
     }
 
-    .stage.is-floating .bar,
-    .stage:hover .bar {
-      box-shadow: 0 0 0 5px var(--esper-soft), 4px 4px 0 var(--esper);
+    .arena.phase-green .cyclops-eye {
+      transform: scale(1.08);
+      box-shadow: 0 0 0 6px var(--beam-glow);
     }
 
-    /* Pure white empty track background inside the dark ink rim */
-    .bar-bg {
+    /* Cursor-tracking vertical slit pupil */
+    .iris {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2.2px solid #141416;
+      display: grid;
+      place-items: center;
+      transform: translate3d(var(--ex, 0px), var(--ey, 0px), 0);
+      transition: transform 90ms linear;
+    }
+
+    .slit {
+      width: 5px;
+      height: 14px;
+      border-radius: 999px;
+      background: #141416;
+      transition: height 140ms ease, width 140ms ease, background-color 140ms ease;
+    }
+
+    .arena.phase-green .slit {
+      background: #c92a2a;
+      width: 6px;
+      height: 16px;
+    }
+
+    /* Crack overlay across Boros's regeneration marble when shattered at 100%! */
+    .orb-cracks {
       position: absolute;
       inset: 0;
-      background: #ffffff;
-    }
-
-    /* Blazing plasma energy fill (Red -> Yellow -> Bright Emerald Green) */
-    .fill {
-      display: block;
-      position: absolute;
-      inset: 0 auto 0 0;
+      width: 100%;
       height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #b91c1c 0%, #ef4444 75%, #fca5a5 100%);
-      will-change: width;
-      overflow: hidden;
-      transition: background 220ms ease;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 120ms ease;
     }
 
-    .stage.phase-yellow .fill {
-      background: linear-gradient(90deg, #dc2626 0%, #facc15 65%, #fef9c3 100%);
+    .arena.is-done .orb-cracks {
+      opacity: 1;
     }
 
-    .stage.phase-green .fill {
-      background: linear-gradient(90deg, #059669 0%, #10b981 68%, #a7f3d0 100%);
+    .arena.is-done .cyclops-eye {
+      filter: grayscale(0.35);
     }
 
-    /* Blazing white-hot plasma tip leading edge! */
-    .fill::after {
+    /* 4 Interlocking Golden Power-Seal Armor Plates covering the Cyclops Eye (0-34%) */
+    .armor-plate {
+      position: absolute;
+      width: 31px;
+      height: 31px;
+      background: #facc15;
+      border: 2.4px solid #141416;
+      z-index: 3;
+      pointer-events: none;
+      transition:
+        transform 280ms cubic-bezier(0.22, 1.35, 0.36, 1),
+        opacity 220ms ease,
+        background-color 150ms ease;
+    }
+
+    .armor-plate::after {
       content: "";
       position: absolute;
-      top: 0;
-      right: 0;
-      width: 10px;
-      height: 100%;
-      background: linear-gradient(90deg, transparent 0%, #ffffff 100%);
-      box-shadow: 0 0 10px #ffffff;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #c92a2a;
+      border: 1.5px solid #141416;
     }
 
-    /* Live crackling anime lightning bolt zig-zagging inside the plasma beam! */
-    .bolt-svg {
-      position: absolute;
-      inset: 0;
-      width: 214px;
-      height: 20px;
-      pointer-events: none;
-    }
+    .ap-tl { top: 2px; left: 2px; border-radius: 16px 3px 4px 3px; }
+    .ap-tl::after { bottom: 3px; right: 3px; }
 
-    .bolt-path {
-      fill: none;
-      stroke: #ffffff;
-      stroke-width: 2.2;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      opacity: 0.92;
-      filter: drop-shadow(0 0 3px #ffffff);
-    }
+    .ap-tr { top: 2px; right: 2px; border-radius: 3px 16px 3px 4px; }
+    .ap-tr::after { bottom: 3px; left: 3px; }
 
-    .bolt-glow {
-      fill: none;
-      stroke: #141416;
-      stroke-width: 4.5;
-      stroke-linecap: round;
-      stroke-linejoin: round;
+    .ap-bl { bottom: 2px; left: 2px; border-radius: 3px 4px 3px 16px; }
+    .ap-bl::after { top: 3px; right: 3px; }
+
+    .ap-br { bottom: 2px; right: 2px; border-radius: 4px 3px 16px 3px; }
+    .ap-br::after { top: 3px; left: 3px; }
+
+    /* At >= 35% (Released & Meteoric Burst): Armor Seal SHATTERS open outward! */
+    .arena.armor-broken .ap-tl {
+      transform: translate3d(-13px, -12px, 0) rotate(-22deg) scale(0.76);
+      opacity: 0.25;
+    }
+    .arena.armor-broken .ap-tr {
+      transform: translate3d(13px, -12px, 0) rotate(22deg) scale(0.76);
+      opacity: 0.25;
+    }
+    .arena.armor-broken .ap-bl {
+      transform: translate3d(-13px, 12px, 0) rotate(20deg) scale(0.76);
+      opacity: 0.25;
+    }
+    .arena.armor-broken .ap-br {
+      transform: translate3d(13px, 12px, 0) rotate(-20deg) scale(0.76);
       opacity: 0.25;
     }
 
-    /* 2-frame B&W anime impact invert flash at 100% */
+    .arena.phase-green .armor-plate {
+      opacity: 0 !important;
+      transform: scale(0.3) !important;
+    }
+
+    /* ================= CENTER/RIGHT: COLLAPSING STAR BEAM vs. SERIOUS PUNCH SVG ================= */
+    .clash-svg {
+      position: relative;
+      z-index: 3;
+      flex: 1;
+      height: 100%;
+      width: 100%;
+      display: block;
+      overflow: visible;
+    }
+
+    /* Saitama's Poised Red Hero Fist on the far-right wall */
+    .saitama-fist {
+      transform-origin: 312px 56px;
+      transition: transform 160ms cubic-bezier(0.22, 1.4, 0.36, 1);
+    }
+
+    /* At 100%: Saitama's fist punches LEFT straight into the Collapsing Star Cannon! */
+    @keyframes serious-strike {
+      0%   { transform: translateX(6px) scale(0.94); }
+      28%  { transform: translateX(-24px) scale(1.18, 0.88); }
+      62%  { transform: translateX(-14px) scale(1.04); }
+      100% { transform: translateX(-16px) scale(1); }
+    }
+
+    .arena.is-done .saitama-fist {
+      animation: serious-strike 300ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* V-Wedge Atmospheric Parting Overlay inside the SVG at 100% */
+    .v-split-group {
+      opacity: 0;
+      transition: opacity 90ms ease;
+      pointer-events: none;
+    }
+
+    .arena.is-done .v-split-group {
+      opacity: 1;
+    }
+
+    /* When parted at 100%, the unsplit center beam hides as the upper/lower split ribbons flare! */
+    .arena.is-done .beam-unsplit {
+      opacity: 0;
+    }
+
+    /* 2-frame B&W anime impact invert flash across the entire battle panel! */
     .bw-flash {
       position: absolute;
       inset: 0;
@@ -272,80 +387,176 @@ TEMPLATE.innerHTML = /* html */ `
       mix-blend-mode: difference;
       opacity: 0;
       pointer-events: none;
-      z-index: 4;
+      z-index: 9;
     }
 
     @keyframes flash-bw {
-      0%   { opacity: 1; }
-      50%  { opacity: 1; }
-      100% { opacity: 0; }
+      0%, 55% { opacity: 1; }
+      100%    { opacity: 0; }
     }
 
     .bw-flash.is-flashing {
-      animation: flash-bw 90ms steps(2) forwards;
+      animation: flash-bw 110ms steps(2) forwards;
+    }
+
+    @keyframes arena-jolt {
+      0%   { transform: scale(1); }
+      35%  { transform: scale(1.018, 0.975); }
+      100% { transform: scale(1); }
+    }
+
+    .battle-frame.is-jolting {
+      animation: arena-jolt 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Bottom Manga Battle Telemetry Caption */
+    .foot-caption {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2px;
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 0.6rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      color: #52525b;
+    }
+
+    .stage-call {
+      color: #141416;
+      font-weight: 700;
+    }
+
+    .arena.is-done .stage-call {
+      color: #c92a2a;
     }
   </style>
 
-  <button class="stage" type="button" aria-label="Tatsumaki Psychic Esper Progress — click to replay">
-    <span class="ground-shadow" aria-hidden="true"></span>
-
-    <span class="levitate-wrap">
-      <span class="pebble p1" aria-hidden="true"></span>
-      <span class="pebble p2" aria-hidden="true"></span>
-      <span class="pebble p3" aria-hidden="true"></span>
-      <span class="pebble p4" aria-hidden="true"></span>
-
-      <span class="meta">
-        <span class="esper-tag"><span class="esper-orb"></span><span class="tag-text">ESPER</span></span>
-        <span class="pct">0%</span>
+  <button class="arena" type="button" aria-label="Lord Boros Meteoric Burst Progress — click to surge or replay">
+    <span class="hud">
+      <span class="phase-badge">
+        <span class="eye-pip" aria-hidden="true"></span>
+        <span class="mode-title">BOROS · ARMOR SEALED</span>
       </span>
+      <span class="hud-right">
+        <span class="boost-tag">⚡ TAP +18% SURGE</span>
+        <span class="pct-readout">32%</span>
+      </span>
+    </span>
 
-      <span class="bar">
-        <span class="bar-bg" aria-hidden="true"></span>
-        <span class="fill">
-          <svg class="bolt-svg" viewBox="0 0 214 20" preserveAspectRatio="none" aria-hidden="true">
-            <path class="bolt-glow" d="M 0 10 L 214 10" />
-            <path class="bolt-path" d="M 0 10 L 214 10" />
-          </svg>
+    <span class="battle-frame">
+      <span class="speed-bg" aria-hidden="true"></span>
+
+      <!-- Left: Boros's 4-Plate Armor-Sealed Cyclops Chest Core -->
+      <span class="boros-zone" aria-hidden="true">
+        <span class="orb-wrap">
+          <span class="armor-plate ap-tl"></span>
+          <span class="armor-plate ap-tr"></span>
+          <span class="armor-plate ap-bl"></span>
+          <span class="armor-plate ap-br"></span>
+
+          <span class="cyclops-eye">
+            <span class="iris"><span class="slit"></span></span>
+            <svg class="orb-cracks" viewBox="0 0 52 52">
+              <path d="M26 4 L23 19 L10 25 M23 19 L31 30 L26 48 M31 30 L45 34" fill="none" stroke="#141416" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
         </span>
-        <span class="bw-flash" aria-hidden="true"></span>
       </span>
+
+      <!-- Center-to-Right: Roaring Energy Cannon vs. Saitama's Serious Punch V-Split -->
+      <svg class="clash-svg" viewBox="0 0 340 112" preserveAspectRatio="none" aria-hidden="true">
+        <!-- Faint target guide rail -->
+        <line x1="0" y1="56" x2="286" y2="56" stroke="#d4d4d8" stroke-width="2" stroke-dasharray="5 5" />
+
+        <!-- Live Roaring Plasma Cannon (0 -> 99%) -->
+        <g class="beam-unsplit">
+          <!-- Muzzle vertical shock oval right at Boros's core -->
+          <ellipse class="muzzle-ring" cx="4" cy="56" rx="5" ry="18" fill="#ffffff" stroke="#141416" stroke-width="2.4" />
+          <!-- Outer ink-bordered plasma cone -->
+          <path class="beam-cone" d="M 4 46 L 90 50 L 90 62 L 4 66 Z" fill="var(--beam-main)" stroke="#141416" stroke-width="2.6" stroke-linejoin="round" />
+          <!-- White-hot inner laser core -->
+          <path class="beam-core" d="M 4 52 L 88 54 L 88 58 L 4 60 Z" fill="#ffffff" />
+          <!-- Helical swirling energy wave + live crackling lightning spine -->
+          <path class="beam-helix" d="" fill="none" stroke="#141416" stroke-width="2" stroke-linecap="round" opacity="0.55" />
+          <path class="beam-bolt" d="" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          <!-- Leading blazing plasma fireball head -->
+          <circle class="beam-head" cx="90" cy="56" r="10" fill="#ffffff" stroke="#141416" stroke-width="2.6" />
+        </g>
+
+        <!-- 100% CLIMAX: Saitama's Serious Punch V-Wedge Splitting the Roaring Cannon & Clouds in Half! -->
+        <g class="v-split-group">
+          <!-- Upper & lower deflected beam halves blasted apart in a giant V! -->
+          <path d="M 4 47 L 130 34 L 274 6 L 274 20 L 140 46 L 4 54 Z" fill="#10b981" stroke="#141416" stroke-width="2.5" stroke-linejoin="round" />
+          <path d="M 4 58 L 140 66 L 274 92 L 274 106 L 130 78 L 4 65 Z" fill="#10b981" stroke="#141416" stroke-width="2.5" stroke-linejoin="round" />
+          <!-- Pure white atmospheric V-parted sky shockwave corridor -->
+          <polygon points="278,56 16,12 16,100" fill="#ffffff" opacity="0.92" />
+          <!-- Razor-sharp Serious Punch V-shockwave lines -->
+          <polyline points="18,14 278,56 18,98" fill="none" stroke="#141416" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" />
+          <line x1="274" y1="56" x2="36" y2="26" stroke="#c92a2a" stroke-width="2.2" stroke-linecap="round" />
+          <line x1="274" y1="56" x2="36" y2="86" stroke="#facc15" stroke-width="2.2" stroke-linecap="round" />
+          <line x1="270" y1="56" x2="10" y2="56" stroke="#141416" stroke-width="2" stroke-dasharray="9 6" />
+        </g>
+
+        <!-- Far-Right: Saitama's Poised Red Hero Glove (facing LEFT toward the incoming beam!) -->
+        <g class="saitama-fist">
+          <!-- Yellow wrist cuff -->
+          <rect x="319" y="45" width="7" height="22" rx="2" fill="#facc15" stroke="#141416" stroke-width="2.5" />
+          <rect x="325" y="46" width="8" height="20" rx="2.5" fill="#7f1d1d" stroke="#141416" stroke-width="2.5" />
+          <!-- Left-facing crimson glove body -->
+          <path
+            d="M320 43 Q320 35 310 35 L296 35 Q286 35 286 46 L286 66 Q286 77 296 77 L310 77 Q320 77 320 69 Z"
+            fill="#c92a2a"
+            stroke="#141416"
+            stroke-width="2.8"
+            stroke-linejoin="round"
+          />
+          <!-- Knuckle creases on the left striking face -->
+          <path d="M294 42 L294 51 M294 59 L294 68" stroke="#141416" stroke-width="2.2" stroke-linecap="round" />
+          <!-- Tucked thumb -->
+          <path d="M315 62 Q309 56 301 59 Q297 62 300 68 Q307 72 315 67 Z" fill="#c92a2a" stroke="#141416" stroke-width="2.2" />
+          <!-- White comic highlight -->
+          <path d="M312 40 Q304 39 298 41" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity="0.9" />
+        </g>
+      </svg>
+
+      <span class="bw-flash" aria-hidden="true"></span>
+    </span>
+
+    <span class="foot-caption">
+      <span class="armor-readout">SEAL PLATES: 4/4 INTACT</span>
+      <span class="stage-call">COLLAPSING STAR CHARGING</span>
     </span>
   </button>
 `;
 
-/** Generates a jagged crackling anime lightning path horizontally across the tube. */
-function makeBoltPath(): string {
-  const segs = 12;
-  const step = 214 / segs;
-  let d = `M 0 10`;
-  for (let i = 1; i < segs; i++) {
-    const x = i * step;
-    const y = 10 + (Math.random() - 0.5) * 12;
-    d += ` L ${x.toFixed(1)} ${y.toFixed(1)}`;
-  }
-  return `${d} L 214 10`;
-}
-
 export class OpProgress extends HTMLElement {
-  private stage: HTMLButtonElement;
-  private bar: HTMLSpanElement;
-  private fill: HTMLSpanElement;
-  private boltPath: SVGPathElement;
-  private boltGlow: SVGPathElement;
-  private bwFlash: HTMLSpanElement;
+  private arena: HTMLButtonElement;
+  private battleFrame: HTMLSpanElement;
+  private modeTitleEl: HTMLSpanElement;
+  private boostTagEl: HTMLSpanElement;
   private pctEl: HTMLSpanElement;
-  private tagEl: HTMLSpanElement;
+  private armorReadoutEl: HTMLSpanElement;
+  private stageCallEl: HTMLSpanElement;
+  private bwFlash: HTMLSpanElement;
 
-  private value = 0;
+  private beamCone: SVGPathElement;
+  private beamCore: SVGPathElement;
+  private beamHelix: SVGPathElement;
+  private beamBolt: SVGPathElement;
+  private beamHead: SVGCircleElement;
+  private muzzleRing: SVGEllipseElement;
+
+  private value = 28;
   private boost = 0;
   private charging = false;
   private rafId: number | null = null;
   private startTimer: number | null = null;
-  private lastHoverBolt = 0;
+  private lastBoltTime = 0;
   private runs = 0;
   private silentRun = true;
   private userInteracted = false;
+  private armorShatteredFxFired = false;
   private io: IntersectionObserver | null = null;
   private hasAutoStarted = false;
 
@@ -353,29 +564,32 @@ export class OpProgress extends HTMLElement {
     super();
     const root = this.attachShadow({ mode: 'open' });
     root.appendChild(TEMPLATE.content.cloneNode(true));
-    this.stage = root.querySelector('.stage')!;
-    this.bar = root.querySelector('.bar')!;
-    this.fill = root.querySelector('.fill')!;
-    this.boltPath = root.querySelector('.bolt-path')!;
-    this.boltGlow = root.querySelector('.bolt-glow')!;
+    this.arena = root.querySelector('.arena')!;
+    this.battleFrame = root.querySelector('.battle-frame')!;
+    this.modeTitleEl = root.querySelector('.mode-title')!;
+    this.boostTagEl = root.querySelector('.boost-tag')!;
+    this.pctEl = root.querySelector('.pct-readout')!;
+    this.armorReadoutEl = root.querySelector('.armor-readout')!;
+    this.stageCallEl = root.querySelector('.stage-call')!;
     this.bwFlash = root.querySelector('.bw-flash')!;
-    this.pctEl = root.querySelector('.pct')!;
-    this.tagEl = root.querySelector('.tag-text')!;
+
+    this.beamCone = root.querySelector('.beam-cone')!;
+    this.beamCore = root.querySelector('.beam-core')!;
+    this.beamHelix = root.querySelector('.beam-helix')!;
+    this.beamBolt = root.querySelector('.beam-bolt')!;
+    this.beamHead = root.querySelector('.beam-head')!;
+    this.muzzleRing = root.querySelector('.muzzle-ring')!;
   }
 
   connectedCallback(): void {
-    this.stage.addEventListener('click', this.onClick);
-    this.stage.addEventListener('mouseenter', this.onEnter);
-    this.stage.addEventListener('mousemove', this.onMove);
-    this.stage.addEventListener('mouseleave', this.onLeave);
+    this.arena.addEventListener('click', this.onClick);
+    this.arena.addEventListener('mouseenter', this.onEnter);
+    this.arena.addEventListener('mousemove', this.onMove);
+    this.arena.addEventListener('mouseleave', this.onLeave);
 
     if (this.getAttribute('autoplay') !== 'false') {
-      // First paint starts visibly mid-charge (32%) inviting the boost tap,
-      // then surges live when scrolled into view and gently loops until clicked!
-      this.stage.classList.add('is-floating');
-      this.tagEl.textContent = 'TAP TO BOOST +18%';
-      this.value = 32;
-      this.renderValue();
+      this.value = 28;
+      this.renderArena(performance.now(), true);
 
       if (typeof IntersectionObserver !== 'undefined') {
         this.io = new IntersectionObserver(
@@ -394,14 +608,16 @@ export class OpProgress extends HTMLElement {
       } else {
         this.startTimer = window.setTimeout(() => this.startRun(true, 0), 320);
       }
+    } else {
+      this.renderArena(performance.now(), true);
     }
   }
 
   disconnectedCallback(): void {
-    this.stage.removeEventListener('click', this.onClick);
-    this.stage.removeEventListener('mouseenter', this.onEnter);
-    this.stage.removeEventListener('mousemove', this.onMove);
-    this.stage.removeEventListener('mouseleave', this.onLeave);
+    this.arena.removeEventListener('click', this.onClick);
+    this.arena.removeEventListener('mouseenter', this.onEnter);
+    this.arena.removeEventListener('mousemove', this.onMove);
+    this.arena.removeEventListener('mouseleave', this.onLeave);
     this.io?.disconnect();
     this.io = null;
     this.clearTimers();
@@ -420,53 +636,49 @@ export class OpProgress extends HTMLElement {
 
   private onEnter = (): void => {
     if (this.hasAttribute('disabled') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const rect = this.bar.getBoundingClientRect();
-    fx.addMany(hoverTicks(rect.left + rect.width / 2, rect.top - 4, { count: 3, radius: 12, color: '#10b981' }));
+    const rect = this.battleFrame.getBoundingClientRect();
+    fx.addMany(hoverTicks(rect.left + 48, rect.top + 14, { count: 3, radius: 13, color: '#c92a2a' }));
   };
 
   private onMove = (e: MouseEvent): void => {
     if (this.hasAttribute('disabled') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const rect = this.stage.getBoundingClientRect();
-    const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+    const rect = this.battleFrame.getBoundingClientRect();
+    const nx = ((e.clientX - rect.left) / rect.width - 0.2) * 2;
     const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
 
-    // Telekinetic gravity field: bar leans & 4 rocks orbit dynamically around your cursor!
-    this.stage.style.setProperty('--lx', `${(nx * 5).toFixed(1)}px`);
-    this.stage.style.setProperty('--ly', `${(ny * 4).toFixed(1)}px`);
-    this.stage.style.setProperty('--lrot', `${(nx * 2.4).toFixed(1)}deg`);
-    this.stage.style.setProperty('--px', `${(nx * 8).toFixed(1)}px`);
-    this.stage.style.setProperty('--py', `${(ny * 6).toFixed(1)}px`);
+    // Boros's cyclops pupil tracks your cursor live!
+    const ex = Math.max(-5, Math.min(6, nx * 4.5));
+    const ey = Math.max(-5, Math.min(5, ny * 4.5));
+    this.arena.style.setProperty('--ex', `${ex.toFixed(1)}px`);
+    this.arena.style.setProperty('--ey', `${ey.toFixed(1)}px`);
 
-    // Keep the plasma lightning actively crackling inside the bar as you sweep your cursor across!
     const now = performance.now();
-    if (now - this.lastHoverBolt > 70) {
-      this.lastHoverBolt = now;
-      const d = makeBoltPath();
-      this.boltPath.setAttribute('d', d);
-      this.boltGlow.setAttribute('d', d);
+    if (!this.charging && !this.arena.classList.contains('is-done') && now - this.lastBoltTime > 70) {
+      this.lastBoltTime = now;
+      this.renderArena(now, true);
     }
   };
 
   private onLeave = (): void => {
-    this.stage.style.setProperty('--lx', '0px');
-    this.stage.style.setProperty('--ly', '0px');
-    this.stage.style.setProperty('--lrot', '0deg');
-    this.stage.style.setProperty('--px', '0px');
-    this.stage.style.setProperty('--py', '0px');
+    this.arena.style.setProperty('--ex', '0px');
+    this.arena.style.setProperty('--ey', '0px');
   };
 
   private onClick = (e: MouseEvent): void => {
     if (this.hasAttribute('disabled')) return;
     this.userInteracted = true;
 
-    // Click while charging = +18% psychic boost surge! Click when done = replay!
+    // Mid-charge click = +18% Meteoric Surge!
     if (this.charging && this.value < 100) {
       this.boost = Math.min(100, this.boost + 18);
       this.silentRun = false;
       if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        this.battleFrame.classList.remove('is-jolting');
+        void this.battleFrame.offsetWidth;
+        this.battleFrame.classList.add('is-jolting');
+
         fx.playTick(Math.min(1, (this.value + 18) / 100));
-        fx.add(shockwaveRing(e.clientX, e.clientY, { startRadius: 5, endRadius: 34, duration: 0.18, color: '#10b981', lineWidth: 2.2 }));
-        fx.add(psychicWisp(e.clientX, e.clientY, this.value / 100));
+        fx.add(shockwaveRing(e.clientX, e.clientY, { startRadius: 6, endRadius: 40, duration: 0.2, color: '#facc15', lineWidth: 2.5 }));
       }
       return;
     }
@@ -481,34 +693,38 @@ export class OpProgress extends HTMLElement {
     this.charging = true;
     this.value = initialValue;
     this.boost = 0;
-    this.stage.classList.remove('is-done', 'phase-yellow', 'phase-green');
-    this.stage.classList.add('is-floating');
-    this.tagEl.textContent = 'TAP TO BOOST +18%';
-    this.renderValue();
+    this.armorShatteredFxFired = initialValue >= 35;
+    this.arena.classList.remove('is-done', 'phase-yellow', 'phase-green', 'armor-broken');
+    this.boostTagEl.textContent = '⚡ TAP +18% SURGE';
+    this.renderArena(performance.now(), true);
     this.dispatchEvent(new CustomEvent('start', { bubbles: true }));
 
-    // Paced 4.2s anime power-surge climb in silent demo (2.8s interactive) so users always catch the charging moment!
-    const duration = silent ? 4200 : 2800;
+    const duration = silent ? 4400 : 2900;
     const start = performance.now();
-    let lastWisp = 0;
-    let lastBolt = 0;
     let lastBucket = 0;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const step = (now: number) => {
       const t = Math.min(1, (now - start) / duration);
-      // Authentic Esper surge pulses (3 distinct psychic swells climbing cleanly from initialValue -> 100)
-      const surgeWave = Math.sin(t * Math.PI * 3) * (1 - t) * 4.5;
+      const surgeWave = Math.sin(t * Math.PI * 3) * (1 - t) * 4;
       const base = Math.max(initialValue, initialValue + t * (100 - initialValue) + surgeWave);
       this.value = Math.min(100, base + this.boost);
-      this.renderValue();
 
-      // Crackle the live SVG lightning spine inside the beam every ~60ms!
-      if (!reduced && now - lastBolt > 60) {
-        lastBolt = now;
-        const d = makeBoltPath();
-        this.boltPath.setAttribute('d', d);
-        this.boltGlow.setAttribute('d', d);
+      const refreshLightning = !reduced && now - this.lastBoltTime > 55;
+      if (refreshLightning) this.lastBoltTime = now;
+      this.renderArena(now, refreshLightning);
+
+      // Fire crisp armor-shatter sparks the instant Boros crosses 35%!
+      if (!this.armorShatteredFxFired && this.value >= 35) {
+        this.armorShatteredFxFired = true;
+        if (!reduced) {
+          const rect = this.battleFrame.getBoundingClientRect();
+          const visible = rect.bottom > 0 && rect.top < window.innerHeight && !document.hidden;
+          if (visible) {
+            if (!this.silentRun) fx.playTick(0.55);
+            fx.addMany(crackBolts(rect.left + 48, rect.top + rect.height / 2, { count: 4, length: 28, duration: 0.22, color: '#facc15' }));
+          }
+        }
       }
 
       const bucket = Math.floor(this.value / 20);
@@ -517,63 +733,124 @@ export class OpProgress extends HTMLElement {
         if (!this.silentRun && !reduced) fx.playTick(0.35 + bucket * 0.14);
       }
 
-      // Orbiting esper wisps swirling inward while levitating
-      if (!reduced && now - lastWisp > 65 && this.value < 95) {
-        lastWisp = now;
-        const rect = this.bar.getBoundingClientRect();
-        if (rect.bottom > 0 && rect.top < window.innerHeight && !document.hidden) {
-          fx.add(psychicWisp(rect.left + rect.width / 2, rect.top + rect.height / 2, this.value / 100));
-        }
-      }
-
       if (this.value < 100) {
         this.rafId = requestAnimationFrame(step);
         return;
       }
 
+      // ================= 100% CLIMAX: SERIOUS PUNCH V-SPLIT! =================
       this.rafId = null;
       this.charging = false;
       this.value = 100;
       this.runs += 1;
-      this.stage.classList.add('is-done');
-      this.tagEl.textContent = 'ESPER MAX';
-      this.renderValue();
+      this.arena.classList.add('is-done');
+      this.boostTagEl.textContent = '↻ TAP REPLAY';
+      this.renderArena(now, false);
 
-      const rect = this.bar.getBoundingClientRect();
+      const rect = this.battleFrame.getBoundingClientRect();
       const visible = rect.bottom > 0 && rect.top < window.innerHeight && !document.hidden;
       if (!reduced && visible) {
         if (!this.silentRun) fx.playPunch();
         this.bwFlash.classList.remove('is-flashing');
         void this.bwFlash.offsetWidth;
         this.bwFlash.classList.add('is-flashing');
+        fx.shake(this.battleFrame, 4, 200);
 
-        const cx = rect.left + rect.width / 2;
-        const cy = rect.top + rect.height / 2;
-        fx.add(shockwaveRing(cx, cy, { startRadius: 10, endRadius: 68, duration: 0.28, color: '#10b981', lineWidth: 3.2 }));
-        fx.add(shockwaveRing(cx, cy, { startRadius: 6, endRadius: 46, duration: 0.22, color: '#facc15', lineWidth: 2.2, delay: 0.03 }));
-        fx.addMany(psychicVortex(cx, cy));
+        const fistX = rect.right - 38;
+        const fistY = rect.top + rect.height / 2;
+        fx.add(shockwaveRing(fistX, fistY, { startRadius: 10, endRadius: 72, duration: 0.26, color: '#141416', lineWidth: 3.4 }));
+        fx.addMany(seriousVParting(fistX, fistY));
       }
 
       this.dispatchEvent(new CustomEvent('done', { detail: { runs: this.runs }, bubbles: true }));
 
-      // Until the user manually interacts, softly loop the charging demo so they never arrive at a dead 100% bar!
+      // Keep first-time demo gently alive until user clicks
       if (!this.userInteracted && this.getAttribute('autoplay') !== 'false') {
         this.startTimer = window.setTimeout(() => {
           if (!this.userInteracted && !document.hidden) {
             this.startRun(true, 0);
           }
-        }, 1600);
+        }, 1900);
       }
     };
 
     this.rafId = requestAnimationFrame(step);
   }
 
-  private renderValue(): void {
-    this.fill.style.width = `${this.value.toFixed(1)}%`;
-    this.pctEl.textContent = `${Math.round(this.value)}%`;
-    this.stage.classList.toggle('phase-yellow', this.value >= 38 && this.value < 78);
-    this.stage.classList.toggle('phase-green', this.value >= 78);
+  private renderArena(now: number, updateBolts: boolean): void {
+    const p = Math.max(0, Math.min(100, this.value));
+    const ratio = p / 100;
+    this.pctEl.textContent = `${Math.round(p)}%`;
+
+    const armorBroken = p >= 35;
+    const isYellow = p >= 35 && p < 73;
+    const isGreen = p >= 73;
+
+    this.arena.classList.toggle('armor-broken', armorBroken);
+    this.arena.classList.toggle('phase-yellow', isYellow);
+    this.arena.classList.toggle('phase-green', isGreen);
+
+    if (p >= 100) {
+      this.modeTitleEl.textContent = 'SERIOUS PUNCH · V-SPLIT!';
+      this.armorReadoutEl.textContent = 'BOROS CORE: SHATTERED';
+      this.stageCallEl.textContent = 'BEAM & SKY PARTED IN V-WEDGE!';
+      return;
+    }
+
+    if (isGreen) {
+      this.modeTitleEl.textContent = 'BOROS · METEORIC BURST!';
+      this.armorReadoutEl.textContent = 'LIMITER: VAPORIZED';
+      this.stageCallEl.textContent = 'COLLAPSING STAR ROARING CANNON!';
+    } else if (isYellow) {
+      this.modeTitleEl.textContent = 'BOROS · ARMOR SHATTERED';
+      this.armorReadoutEl.textContent = 'SEAL PLATES: BROKEN OFF';
+      this.stageCallEl.textContent = 'TRUE POWER UNLEASHED';
+    } else {
+      this.modeTitleEl.textContent = 'BOROS · ARMOR SEALED';
+      this.armorReadoutEl.textContent = 'SEAL PLATES: 4/4 INTACT';
+      this.stageCallEl.textContent = 'PRESSURIZING CHEST CORE...';
+    }
+
+    // Update live Roaring Cannon SVG geometry stretching from x=4 -> x=BEAM_MAX_X
+    const endX = Math.max(16, 8 + ratio * (BEAM_MAX_X - 8));
+    const halfBase = 8 + ratio * 13; // Beam widens dramatically in Meteoric Burst!
+    const halfTip = 4 + ratio * 8;
+
+    this.muzzleRing.setAttribute('ry', (14 + ratio * 12).toFixed(1));
+    this.beamCone.setAttribute(
+      'd',
+      `M 4 ${(56 - halfBase).toFixed(1)} L ${endX.toFixed(1)} ${(56 - halfTip).toFixed(1)} L ${endX.toFixed(1)} ${(56 + halfTip).toFixed(1)} L 4 ${(56 + halfBase).toFixed(1)} Z`,
+    );
+    this.beamCore.setAttribute(
+      'd',
+      `M 4 ${(56 - halfBase * 0.42).toFixed(1)} L ${(endX - 2).toFixed(1)} ${(56 - halfTip * 0.42).toFixed(1)} L ${(endX - 2).toFixed(1)} ${(56 + halfTip * 0.42).toFixed(1)} L 4 ${(56 + halfBase * 0.42).toFixed(1)} Z`,
+    );
+    this.beamHead.setAttribute('cx', endX.toFixed(1));
+    this.beamHead.setAttribute('r', (6.5 + ratio * 6.5).toFixed(1));
+
+    // Animated helical energy wave spiraling along the beam
+    const segs = Math.max(4, Math.round(4 + ratio * 12));
+    const dx = (endX - 6) / segs;
+    const phase = now * 0.018;
+    let hd = `M 6 56`;
+    for (let i = 1; i <= segs; i++) {
+      const x = 6 + i * dx;
+      const amp = (halfBase * 0.72) * (1 - (i / segs) * 0.3);
+      const y = 56 + Math.sin(phase + i * 1.15) * amp;
+      hd += ` L ${x.toFixed(1)} ${y.toFixed(1)}`;
+    }
+    this.beamHelix.setAttribute('d', hd);
+
+    if (updateBolts) {
+      let bd = `M 6 56`;
+      for (let i = 1; i < segs; i++) {
+        const x = 6 + i * dx;
+        const jitter = (Math.random() - 0.5) * 2 * (halfBase * 0.85);
+        bd += ` L ${x.toFixed(1)} ${(56 + jitter).toFixed(1)}`;
+      }
+      bd += ` L ${endX.toFixed(1)} 56`;
+      this.beamBolt.setAttribute('d', bd);
+    }
   }
 }
 

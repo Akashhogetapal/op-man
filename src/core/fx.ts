@@ -195,6 +195,38 @@ class FXEngine {
     osc.stop(now + 0.038);
   }
 
+  /** Deep procedural King Engine double-thump sub-bass heartbeat (BA-DUMP!). */
+  public playKingBeat(intensity = 0.65): void {
+    if (this.muted) return;
+    const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    if (!AC) return;
+    if (!this.audioCtx) this.audioCtx = new AC();
+    const ctx = this.audioCtx;
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+
+    const now = ctx.currentTime;
+    const thump = (offset: number, startHz: number, endHz: number, vol: number) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(startHz, now + offset);
+      osc.frequency.exponentialRampToValueAtTime(endHz, now + offset + 0.12);
+
+      gain.gain.setValueAtTime(0.001, now + offset);
+      gain.gain.linearRampToValueAtTime(vol * (0.65 + intensity * 0.45), now + offset + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.16);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + offset);
+      osc.stop(now + offset + 0.17);
+    };
+
+    // Classic lub-dub (BA-DUMP!) chest-rattling sub-bass pulse
+    thump(0, 88, 36, 0.34);
+    thump(0.135, 72, 30, 0.26);
+  }
+
   /** Brief screen kick on the nearest stage or body. */
   public shake(el: HTMLElement | null, intensity = 5, duration = 180): void {
     if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -870,6 +902,7 @@ export function uppercutBurst(x: number, y: number): Particle[] {
   return out;
 }
 
+
 /**
  * Single inward-sucking manga energy streak converging toward (x, y) while charging.
  * Spawned periodically during hold-to-charge for an anime vacuum-pull aura.
@@ -986,6 +1019,7 @@ export function flickTrail(x: number, y: number): Particle[] {
 
   return out;
 }
+
 
 /**
  * Atomic Samurai "Atomic Slash": 3 rapid, staggered, crisscrossing razor-thin
@@ -1476,6 +1510,275 @@ export function clickMangaCrack(x: number, y: number): Particle[] {
         ctx.moveTo(size, 0);
         ctx.lineTo(-size * 0.7, -size * 0.65);
         ctx.lineTo(-size * 0.5, size * 0.7);
+        ctx.closePath();
+        ctx.fill();
+        return true;
+      },
+    });
+  }
+
+  return out;
+}
+
+/**
+ * King Engine seismic heartbeat pressure waves: double concentric manga shock
+ * rings (matte ink + crimson) with short radial intimidation tremor ticks.
+ */
+export function kingPulseRing(x: number, y: number, intensity = 0.65): Particle[] {
+  const out: Particle[] = [];
+  const maxR = 54 + intensity * 34;
+
+  // Primary "BA-" matte-ink seismic wave
+  out.push(
+    shockwaveRing(x, y, {
+      startRadius: 16,
+      endRadius: maxR,
+      duration: 0.34,
+      color: '#141416',
+      lineWidth: 2.6 + intensity * 1.1,
+    }),
+  );
+
+  // Secondary "-DUMP!" crimson echo wave 110ms later
+  out.push(
+    shockwaveRing(x, y, {
+      startRadius: 14,
+      endRadius: maxR * 0.84,
+      duration: 0.3,
+      color: '#c92a2a',
+      lineWidth: 2.2,
+      delay: 0.11,
+    }),
+  );
+
+  // Subtle hero-yellow intimidation pressure ticks around the perimeter
+  const tickCount = intensity > 0.8 ? 8 : 5;
+  for (let i = 0; i < tickCount; i++) {
+    const angle = (i / tickCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.25;
+    const rStart = 24 + Math.random() * 8;
+    const travel = 24 + intensity * 24;
+    const len = 7 + intensity * 6;
+    const dur = 0.26;
+    const color = i % 2 === 0 ? '#141416' : '#c92a2a';
+    let elapsed = 0;
+
+    out.push({
+      draw(ctx, dt) {
+        elapsed += dt;
+        const t = elapsed / dur;
+        if (t >= 1) return false;
+        const ease = 1 - Math.pow(1 - t, 3);
+        const r0 = rStart + travel * ease;
+        const r1 = r0 + len * (1 - t * 0.5);
+
+        ctx.globalAlpha = (1 - t) * 0.85;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(x + Math.cos(angle) * r0, y + Math.sin(angle) * r0);
+        ctx.lineTo(x + Math.cos(angle) * r1, y + Math.sin(angle) * r1);
+        ctx.stroke();
+        return true;
+      },
+    });
+  }
+
+  return out;
+}
+
+/**
+ * Saitama vs. Boros Climax ("Serious Punch V-Wedge Cloud Parting"):
+ * Fires a wide leftward V-shaped atmospheric shockwave wedge from Saitama's
+ * fist at (x, y) that splits the air/beam into upper & lower streaks + shattering
+ * Boros armor shards!
+ */
+export function seriousVParting(x: number, y: number): Particle[] {
+  const out: Particle[] = [];
+
+  // 1. Expanding leftward V-wedge shockwave parting the sky
+  let wedgeT = 0;
+  const wedgeDur = 0.42;
+  out.push({
+    draw(ctx, dt) {
+      wedgeT += dt;
+      const t = wedgeT / wedgeDur;
+      if (t >= 1) return false;
+      const ease = 1 - Math.pow(1 - t, 3);
+      const reach = 40 + ease * 270;
+      const spread = 14 + ease * 72;
+
+      ctx.globalAlpha = 1 - Math.pow(t, 1.4);
+
+      // White parted sky corridor
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x - reach, y - spread);
+      ctx.lineTo(x - reach, y + spread);
+      ctx.closePath();
+      ctx.fill();
+
+      // Upper & lower V-shockwave arms (ink + crimson/yellow core)
+      for (const sign of [-1, 1]) {
+        ctx.strokeStyle = '#141416';
+        ctx.lineWidth = Math.max(1.5, 4.8 * (1 - t * 0.7));
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x - reach, y + sign * spread);
+        ctx.stroke();
+
+        ctx.strokeStyle = sign === -1 ? '#c92a2a' : '#facc15';
+        ctx.lineWidth = Math.max(1, 2.2 * (1 - t * 0.7));
+        ctx.beginPath();
+        ctx.moveTo(x - 6, y + sign * 2);
+        ctx.lineTo(x - reach * 0.92, y + sign * spread * 0.92);
+        ctx.stroke();
+      }
+      return true;
+    },
+  });
+
+  // 2. Twin parted atmospheric wind streaks shooting off along the V-arms
+  for (let i = 0; i < 10; i++) {
+    const sign = i % 2 === 0 ? -1 : 1;
+    const baseAngle = Math.PI + sign * (0.24 + (i % 5) * 0.08);
+    const startR = 12 + Math.random() * 18;
+    const travel = 95 + Math.random() * 115;
+    const len = 24 + Math.random() * 26;
+    const dur = 0.28 + Math.random() * 0.1;
+    const color = i % 3 === 0 ? '#c92a2a' : i % 3 === 1 ? '#facc15' : '#141416';
+    let elapsed = 0;
+
+    out.push({
+      draw(ctx, dt) {
+        elapsed += dt;
+        const t = elapsed / dur;
+        if (t >= 1) return false;
+        const ease = 1 - Math.pow(1 - t, 3);
+        const r0 = startR + travel * ease;
+        const r1 = r0 + len * (1 - t * 0.55);
+
+        ctx.globalAlpha = 1 - t;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = Math.max(1.2, 2.8 * (1 - t * 0.6));
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(x + Math.cos(baseAngle) * r0, y + Math.sin(baseAngle) * r0);
+        ctx.lineTo(x + Math.cos(baseAngle) * r1, y + Math.sin(baseAngle) * r1);
+        ctx.stroke();
+        return true;
+      },
+    });
+  }
+
+  // 3. Shattered golden/emerald Boros energy shards flying outward
+  for (let i = 0; i < 7; i++) {
+    const angle = Math.PI + (Math.random() - 0.5) * 1.4;
+    const dist = 45 + Math.random() * 90;
+    const sz = 3.5 + Math.random() * 3.5;
+    const fill = i % 2 === 0 ? '#facc15' : '#10b981';
+    const dur = 0.34 + Math.random() * 0.08;
+    let elapsed = 0;
+
+    out.push({
+      draw(ctx, dt) {
+        elapsed += dt;
+        const t = elapsed / dur;
+        if (t >= 1) return false;
+        const ease = 1 - Math.pow(1 - t, 3);
+        const cx = x + Math.cos(angle) * dist * ease;
+        const cy = y + Math.sin(angle) * dist * ease;
+
+        ctx.globalAlpha = 1 - t;
+        ctx.translate(cx, cy);
+        ctx.rotate(angle + t * 5);
+        ctx.fillStyle = fill;
+        ctx.strokeStyle = '#141416';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(sz, 0);
+        ctx.lineTo(-sz * 0.6, -sz * 0.8);
+        ctx.lineTo(-sz * 0.9, sz * 0.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        return true;
+      },
+    });
+  }
+
+  return out;
+}
+
+/**
+ * Cosmic Fear Garou — Gravity Singularity Implosion + Gamma-Ray Burst:
+ * Pulls matte-ink/gold cosmic streaks inward, then erupts twin tilted orbital
+ * galaxy rings + 4-point star flares around (x, y).
+ */
+export function cosmicSingularity(x: number, y: number): Particle[] {
+  const out: Particle[] = [];
+
+  // 1. Twin tilted elliptic galaxy shock rings expanding rapidly
+  [-0.42, 0.42].forEach((rot, idx) => {
+    let elapsed = -idx * 0.03;
+    const dur = 0.34;
+    out.push({
+      draw(ctx, dt) {
+        elapsed += dt;
+        if (elapsed < 0) return true;
+        const t = elapsed / dur;
+        if (t >= 1) return false;
+        const ease = 1 - Math.pow(1 - t, 3);
+        const rx = 14 + ease * 58;
+        const ry = 6 + ease * 20;
+
+        ctx.globalAlpha = 1 - Math.pow(t, 1.3);
+        ctx.translate(x, y);
+        ctx.rotate(rot);
+        ctx.strokeStyle = idx === 0 ? '#141416' : '#c92a2a';
+        ctx.lineWidth = Math.max(1.2, 3.2 * (1 - t * 0.7));
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        return true;
+      },
+    });
+  });
+
+  // 2. 8 Cosmic 4-point star sparkles scattering outward from the void core
+  for (let i = 0; i < 8; i++) {
+    const angle = (i / 8) * Math.PI * 2 + (Math.random() - 0.5) * 0.35;
+    const dist = 28 + Math.random() * 44;
+    const sz = 3.5 + Math.random() * 3.5;
+    const color = i % 3 === 0 ? '#facc15' : i % 3 === 1 ? '#c92a2a' : '#141416';
+    const dur = 0.3 + Math.random() * 0.08;
+    let elapsed = 0;
+
+    out.push({
+      draw(ctx, dt) {
+        elapsed += dt;
+        const t = elapsed / dur;
+        if (t >= 1) return false;
+        const ease = 1 - Math.pow(1 - t, 3);
+        const sx = x + Math.cos(angle) * dist * ease;
+        const sy = y + Math.sin(angle) * dist * ease;
+        const s = sz * (1 - t * 0.45);
+
+        ctx.globalAlpha = 1 - t;
+        ctx.translate(sx, sy);
+        ctx.rotate(t * 2.5);
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(0, -s);
+        ctx.lineTo(s * 0.32, -s * 0.32);
+        ctx.lineTo(s, 0);
+        ctx.lineTo(s * 0.32, s * 0.32);
+        ctx.lineTo(0, s);
+        ctx.lineTo(-s * 0.32, s * 0.32);
+        ctx.lineTo(-s, 0);
+        ctx.lineTo(-s * 0.32, -s * 0.32);
         ctx.closePath();
         ctx.fill();
         return true;

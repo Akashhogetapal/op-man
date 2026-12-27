@@ -784,6 +784,73 @@ html.has-op-cursor *::after {
   --stage-scale: 1.12;
 }
 
+/* 2-column wide manga feature panel */
+.card--wide {
+  grid-column: span 2;
+}
+
+/* Full 3-column wide hero showcase panel (#04 Sonic Dash Tabs) */
+.card--full {
+  grid-column: 1 / -1;
+}
+
+.card-stage--split {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.75rem;
+  padding: 1.35rem 1.75rem;
+}
+
+.king-dossier {
+  flex: 1;
+  min-width: 0;
+  padding-left: 1.5rem;
+  border-left: 2px dashed #d4d4d8;
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+}
+
+.dossier-kicker {
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--crimson);
+}
+
+.dossier-desc {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: #3f3f46;
+}
+
+.dossier-desc strong {
+  color: #141416;
+  font-weight: 700;
+}
+
+.dossier-specs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.15rem;
+}
+
+.dossier-specs span {
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  padding: 0.12rem 0.42rem;
+  border-radius: 3px;
+  background: #fafafa;
+  border: 1.4px solid #d4d4d8;
+  color: #52525b;
+}
+
 /* Crisp center vignette so screentone dots sit only in the outer comic corners */
 .card:not(.card--empty) .card-stage::after {
   content: "";
@@ -960,6 +1027,30 @@ html.has-op-cursor *::after {
 
   .card-stage--lg {
     --stage-scale: 1.04;
+  }
+
+  .card--wide {
+    grid-column: span 1;
+  }
+
+  .card-stage--split {
+    flex-direction: column;
+    align-items: center;
+    padding: 1.35rem 1rem;
+    gap: 1rem;
+  }
+
+  .king-dossier {
+    padding-left: 0;
+    padding-top: 0.9rem;
+    border-left: 0;
+    border-top: 2px dashed #d4d4d8;
+    text-align: center;
+    align-items: center;
+  }
+
+  .dossier-specs {
+    justify-content: center;
   }
 
   .grid {

@@ -9,6 +9,9 @@ import './controls/7input';
 import './controls/8toast';
 import './controls/9copy';
 import './controls/10progress';
+import './controls/11rating';
+import './controls/12king';
+import './controls/13select';
 import { atomicSlash, clickMangaCrack, fx, hoverTicks, miniFistStrike, shockwaveRing, smokePuffs, speedLines } from './core/fx';
 
 const toggle = document.getElementById('demo-toggle');
@@ -21,6 +24,9 @@ const input = document.getElementById('demo-input');
 const toast = document.getElementById('demo-toast');
 const copy = document.getElementById('demo-copy');
 const progress = document.getElementById('demo-progress');
+const rating = document.getElementById('demo-rating');
+const king = document.getElementById('demo-king');
+const select = document.getElementById('demo-select');
 const soundBtn = document.getElementById('sound-btn');
 const readout = document.getElementById('state-readout');
 const hitReadout = document.getElementById('hit-readout');
@@ -32,9 +38,13 @@ const inputReadout = document.getElementById('input-readout');
 const toastReadout = document.getElementById('toast-readout');
 const copyReadout = document.getElementById('copy-readout');
 const progressReadout = document.getElementById('progress-readout');
+const ratingReadout = document.getElementById('rating-readout');
+const kingReadout = document.getElementById('king-readout');
+const selectReadout = document.getElementById('select-readout');
 
 const replayButtonBtn = document.getElementById('replay-button');
 const resetDialBtn = document.getElementById('reset-dial') as HTMLButtonElement | null;
+const replayTabsBtn = document.getElementById('replay-tabs');
 const resetHoldBtn = document.getElementById('reset-hold') as HTMLButtonElement | null;
 const replayToastBtn = document.getElementById('replay-toast');
 const replayCopyBtn = document.getElementById('replay-copy');
@@ -93,8 +103,12 @@ tabs?.addEventListener('change', (e) => {
   const { index, label } = (e as CustomEvent<{ index: number; label: string }>).detail;
   if (tabsReadout) {
     tabsReadout.textContent = label;
-    tabsReadout.classList.toggle('is-serious', index === 2);
+    tabsReadout.classList.toggle('is-serious', index === 4);
   }
+});
+
+replayTabsBtn?.addEventListener('click', () => {
+  (tabs as (HTMLElement & { replayEntrance?: () => void }) | null)?.replayEntrance?.();
 });
 
 hold?.addEventListener('detonate', (e) => {
@@ -171,7 +185,7 @@ progress?.addEventListener('click', () => {
 
 progress?.addEventListener('done', () => {
   if (progressReadout) {
-    progressReadout.textContent = 'ESPER MAX';
+    progressReadout.textContent = 'V-SPLIT!';
     progressReadout.classList.add('is-serious');
   }
 });
@@ -182,6 +196,30 @@ replayProgressBtn?.addEventListener('click', () => {
     progressReadout.classList.remove('is-serious');
   }
   (progress as (HTMLElement & { startRun?: (silent?: boolean) => void }) | null)?.startRun?.(false);
+});
+
+rating?.addEventListener('change', (e) => {
+  const { value, level } = (e as CustomEvent<{ value: number; level: string }>).detail;
+  if (ratingReadout) {
+    ratingReadout.textContent = `★ ${value}/5 · ${level}`;
+    ratingReadout.classList.toggle('is-serious', value >= 4);
+  }
+});
+
+king?.addEventListener('engine', (e) => {
+  const { active, overdrive, bpm } = (e as CustomEvent<{ active: boolean; overdrive: boolean; bpm: number }>).detail;
+  if (kingReadout) {
+    kingReadout.textContent = overdrive ? 'OVERDRIVE' : active ? `${bpm} BPM` : '72 BPM';
+    kingReadout.classList.toggle('is-serious', overdrive);
+  }
+});
+
+select?.addEventListener('change', (e) => {
+  const { value, index } = (e as CustomEvent<{ value: string; index: number }>).detail;
+  if (selectReadout) {
+    selectReadout.textContent = value;
+    selectReadout.classList.toggle('is-serious', index === 0);
+  }
 });
 
 const sfxPill = soundBtn?.querySelector('.sfx-pill');
@@ -549,7 +587,7 @@ if (
   let rafRunning = false;
 
   const INTERACTIVE_SEL =
-    'button, a, [role="button"], [role="switch"], [role="tab"], [role="checkbox"], .op-logo, .header-rail, op-toggle, op-button, op-checkbox, op-dial, op-tabs, op-hold, op-input, op-toast, op-copy, op-progress';
+    'button, a, [role="button"], [role="switch"], [role="tab"], [role="checkbox"], .op-logo, .header-rail, op-toggle, op-button, op-checkbox, op-dial, op-tabs, op-hold, op-input, op-toast, op-copy, op-progress, op-rating, op-king, op-select';
 
   const updateHoverState = (e: PointerEvent | MouseEvent) => {
     const path = e.composedPath();

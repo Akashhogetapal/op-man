@@ -20,7 +20,7 @@
       <span class="pm pm-br"></span>
       <span class="bg-margin-serial">
         <span class="serial-dot"></span>
-        VOL.01 · OP-MAN VFX SHEET · 01—10
+        VOL.01 · OP-MAN VFX SHEET · 01—13
       </span>
     </div>
 
@@ -268,7 +268,7 @@
           <p class="subtitle">Zero-dependency manga impact VFX web components — pure TypeScript, Shadow DOM &amp; Canvas 2D.</p>
         </div>
         <div class="topbar-right">
-          <span class="meta-strip">10 Controls · 0 Deps · MIT</span>
+          <span class="meta-strip">13 Controls · 0 Deps · MIT</span>
           <button id="sound-btn" type="button" class="sfx-core" aria-pressed="false" aria-label="Toggle sound effects" title="Toggle procedural manga sound effects">
             <span class="sfx-inner">
               <span class="core-ring" aria-hidden="true">
@@ -359,11 +359,35 @@
           </div>
         </article>
 
-        <!-- #04 -->
-        <article class="card">
+        <!-- #04 (Full 3-column wide flagship Sonic Dash Tabs — 5 headers, alternating L/R punch entrance!) -->
+        <article class="card card--full">
           <div class="card-head">
             <div class="head-top">
               <span class="badge">#04</span>
+              <span class="card-title">Sonic Dash Tabs</span>
+            </div>
+            <div class="head-sub">
+              <span class="verb-tag">DASH</span>
+              <span class="head-cue"><strong>5 headers punch in on load</strong> · click any tab to supersonic dash &amp; ripple neighbors</span>
+            </div>
+          </div>
+          <div class="card-stage">
+            <op-tabs id="demo-tabs" tabs="NORMAL,SERIOUS,SONIC,BURST,MAX"></op-tabs>
+          </div>
+          <div class="card-foot">
+            <span class="card-file">5tabs.ts</span>
+            <span class="foot-actions">
+              <button type="button" class="replay-btn" id="replay-tabs" title="Replay alternating left &amp; right punch entrance">↻ Replay</button>
+              <span class="state-pill" id="tabs-readout">NORMAL</span>
+            </span>
+          </div>
+        </article>
+
+        <!-- #05 (Moved cleanly below #04 full-width tabs) -->
+        <article class="card">
+          <div class="card-head">
+            <div class="head-top">
+              <span class="badge">#05</span>
               <span class="card-title">Elastic Power Slider</span>
             </div>
             <div class="head-sub">
@@ -380,27 +404,6 @@
               <button type="button" class="replay-btn" id="reset-dial" hidden title="Reset slider to 40%">↺ Reset</button>
               <span class="state-pill" id="dial-readout">40%</span>
             </span>
-          </div>
-        </article>
-
-        <!-- #05 -->
-        <article class="card">
-          <div class="card-head">
-            <div class="head-top">
-              <span class="badge">#05</span>
-              <span class="card-title">Sonic Dash Tabs</span>
-            </div>
-            <div class="head-sub">
-              <span class="verb-tag">DASH</span>
-              <span class="head-cue"><strong>Click tabs</strong> to supersonic dash across</span>
-            </div>
-          </div>
-          <div class="card-stage card-stage--lg">
-            <op-tabs id="demo-tabs" tabs="NORMAL,SERIOUS,MAX"></op-tabs>
-          </div>
-          <div class="card-foot">
-            <span class="card-file">5tabs.ts</span>
-            <span class="state-pill" id="tabs-readout">NORMAL</span>
           </div>
         </article>
 
@@ -449,8 +452,8 @@
           </div>
         </article>
 
-        <!-- #08 -->
-        <article class="card">
+        <!-- #08 (2-column wide to keep 3-col manga grid 100% flush) -->
+        <article class="card card--wide">
           <div class="card-head">
             <div class="head-top">
               <span class="badge">#08</span>
@@ -497,53 +500,101 @@
           </div>
         </article>
 
-        <!-- #10 -->
-        <article class="card">
+        <!-- #10 (2-column wide Lord Boros Meteoric Burst vs. Serious V-Split Arena) -->
+        <article class="card card--wide">
           <div class="card-head">
             <div class="head-top">
               <span class="badge">#10</span>
-              <span class="card-title">Psychic Esper Bar</span>
+              <span class="card-title">Boros Meteoric Burst</span>
             </div>
             <div class="head-sub">
-              <span class="verb-tag">BOOST</span>
-              <span class="head-cue"><strong>Tap mid-charge</strong> for +18% esper surge</span>
+              <span class="verb-tag">CLASH</span>
+              <span class="head-cue"><strong>Shatter armor</strong> &amp; part the Collapsing Star beam in a V-split</span>
             </div>
           </div>
-          <div class="card-stage card-stage--lg">
+          <div class="card-stage">
             <op-progress id="demo-progress"></op-progress>
           </div>
           <div class="card-foot">
             <span class="card-file">10progress.ts</span>
             <span class="foot-actions">
-              <button type="button" class="replay-btn" id="replay-progress" title="Replay Esper progress">↻ Replay</button>
+              <button type="button" class="replay-btn" id="replay-progress" title="Replay Boros vs. Saitama clash">↻ Replay</button>
               <span class="state-pill" id="progress-readout">CHARGING</span>
             </span>
           </div>
         </article>
 
-        <!-- #11 placeholder -->
-        <article class="card card--empty" aria-label="Slot 11 coming soon">
+        <!-- #11 (1-column Cosmic Fear Garou Singularity Rating right beside #10 Boros!) -->
+        <article class="card">
           <div class="card-head">
             <div class="head-top">
-              <span class="badge badge--muted">#11</span>
-              <span class="card-title">Next control</span>
+              <span class="badge">#11</span>
+              <span class="card-title">Cosmic Singularity Rating</span>
+            </div>
+            <div class="head-sub">
+              <span class="verb-tag">RATE</span>
+              <span class="head-cue"><strong>Rate 1–5 stars</strong> via orbit or tap void</span>
             </div>
           </div>
           <div class="card-stage">
-            <span class="empty-label">COMING SOON</span>
+            <op-rating id="demo-rating" value="3"></op-rating>
+          </div>
+          <div class="card-foot">
+            <span class="card-file">11rating.ts</span>
+            <span class="state-pill" id="rating-readout">★ 3/5 · DEMON</span>
           </div>
         </article>
 
-        <!-- #12 placeholder -->
-        <article class="card card--empty" aria-label="Slot 12 coming soon">
+        <!-- #12 (2-column wide showcase panel) -->
+        <article class="card card--wide">
           <div class="card-head">
             <div class="head-top">
-              <span class="badge badge--muted">#12</span>
-              <span class="card-title">Next control</span>
+              <span class="badge">#12</span>
+              <span class="card-title">King Engine Badge</span>
+            </div>
+            <div class="head-sub">
+              <span class="verb-tag">HOVER</span>
+              <span class="head-cue"><strong>Hover to roar</strong> · click to lock 210 BPM overdrive</span>
             </div>
           </div>
-          <div class="card-stage">
-            <span class="empty-label">COMING SOON</span>
+          <div class="card-stage card-stage--split">
+            <op-king id="demo-king"></op-king>
+            <div class="king-dossier" aria-label="King Engine concept details">
+              <div class="dossier-kicker">STATUS BADGE · HOVER POPOVER</div>
+              <p class="dossier-desc">
+                Drop-in live telemetry pill for <strong>API health</strong>, <strong>player ranks</strong>, or <strong>alert spikes</strong> — calm at rest, roaring sub-bass heartbeat &amp; seismic rings on hover.
+              </p>
+              <div class="dossier-specs">
+                <span>72 BPM IDLE</span>
+                <span>148 BPM HOVER</span>
+                <span>210 BPM LOCK</span>
+              </div>
+            </div>
+          </div>
+          <div class="card-foot">
+            <span class="card-file">12king.ts</span>
+            <span class="state-pill" id="king-readout">72 BPM</span>
+          </div>
+        </article>
+
+        <!-- #13 (sits cleanly beside #12 on Row 5!) -->
+        <article class="card">
+          <div class="card-head">
+            <div class="head-top">
+              <span class="badge">#13</span>
+              <span class="card-title">Katana Fan Select</span>
+            </div>
+            <div class="head-sub">
+              <span class="verb-tag">UNSHEATHE</span>
+              <span class="head-cue"><strong>Fan 4 blades</strong> in an arc &amp; slash pick</span>
+            </div>
+          </div>
+          <div class="card-stage card-stage--md">
+            <op-select id="demo-select" options="S-CLASS,A-CLASS,B-CLASS,C-CLASS" value="S-CLASS"></op-select>
+          </div>
+          <div class="card-foot">
+            <span class="card-file">13select.ts</span>
+            <span class="state-pill is-serious" id="select-readout">S-CLASS</span>
           </div>
         </article>
       </section>
