@@ -345,6 +345,7 @@ export class OpProgress extends HTMLElement {
   private lastHoverBolt = 0;
   private runs = 0;
   private silentRun = true;
+  private userInteracted = false;
   private io: IntersectionObserver | null = null;
   private hasAutoStarted = false;
 
@@ -369,9 +370,11 @@ export class OpProgress extends HTMLElement {
     this.stage.addEventListener('mouseleave', this.onLeave);
 
     if (this.getAttribute('autoplay') !== 'false') {
-      // Wait until Card #10 actually enters the viewport so the user always sees the live 0 -> 100% surge!
-      this.tagEl.textContent = 'READY TO SURGE';
-      this.value = 0;
+      // First paint starts visibly mid-charge (32%) inviting the boost tap,
+      // then surges live when scrolled into view and gently loops until clicked!
+      this.stage.classList.add('is-floating');
+      this.tagEl.textContent = 'TAP TO BOOST +18%';
+      this.value = 32;
       this.renderValue();
 
       if (typeof IntersectionObserver !== 'undefined') {
@@ -382,14 +385,14 @@ export class OpProgress extends HTMLElement {
               this.hasAutoStarted = true;
               this.io?.disconnect();
               this.io = null;
-              this.startTimer = window.setTimeout(() => this.startRun(true), 220);
+              this.startTimer = window.setTimeout(() => this.startRun(true, 0), 180);
             }
           },
-          { threshold: 0.35 },
+          { threshold: 0.25 },
         );
         this.io.observe(this);
       } else {
-        this.startTimer = window.setTimeout(() => this.startRun(true), 420);
+        this.startTimer = window.setTimeout(() => this.startRun(true, 0), 320);
       }
     }
   }
@@ -454,6 +457,7 @@ export class OpProgress extends HTMLElement {
 
   private onClick = (e: MouseEvent): void => {
     if (this.hasAttribute('disabled')) return;
+    this.userInteracted = true;
 
     // Click while charging = +18% psychic boost surge! Click when done = replay!
     if (this.charging && this.value < 100) {
@@ -467,23 +471,24 @@ export class OpProgress extends HTMLElement {
       return;
     }
 
-    this.startRun(false);
+    this.startRun(false, 0);
   };
 
-  public startRun(silent = false): void {
+  public startRun(silent = false, initialValue = 0): void {
     this.clearTimers();
     this.silentRun = silent;
+    if (!silent) this.userInteracted = true;
     this.charging = true;
-    this.value = 0;
+    this.value = initialValue;
     this.boost = 0;
     this.stage.classList.remove('is-done', 'phase-yellow', 'phase-green');
     this.stage.classList.add('is-floating');
-    this.tagEl.textContent = 'CLICK TO BOOST';
+    this.tagEl.textContent = 'TAP TO BOOST +18%';
     this.renderValue();
     this.dispatchEvent(new CustomEvent('start', { bubbles: true }));
 
-    // Paced 3.6s anime power-surge climb so users see Red -> Yellow -> Green live & can click-boost!
-    const duration = 3600;
+    // Paced 4.2s anime power-surge climb in silent demo (2.8s interactive) so users always catch the charging moment!
+    const duration = silent ? 4200 : 2800;
     const start = performance.now();
     let lastWisp = 0;
     let lastBolt = 0;
@@ -492,9 +497,9 @@ export class OpProgress extends HTMLElement {
 
     const step = (now: number) => {
       const t = Math.min(1, (now - start) / duration);
-      // Authentic Esper surge pulses (3 distinct psychic swells climbing cleanly from 0 -> 100)
+      // Authentic Esper surge pulses (3 distinct psychic swells climbing cleanly from initialValue -> 100)
       const surgeWave = Math.sin(t * Math.PI * 3) * (1 - t) * 4.5;
-      const base = Math.max(0, t * 100 + surgeWave);
+      const base = Math.max(initialValue, initialValue + t * (100 - initialValue) + surgeWave);
       this.value = Math.min(100, base + this.boost);
       this.renderValue();
 
@@ -550,6 +555,15 @@ export class OpProgress extends HTMLElement {
       }
 
       this.dispatchEvent(new CustomEvent('done', { detail: { runs: this.runs }, bubbles: true }));
+
+      // Until the user manually interacts, softly loop the charging demo so they never arrive at a dead 100% bar!
+      if (!this.userInteracted && this.getAttribute('autoplay') !== 'false') {
+        this.startTimer = window.setTimeout(() => {
+          if (!this.userInteracted && !document.hidden) {
+            this.startRun(true, 0);
+          }
+        }, 1600);
+      }
     };
 
     this.rafId = requestAnimationFrame(step);

@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
   </head>
@@ -22,6 +22,100 @@
         <span class="serial-dot"></span>
         VOL.01 · OP-MAN VFX SHEET · 01—10
       </span>
+    </div>
+
+    <!-- Tiny OP-MAN Die-Cut Vinyl Stickers along the Left Margin -->
+    <div class="bg-stickers-left" id="bg-stickers-left" aria-hidden="true">
+      <!-- 1. Tiny Red Hero Punch Glove Sticker (upper-left) -->
+      <svg class="mini-sticker mini-sticker--fist" viewBox="0 0 110 110" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <filter id="mini-diecut-1" x="-25%" y="-25%" width="150%" height="150%">
+            <feMorphology in="SourceAlpha" operator="dilate" radius="7" result="ws" />
+            <feFlood flood-color="#ffffff" result="wc" />
+            <feComposite in="wc" in2="ws" operator="in" result="wb" />
+            <feMorphology in="ws" operator="dilate" radius="1.6" result="rs" />
+            <feFlood flood-color="#d4d4d8" result="rc" />
+            <feComposite in="rc" in2="rs" operator="in" result="rb" />
+            <feDropShadow in="rb" dx="2" dy="5" stdDeviation="4" flood-color="#141416" flood-opacity="0.16" result="sh" />
+            <feMerge>
+              <feMergeNode in="sh" />
+              <feMergeNode in="rb" />
+              <feMergeNode in="wb" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+        <g filter="url(#mini-diecut-1)">
+          <rect x="14" y="40" width="16" height="30" rx="5" fill="#7f1d1d" stroke="#141416" stroke-width="4" />
+          <rect x="26" y="38" width="8" height="34" rx="2" fill="#facc15" stroke="#141416" stroke-width="3.2" />
+          <path d="M33 36 Q33 24 47 24 L74 24 Q92 24 92 43 L92 67 Q92 86 72 86 L47 86 Q33 86 33 73 Z"
+                fill="#c92a2a" stroke="#141416" stroke-width="4.2" stroke-linejoin="round" />
+          <path d="M36 69 Q54 78 86 69 L86 73 Q82 82 70 82 L47 82 Q36 82 36 73 Z" fill="#8c1d22" />
+          <path d="M74 36 L74 50 M74 58 L74 72" stroke="#141416" stroke-width="3.5" stroke-linecap="round" />
+          <path d="M40 62 Q50 52 64 58 Q70 62 66 72 Q54 78 40 70 Z"
+                fill="#c92a2a" stroke="#141416" stroke-width="3.5" stroke-linejoin="round" />
+          <path d="M44 34 Q58 32 69 36" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round" opacity="0.9" />
+        </g>
+      </svg>
+
+      <!-- 2. Tiny 4-Bladed Sonic Shuriken Sticker (mid-left) -->
+      <svg class="mini-sticker mini-sticker--shuriken" viewBox="0 0 110 110" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <filter id="mini-diecut-2" x="-25%" y="-25%" width="150%" height="150%">
+            <feMorphology in="SourceAlpha" operator="dilate" radius="7" result="ws" />
+            <feFlood flood-color="#ffffff" result="wc" />
+            <feComposite in="wc" in2="ws" operator="in" result="wb" />
+            <feMorphology in="ws" operator="dilate" radius="1.6" result="rs" />
+            <feFlood flood-color="#d4d4d8" result="rc" />
+            <feComposite in="rc" in2="rs" operator="in" result="rb" />
+            <feDropShadow in="rb" dx="2" dy="5" stdDeviation="4" flood-color="#141416" flood-opacity="0.16" result="sh" />
+            <feMerge>
+              <feMergeNode in="sh" />
+              <feMergeNode in="rb" />
+              <feMergeNode in="wb" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+        <g filter="url(#mini-diecut-2)">
+          <path d="M55 12 L67 43 L98 55 L67 67 L55 98 L43 67 L12 55 L43 43 Z"
+                fill="#141416" stroke="#141416" stroke-width="4" stroke-linejoin="round" />
+          <path d="M55 18 L63 45 L55 55 Z M92 55 L65 63 L55 55 Z M55 92 L47 65 L55 55 Z M18 55 L45 47 L55 55 Z"
+                fill="#3f3f46" />
+          <circle cx="55" cy="55" r="10" fill="#facc15" stroke="#141416" stroke-width="3.6" />
+          <circle cx="55" cy="55" r="3.5" fill="#ffffff" stroke="#141416" stroke-width="2" />
+        </g>
+      </svg>
+
+      <!-- 3. Tiny Genos Core Reactor / Esper Badge Sticker (lower-left) -->
+      <svg class="mini-sticker mini-sticker--core" viewBox="0 0 110 110" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <filter id="mini-diecut-3" x="-25%" y="-25%" width="150%" height="150%">
+            <feMorphology in="SourceAlpha" operator="dilate" radius="7" result="ws" />
+            <feFlood flood-color="#ffffff" result="wc" />
+            <feComposite in="wc" in2="ws" operator="in" result="wb" />
+            <feMorphology in="ws" operator="dilate" radius="1.6" result="rs" />
+            <feFlood flood-color="#d4d4d8" result="rc" />
+            <feComposite in="rc" in2="rs" operator="in" result="rb" />
+            <feDropShadow in="rb" dx="2" dy="5" stdDeviation="4" flood-color="#141416" flood-opacity="0.16" result="sh" />
+            <feMerge>
+              <feMergeNode in="sh" />
+              <feMergeNode in="rb" />
+              <feMergeNode in="wb" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+        <g filter="url(#mini-diecut-3)">
+          <polygon points="55,14 91,34 91,76 55,96 19,76 19,34"
+                   fill="#141416" stroke="#141416" stroke-width="4" stroke-linejoin="round" />
+          <polygon points="55,23 83,39 83,71 55,87 27,71 27,39"
+                   fill="#facc15" stroke="#141416" stroke-width="3" stroke-linejoin="round" />
+          <circle cx="55" cy="55" r="18" fill="#c92a2a" stroke="#141416" stroke-width="3.5" />
+          <circle cx="55" cy="55" r="7.5" fill="#ffffff" stroke="#141416" stroke-width="2.6" />
+          <path d="M55 23 L55 37 M83 71 L70 64 M27 71 L40 64" stroke="#141416" stroke-width="3" stroke-linecap="round" />
+        </g>
+      </svg>
     </div>
 
     <!-- Oversized Die-Cut OPM "OK." Vinyl Manga Sticker in Background -->
@@ -171,20 +265,23 @@
           <h1 class="op-logo" aria-label="OP-MAN">
             <span class="op-red">OP</span><span class="op-dash">-</span><span class="op-ink">MAN</span>
           </h1>
-          <p class="subtitle">Zero-dependency manga impact VFX web components.</p>
+          <p class="subtitle">Zero-dependency manga impact VFX web components — pure TypeScript, Shadow DOM &amp; Canvas 2D.</p>
         </div>
-        <button id="sound-btn" type="button" class="sfx-core" aria-pressed="false" aria-label="Toggle sound effects" title="Toggle procedural manga sound effects">
-          <span class="sfx-inner">
-            <span class="core-ring" aria-hidden="true">
-              <span class="core-dot"></span>
+        <div class="topbar-right">
+          <span class="meta-strip">10 Controls · 0 Deps · MIT</span>
+          <button id="sound-btn" type="button" class="sfx-core" aria-pressed="false" aria-label="Toggle sound effects" title="Toggle procedural manga sound effects">
+            <span class="sfx-inner">
+              <span class="core-ring" aria-hidden="true">
+                <span class="core-dot"></span>
+              </span>
+              <span class="eq" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </span>
+              <span class="sfx-word">SFX:</span>
+              <span class="sfx-pill">OFF</span>
             </span>
-            <span class="eq" aria-hidden="true">
-              <span></span><span></span><span></span>
-            </span>
-            <span class="sfx-word">SFX:</span>
-            <span class="sfx-pill">OFF</span>
-          </span>
-        </button>
+          </button>
+        </div>
         <div class="header-rail" id="header-rail" aria-hidden="true">
           <svg class="rail-svg" id="rail-svg" viewBox="0 0 1000 32" preserveAspectRatio="none">
             <path class="rail-shadow" id="rail-shadow" d="M 0 16 Q 500 16 1000 16" />
@@ -199,40 +296,44 @@
         <!-- #01 -->
         <article class="card">
           <div class="card-head">
-            <span class="badge">#01</span>
-            <span class="card-title">Fist Punch Toggle</span>
-            <span class="verb-tag">CLICK</span>
+            <div class="head-top">
+              <span class="badge">#01</span>
+              <span class="card-title">Fist Punch Toggle</span>
+            </div>
+            <div class="head-sub">
+              <span class="verb-tag">CLICK</span>
+              <span class="head-cue"><strong>Punch</strong> between Normal &amp; Serious</span>
+            </div>
           </div>
-          <p class="card-cue"><span class="cue-arrow" aria-hidden="true">▸</span><span><strong>Click to punch</strong> — slams right &amp; shatters into Serious Mode.</span></p>
-          <div class="card-stage">
-            <op-toggle id="demo-toggle"></op-toggle>
+          <div class="card-stage card-stage--lg">
+            <op-toggle id="demo-toggle" label="Toggle Serious Mode"></op-toggle>
           </div>
           <div class="card-foot">
             <span class="card-file">1toggle.ts</span>
-            <span class="dual-state" id="state-readout">
-              <span class="ds-pill is-active" data-mode="normal">NORMAL</span>
-              <span class="ds-sep">/</span>
-              <span class="ds-pill" data-mode="serious">SERIOUS</span>
-            </span>
+            <span class="state-pill" id="state-readout">NORMAL</span>
           </div>
         </article>
 
         <!-- #02 -->
         <article class="card">
           <div class="card-head">
-            <span class="badge">#02</span>
-            <span class="card-title">Slash-Save Button</span>
-            <span class="verb-tag">SLASH</span>
+            <div class="head-top">
+              <span class="badge">#02</span>
+              <span class="card-title">Slash-Save Button</span>
+            </div>
+            <div class="head-sub">
+              <span class="verb-tag">SLASH</span>
+              <span class="head-cue"><strong>Slice open</strong> to stamp Saved inside</span>
+            </div>
           </div>
-          <p class="card-cue"><span class="cue-arrow" aria-hidden="true">▸</span><span><strong>Click to slash</strong> — rips the block open to stamp Saved inside.</span></p>
-          <div class="card-stage">
+          <div class="card-stage card-stage--md">
             <op-button id="demo-button" saved-label="SAVED">SAVE</op-button>
           </div>
           <div class="card-foot">
             <span class="card-file">2button.ts</span>
             <span class="foot-actions">
               <button type="button" class="replay-btn" id="replay-button" title="Replay slash-save">↻ Replay</button>
-              <span class="hint" id="hit-readout">READY</span>
+              <span class="state-pill" id="hit-readout">READY</span>
             </span>
           </div>
         </article>
@@ -240,40 +341,44 @@
         <!-- #03 -->
         <article class="card">
           <div class="card-head">
-            <span class="badge">#03</span>
-            <span class="card-title">Impact Checkbox</span>
-            <span class="verb-tag">STAMP</span>
+            <div class="head-top">
+              <span class="badge">#03</span>
+              <span class="card-title">Impact Checkbox</span>
+            </div>
+            <div class="head-sub">
+              <span class="verb-tag">STAMP</span>
+              <span class="head-cue"><strong>Slam stamp</strong> to break the limiter</span>
+            </div>
           </div>
-          <p class="card-cue"><span class="cue-arrow" aria-hidden="true">▸</span><span><strong>Click to stamp</strong> — breaks the panel frame &amp; unseals limiter.</span></p>
-          <div class="card-stage">
+          <div class="card-stage card-stage--md">
             <op-checkbox id="demo-checkbox" unchecked-label="LIMITER: LOCKED" checked-label="LIMITER: BROKEN!">LIMITER</op-checkbox>
           </div>
           <div class="card-foot">
             <span class="card-file">3checkbox.ts</span>
-            <span class="dual-state" id="check-readout">
-              <span class="ds-pill is-active" data-mode="off">LOCKED</span>
-              <span class="ds-sep">/</span>
-              <span class="ds-pill" data-mode="on">BROKEN!</span>
-            </span>
+            <span class="state-pill" id="check-readout">LOCKED</span>
           </div>
         </article>
 
         <!-- #04 -->
         <article class="card">
           <div class="card-head">
-            <span class="badge">#04</span>
-            <span class="card-title">Elastic Power Slider</span>
-            <span class="verb-tag">DRAG</span>
+            <div class="head-top">
+              <span class="badge">#04</span>
+              <span class="card-title">Elastic Power Slider</span>
+            </div>
+            <div class="head-sub">
+              <span class="verb-tag">DRAG</span>
+              <span class="head-cue"><strong>Bend bowstring</strong> &amp; release to snap</span>
+            </div>
           </div>
-          <p class="card-cue"><span class="cue-arrow" aria-hidden="true">▸</span><span><strong>Drag to bend</strong> — release for the elastic bowstring snap.</span></p>
-          <div class="card-stage">
+          <div class="card-stage card-stage--lg">
             <op-dial id="demo-dial" value="40"></op-dial>
           </div>
           <div class="card-foot">
             <span class="card-file">4slider.ts</span>
             <span class="foot-actions">
               <button type="button" class="replay-btn" id="reset-dial" hidden title="Reset slider to 40%">↺ Reset</button>
-              <span class="hint" id="dial-readout">40%</span>
+              <span class="state-pill" id="dial-readout">40%</span>
             </span>
           </div>
         </article>
@@ -281,36 +386,44 @@
         <!-- #05 -->
         <article class="card">
           <div class="card-head">
-            <span class="badge">#05</span>
-            <span class="card-title">Sonic Dash Tabs</span>
-            <span class="verb-tag">DASH</span>
+            <div class="head-top">
+              <span class="badge">#05</span>
+              <span class="card-title">Sonic Dash Tabs</span>
+            </div>
+            <div class="head-sub">
+              <span class="verb-tag">DASH</span>
+              <span class="head-cue"><strong>Click tabs</strong> to supersonic dash across</span>
+            </div>
           </div>
-          <p class="card-cue"><span class="cue-arrow" aria-hidden="true">▸</span><span><strong>Click any tab</strong> — Sonic dashes across &amp; knocks neighbors back.</span></p>
-          <div class="card-stage">
+          <div class="card-stage card-stage--lg">
             <op-tabs id="demo-tabs" tabs="NORMAL,SERIOUS,MAX"></op-tabs>
           </div>
           <div class="card-foot">
             <span class="card-file">5tabs.ts</span>
-            <span class="hint" id="tabs-readout">NORMAL</span>
+            <span class="state-pill" id="tabs-readout">NORMAL</span>
           </div>
         </article>
 
         <!-- #06 -->
         <article class="card">
           <div class="card-head">
-            <span class="badge">#06</span>
-            <span class="card-title">Saitama Flick Delete</span>
-            <span class="verb-tag verb-tag--hot">HOLD</span>
+            <div class="head-top">
+              <span class="badge">#06</span>
+              <span class="card-title">Saitama Flick Delete</span>
+            </div>
+            <div class="head-sub">
+              <span class="verb-tag">HOLD</span>
+              <span class="head-cue"><strong>Hold to 100%</strong> to flick card off-screen</span>
+            </div>
           </div>
-          <p class="card-cue"><span class="cue-arrow" aria-hidden="true">▸</span><span><strong>Hold to 100%</strong> — Saitama flicks the card spinning off-screen.</span></p>
-          <div class="card-stage">
+          <div class="card-stage card-stage--lg">
             <op-hold id="demo-hold" label="HOLD TO DELETE" broken-label="DELETED"></op-hold>
           </div>
           <div class="card-foot">
             <span class="card-file">6hold.ts</span>
             <span class="foot-actions">
-              <button type="button" class="replay-btn is-hot" id="reset-hold" hidden title="Restore flicked card">↺ Restore</button>
-              <span class="hint" id="hold-readout">READY</span>
+              <button type="button" class="replay-btn" id="reset-hold" hidden title="Restore flicked card">↺ Restore</button>
+              <span class="state-pill" id="hold-readout">READY</span>
             </span>
           </div>
         </article>
@@ -318,28 +431,36 @@
         <!-- #07 -->
         <article class="card">
           <div class="card-head">
-            <span class="badge">#07</span>
-            <span class="card-title">Impact Input</span>
-            <span class="verb-tag">TYPE</span>
+            <div class="head-top">
+              <span class="badge">#07</span>
+              <span class="card-title">Impact Input</span>
+            </div>
+            <div class="head-sub">
+              <span class="verb-tag">TYPE</span>
+              <span class="head-cue"><strong>Press Enter</strong> to punch-send across</span>
+            </div>
           </div>
-          <p class="card-cue"><span class="cue-arrow" aria-hidden="true">▸</span><span><strong>Type &amp; hit Enter</strong> — hero fist slams it across &amp; yanks back.</span></p>
           <div class="card-stage">
             <op-input id="demo-input" placeholder="Type & hit Enter..."></op-input>
           </div>
           <div class="card-foot">
             <span class="card-file">7input.ts</span>
-            <span class="hint" id="input-readout">IDLE</span>
+            <span class="state-pill" id="input-readout">IDLE</span>
           </div>
         </article>
 
         <!-- #08 -->
         <article class="card">
           <div class="card-head">
-            <span class="badge">#08</span>
-            <span class="card-title">Manga Toasts (×3)</span>
-            <span class="verb-tag">SPAWN</span>
+            <div class="head-top">
+              <span class="badge">#08</span>
+              <span class="card-title">Manga Toasts (×3)</span>
+            </div>
+            <div class="head-sub">
+              <span class="verb-tag">SPAWN</span>
+              <span class="head-cue"><strong>Click to spawn</strong> · drag toast to flick</span>
+            </div>
           </div>
-          <p class="card-cue"><span class="cue-arrow" aria-hidden="true">▸</span><span><strong>Click to spawn</strong> — drag any toast right to flick it away.</span></p>
           <div class="card-stage">
             <op-toast id="demo-toast"></op-toast>
           </div>
@@ -347,7 +468,7 @@
             <span class="card-file">8toast.ts</span>
             <span class="foot-actions">
               <button type="button" class="replay-btn" id="replay-toast" title="Replay toast">↻ Replay</button>
-              <span class="hint" id="toast-readout">READY</span>
+              <span class="state-pill" id="toast-readout">READY</span>
             </span>
           </div>
         </article>
@@ -355,11 +476,15 @@
         <!-- #09 -->
         <article class="card">
           <div class="card-head">
-            <span class="badge">#09</span>
-            <span class="card-title">Slash Copy</span>
-            <span class="verb-tag">COPY</span>
+            <div class="head-top">
+              <span class="badge">#09</span>
+              <span class="card-title">Slash Copy</span>
+            </div>
+            <div class="head-sub">
+              <span class="verb-tag">COPY</span>
+              <span class="head-cue"><strong>Katana-slash</strong> &amp; roll shuriken across</span>
+            </div>
           </div>
-          <p class="card-cue"><span class="cue-arrow" aria-hidden="true">▸</span><span><strong>Click to copy</strong> — katana-slashes &amp; rolls a shuriken across.</span></p>
           <div class="card-stage">
             <op-copy id="demo-copy" value="npm i op-man"></op-copy>
           </div>
@@ -367,7 +492,7 @@
             <span class="card-file">9copy.ts</span>
             <span class="foot-actions">
               <button type="button" class="replay-btn" id="replay-copy" title="Replay slash copy">↻ Replay</button>
-              <span class="hint" id="copy-readout">READY</span>
+              <span class="state-pill" id="copy-readout">READY</span>
             </span>
           </div>
         </article>
@@ -375,19 +500,23 @@
         <!-- #10 -->
         <article class="card">
           <div class="card-head">
-            <span class="badge">#10</span>
-            <span class="card-title">Psychic Esper Bar</span>
-            <span class="verb-tag verb-tag--esper">BOOST</span>
+            <div class="head-top">
+              <span class="badge">#10</span>
+              <span class="card-title">Psychic Esper Bar</span>
+            </div>
+            <div class="head-sub">
+              <span class="verb-tag">BOOST</span>
+              <span class="head-cue"><strong>Tap mid-charge</strong> for +18% esper surge</span>
+            </div>
           </div>
-          <p class="card-cue"><span class="cue-arrow" aria-hidden="true">▸</span><span><strong>Click mid-charge</strong> — triggers +18% esper surge to overload.</span></p>
-          <div class="card-stage">
+          <div class="card-stage card-stage--lg">
             <op-progress id="demo-progress"></op-progress>
           </div>
           <div class="card-foot">
             <span class="card-file">10progress.ts</span>
             <span class="foot-actions">
               <button type="button" class="replay-btn" id="replay-progress" title="Replay Esper progress">↻ Replay</button>
-              <span class="hint" id="progress-readout">POISED</span>
+              <span class="state-pill" id="progress-readout">CHARGING</span>
             </span>
           </div>
         </article>
@@ -395,8 +524,10 @@
         <!-- #11 placeholder -->
         <article class="card card--empty" aria-label="Slot 11 coming soon">
           <div class="card-head">
-            <span class="badge badge--muted">#11</span>
-            <span class="card-title">Next control</span>
+            <div class="head-top">
+              <span class="badge badge--muted">#11</span>
+              <span class="card-title">Next control</span>
+            </div>
           </div>
           <div class="card-stage">
             <span class="empty-label">COMING SOON</span>
@@ -406,8 +537,10 @@
         <!-- #12 placeholder -->
         <article class="card card--empty" aria-label="Slot 12 coming soon">
           <div class="card-head">
-            <span class="badge badge--muted">#12</span>
-            <span class="card-title">Next control</span>
+            <div class="head-top">
+              <span class="badge badge--muted">#12</span>
+              <span class="card-title">Next control</span>
+            </div>
           </div>
           <div class="card-stage">
             <span class="empty-label">COMING SOON</span>

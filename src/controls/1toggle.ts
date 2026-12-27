@@ -40,7 +40,7 @@ TEMPLATE.innerHTML = /* html */ `
 
     .track {
       position: relative;
-      width: 130px;
+      width: 146px;
       height: 58px;
       padding: 0;
       border-radius: 999px;
@@ -135,21 +135,22 @@ TEMPLATE.innerHTML = /* html */ `
       animation: fist-charge 180ms ease-in-out infinite;
     }
 
-    /* Unmistakable in-track state labels + right-wall impact target cue */
+    /* Unmistakable in-track state labels with generous inner padding (zero clipping!) */
     .mode-label {
       position: absolute;
       top: 50%;
       transform: translateY(-50%);
       font-family: "Archivo Black", "Impact", "Arial Black", system-ui, sans-serif;
-      font-size: 0.62rem;
-      letter-spacing: 0.08em;
+      font-size: 0.64rem;
+      letter-spacing: 0.06em;
       pointer-events: none;
+      white-space: nowrap;
       transition: opacity 120ms ease, transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
       z-index: 1;
     }
 
     .mode-normal {
-      right: 15px;
+      right: 18px;
       color: #141416;
       opacity: 0.92;
       text-decoration: underline;
@@ -159,7 +160,7 @@ TEMPLATE.innerHTML = /* html */ `
     }
 
     .mode-serious {
-      left: 12px;
+      left: 16px;
       color: #ffffff;
       text-shadow: 1.5px 1.5px 0 #141416;
       text-decoration: underline;
@@ -180,31 +181,8 @@ TEMPLATE.innerHTML = /* html */ `
       transform: translateY(-50%) translateX(0);
     }
 
-    /* Tiny crimson bullseye notch on right inner wall when OFF ("punch here!") */
-    .impact-target {
-      position: absolute;
-      right: 6px;
-      top: 50%;
-      width: 4px;
-      height: 16px;
-      border-radius: 2px;
-      background: #c92a2a;
-      transform: translateY(-50%);
-      opacity: 0.45;
-      pointer-events: none;
-      transition: opacity 120ms ease;
-    }
-
-    .track:hover .impact-target {
-      opacity: 0.9;
-    }
-
-    :host([checked]) .impact-target {
-      opacity: 0;
-    }
-
     :host([checked]) .track:hover .knob {
-      transform: translate3d(70px, -50%, 0) scale(1.07) rotate(5deg);
+      transform: translate3d(86px, -50%, 0) scale(1.07) rotate(5deg);
     }
 
     /* Etched comic crack lines on the right impact wall */
@@ -295,26 +273,26 @@ TEMPLATE.innerHTML = /* html */ `
         transform: translate3d(-6px, -50%, 0) scale(0.92, 1.06) rotate(-10deg);
       }
       42% {
-        transform: translate3d(78px, -50%, 0) scale(1.26, 0.82) rotate(4deg);
+        transform: translate3d(94px, -50%, 0) scale(1.26, 0.82) rotate(4deg);
       }
       56% {
-        transform: translate3d(73px, -50%, 0) scale(0.84, 1.18) rotate(0deg);
+        transform: translate3d(89px, -50%, 0) scale(0.84, 1.18) rotate(0deg);
       }
       76% {
-        transform: translate3d(71px, -50%, 0) scale(1.06, 0.96) rotate(0deg);
+        transform: translate3d(87px, -50%, 0) scale(1.06, 0.96) rotate(0deg);
       }
       100% {
-        transform: translate3d(70px, -50%, 0) scale(1, 1) rotate(0deg);
+        transform: translate3d(86px, -50%, 0) scale(1, 1) rotate(0deg);
       }
     }
 
     /* Return left calmly */
     @keyframes fist-return {
       0% {
-        transform: translate3d(70px, -50%, 0) scale(1, 1);
+        transform: translate3d(86px, -50%, 0) scale(1, 1);
       }
       40% {
-        transform: translate3d(20px, -50%, 0) scale(1.14, 0.88);
+        transform: translate3d(24px, -50%, 0) scale(1.14, 0.88);
       }
       74% {
         transform: translate3d(-3px, -50%, 0) scale(0.94, 1.05);
@@ -365,11 +343,10 @@ TEMPLATE.innerHTML = /* html */ `
     }
   </style>
 
-  <button class="track" type="button" role="switch" aria-checked="false">
+  <button class="track" type="button" role="switch" aria-checked="false" aria-label="Toggle Serious Mode">
     <span class="glint-mask" aria-hidden="true"></span>
     <span class="mode-label mode-normal" aria-hidden="true">NORMAL</span>
     <span class="mode-label mode-serious" aria-hidden="true">SERIOUS</span>
-    <span class="impact-target" aria-hidden="true"></span>
     <span class="trail" aria-hidden="true"></span>
 
     <!-- Crisp comic fracture lines etched into the right wall -->
@@ -423,7 +400,7 @@ TEMPLATE.innerHTML = /* html */ `
 
 export class OpToggle extends HTMLElement {
   static get observedAttributes(): string[] {
-    return ['checked', 'disabled'];
+    return ['checked', 'disabled', 'label'];
   }
 
   private track: HTMLButtonElement;
@@ -473,9 +450,10 @@ export class OpToggle extends HTMLElement {
   private syncUI(instant: boolean): void {
     const isOn = this.checked;
     this.track.setAttribute('aria-checked', String(isOn));
+    this.track.setAttribute('aria-label', this.getAttribute('label') || 'Toggle Serious Mode');
     if (instant) {
       this.knob.style.transform = isOn
-        ? 'translate3d(70px, -50%, 0)'
+        ? 'translate3d(86px, -50%, 0)'
         : 'translate3d(0, -50%, 0)';
     }
   }

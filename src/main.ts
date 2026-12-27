@@ -43,8 +43,8 @@ const replayProgressBtn = document.getElementById('replay-progress');
 toggle?.addEventListener('change', (e) => {
   const checked = (e as CustomEvent<{ checked: boolean }>).detail.checked;
   if (readout) {
-    readout.querySelector('[data-mode="normal"]')?.classList.toggle('is-active', !checked);
-    readout.querySelector('[data-mode="serious"]')?.classList.toggle('is-active', checked);
+    readout.textContent = checked ? 'SERIOUS' : 'NORMAL';
+    readout.classList.toggle('is-serious', checked);
   }
 });
 
@@ -54,7 +54,6 @@ button?.addEventListener('save', (e) => {
     hitReadout.textContent = saved ? 'SAVED!' : 'READY';
     hitReadout.classList.toggle('is-serious', saved);
   }
-  replayButtonBtn?.classList.toggle('is-hot', saved);
 });
 
 replayButtonBtn?.addEventListener('click', () => {
@@ -64,8 +63,8 @@ replayButtonBtn?.addEventListener('click', () => {
 checkbox?.addEventListener('change', (e) => {
   const checked = (e as CustomEvent<{ checked: boolean }>).detail.checked;
   if (checkReadout) {
-    checkReadout.querySelector('[data-mode="off"]')?.classList.toggle('is-active', !checked);
-    checkReadout.querySelector('[data-mode="on"]')?.classList.toggle('is-active', checked);
+    checkReadout.textContent = checked ? 'BROKEN!' : 'LOCKED';
+    checkReadout.classList.toggle('is-serious', checked);
   }
 });
 
@@ -144,12 +143,10 @@ copy?.addEventListener('copy', () => {
   if (copyReadout) {
     copyReadout.textContent = 'COPIED!';
     copyReadout.classList.add('is-serious');
-    replayCopyBtn?.classList.add('is-hot');
     if (copyResetTimer !== null) window.clearTimeout(copyResetTimer);
     copyResetTimer = window.setTimeout(() => {
       copyReadout.textContent = 'READY';
       copyReadout.classList.remove('is-serious');
-      replayCopyBtn?.classList.remove('is-hot');
     }, 1800);
   }
 });
@@ -160,26 +157,23 @@ replayCopyBtn?.addEventListener('click', () => {
 
 progress?.addEventListener('start', () => {
   if (progressReadout) {
-    progressReadout.textContent = 'CHARGING...';
+    progressReadout.textContent = 'CHARGING';
     progressReadout.classList.remove('is-serious');
   }
-  replayProgressBtn?.classList.remove('is-hot');
 });
 
 progress?.addEventListener('click', () => {
   if (progressReadout) {
-    progressReadout.textContent = 'SURGING...';
+    progressReadout.textContent = 'SURGING';
     progressReadout.classList.remove('is-serious');
   }
-  replayProgressBtn?.classList.remove('is-hot');
 });
 
 progress?.addEventListener('done', () => {
   if (progressReadout) {
-    progressReadout.textContent = 'ESPER MAX!';
+    progressReadout.textContent = 'ESPER MAX';
     progressReadout.classList.add('is-serious');
   }
-  replayProgressBtn?.classList.add('is-hot');
 });
 
 replayProgressBtn?.addEventListener('click', () => {
@@ -187,22 +181,24 @@ replayProgressBtn?.addEventListener('click', () => {
     progressReadout.textContent = 'CHARGING';
     progressReadout.classList.remove('is-serious');
   }
-  replayProgressBtn.classList.remove('is-hot');
   (progress as (HTMLElement & { startRun?: (silent?: boolean) => void }) | null)?.startRun?.(false);
 });
 
 const sfxPill = soundBtn?.querySelector('.sfx-pill');
 const bgSticker = document.getElementById('bg-sticker');
+const bgStickersLeft = document.getElementById('bg-stickers-left');
 
-// Subtle background parallax on the big OPM die-cut vinyl sticker so it floats with depth behind the cards
-if (bgSticker && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+// Subtle background parallax on the right OPM sticker + left mini stickers
+if ((bgSticker || bgStickersLeft) && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
   window.addEventListener(
     'pointermove',
     (e) => {
       const nx = (e.clientX / window.innerWidth - 0.5) * 2;
       const ny = (e.clientY / window.innerHeight - 0.5) * 2;
-      bgSticker.style.setProperty('--st-x', `${(-nx * 10).toFixed(1)}px`);
-      bgSticker.style.setProperty('--st-y', `${(-ny * 8).toFixed(1)}px`);
+      bgSticker?.style.setProperty('--st-x', `${(-nx * 10).toFixed(1)}px`);
+      bgSticker?.style.setProperty('--st-y', `${(-ny * 8).toFixed(1)}px`);
+      bgStickersLeft?.style.setProperty('--stl-x', `${(-nx * 7).toFixed(1)}px`);
+      bgStickersLeft?.style.setProperty('--stl-y', `${(-ny * 6).toFixed(1)}px`);
     },
     { passive: true },
   );
@@ -293,10 +289,9 @@ if (headerRail && railInk && railShadow && railGlint && railAccent && !window.ma
   });
 }
 
-// "Consecutive Normal Punches" — tiny fists surround & punch OP-MAN on hover or click!
+// "Consecutive Normal Punches" — constrained strictly to top, left, and right edges of OP-MAN (never overlaps subtitle!)
 function spawnLogoPunch(rect: DOMRect): void {
-  // Pick a random point along the perimeter of the logo, fist punches inward!
-  const edge = Math.floor(Math.random() * 4);
+  const edge = Math.floor(Math.random() * 3);
   let tx: number;
   let ty: number;
   let angle: number;
@@ -304,37 +299,31 @@ function spawnLogoPunch(rect: DOMRect): void {
   if (edge === 0) {
     // Top edge punching downward
     tx = rect.left + Math.random() * rect.width;
-    ty = rect.top + 6;
-    angle = Math.PI / 2 + (Math.random() - 0.5) * 0.5;
+    ty = rect.top + 4;
+    angle = Math.PI / 2 + (Math.random() - 0.5) * 0.4;
   } else if (edge === 1) {
-    // Bottom edge punching upward
-    tx = rect.left + Math.random() * rect.width;
-    ty = rect.bottom - 6;
-    angle = -Math.PI / 2 + (Math.random() - 0.5) * 0.5;
-  } else if (edge === 2) {
     // Left edge punching right
-    tx = rect.left + 8;
-    ty = rect.top + Math.random() * rect.height;
-    angle = (Math.random() - 0.5) * 0.5;
+    tx = rect.left + 6;
+    ty = rect.top + Math.random() * (rect.height * 0.72);
+    angle = (Math.random() - 0.5) * 0.35;
   } else {
     // Right edge punching left
-    tx = rect.right - 8;
-    ty = rect.top + Math.random() * rect.height;
-    angle = Math.PI + (Math.random() - 0.5) * 0.5;
+    tx = rect.right - 6;
+    ty = rect.top + Math.random() * (rect.height * 0.72);
+    angle = Math.PI + (Math.random() - 0.5) * 0.35;
   }
 
   fx.addMany(miniFistStrike(tx, ty, angle));
 }
 
-// 1. Continuous SILENT ambient loop: tiny fists surround & punch OP-MAN automatically!
+// 1. Continuous SILENT ambient loop (desktop only so mobile header stays crisp & unobstructed)
 if (logo && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
   window.setInterval(() => {
-    if (document.hidden) return;
+    if (document.hidden || window.innerWidth < 640) return;
     const rect = logo.getBoundingClientRect();
-    // Only punch while logo is visible on screen
     if (rect.bottom < 0 || rect.top > window.innerHeight) return;
     spawnLogoPunch(rect);
-  }, 340);
+  }, 380);
 }
 
 // 2. Hovering OP-MAN triggers a DIFFERENT visual effect: silent Atomic Samurai slash across the logo!

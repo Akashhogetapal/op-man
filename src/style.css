@@ -19,7 +19,8 @@ body {
   min-height: 100%;
   background: var(--bg);
   color: var(--ink);
-  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
 /* Custom 60fps Manga Lock-On Kinetic Cursor (desktop fine-pointer only) */
@@ -179,6 +180,7 @@ html.has-op-cursor *::after {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.62rem;
   font-weight: 600;
   letter-spacing: 0.16em;
@@ -197,6 +199,65 @@ html.has-op-cursor *::after {
 
 @media (max-width: 1240px) {
   .bg-margin-serial {
+    display: none;
+  }
+}
+
+/* Tiny OP-MAN Die-Cut Vinyl Stickers scattered along the left margin */
+.bg-stickers-left {
+  position: fixed;
+  left: max(12px, calc(50vw - 695px));
+  top: 0;
+  bottom: 0;
+  width: 120px;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+  transform: translate3d(var(--stl-x, 0px), var(--stl-y, 0px), 0);
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.mini-sticker {
+  position: absolute;
+  display: block;
+  overflow: visible;
+  opacity: 0.34;
+}
+
+.mini-sticker--fist {
+  top: 19%;
+  left: 6px;
+  width: 96px;
+  height: 96px;
+  transform: rotate(-16deg);
+}
+
+.mini-sticker--shuriken {
+  top: 49%;
+  left: 24px;
+  width: 82px;
+  height: 82px;
+  transform: rotate(18deg);
+}
+
+.mini-sticker--core {
+  top: 76%;
+  left: 10px;
+  width: 86px;
+  height: 86px;
+  transform: rotate(-10deg);
+}
+
+@media (max-width: 1260px) {
+  .bg-stickers-left {
+    opacity: 0.55;
+    left: -18px;
+  }
+}
+
+@media (max-width: 960px) {
+  .bg-stickers-left {
     display: none;
   }
 }
@@ -229,20 +290,40 @@ html.has-op-cursor *::after {
   z-index: 1;
   width: min(1160px, 100%);
   margin: 0 auto;
-  padding: 3rem 2rem 4rem;
+  padding: 2.35rem 2rem 3.5rem;
   display: flex;
   flex-direction: column;
-  gap: 2.5rem;
+  gap: 2rem;
 }
 
-/* Top header bar — bold OPM manga volume-cover title + Genos Core SFX toggle */
+/* Top header bar — bold OPM manga volume-cover title + compact meta & Genos Core SFX toggle */
 .topbar {
   position: relative;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 1.5rem;
-  padding-bottom: 1.65rem;
+  padding-bottom: 1.45rem;
+}
+
+.topbar-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  flex-shrink: 0;
+}
+
+.meta-strip {
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #52525b;
+  padding: 0.34rem 0.68rem;
+  border: 1.8px solid #d4d4d8;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.85);
+  white-space: nowrap;
 }
 
 /* Elastic guitar-string manga header divider — physically plucks & twangs when your cursor crosses it! */
@@ -347,9 +428,12 @@ html.has-op-cursor *::after {
 }
 
 .subtitle {
-  margin: 0.6rem 0 0;
-  font-size: 0.86rem;
-  color: var(--muted);
+  margin: 0.65rem 0 0;
+  max-width: 48ch;
+  font-size: 0.94rem;
+  font-weight: 500;
+  line-height: 1.45;
+  color: #3f3f46;
 }
 
 /* Genos Core Reactor SFX Toggle
@@ -543,10 +627,10 @@ html.has-op-cursor *::after {
   position: relative;
   display: flex;
   flex-direction: column;
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.92);
   border: 2.5px solid var(--ink);
   box-shadow: 5px 5px 0 var(--ink);
-  min-height: 240px;
+  min-height: 204px;
   transform: translate3d(0, 0, 0) rotate(0deg);
   transition:
     transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -598,10 +682,23 @@ html.has-op-cursor *::after {
 
 .card-head {
   display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.75rem 1rem;
+  flex-direction: column;
+  gap: 0.42rem;
+  padding: 0.72rem 0.95rem 0.68rem;
   border-bottom: 2px solid var(--ink);
+}
+
+.head-top {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.head-sub {
+  display: flex;
+  align-items: center;
+  gap: 0.48rem;
+  min-height: 20px;
 }
 
 .badge {
@@ -614,6 +711,7 @@ html.has-op-cursor *::after {
   background: var(--ink);
   color: var(--bg);
   line-height: 1.1;
+  flex-shrink: 0;
 }
 
 .badge--muted {
@@ -623,80 +721,46 @@ html.has-op-cursor *::after {
 }
 
 .card-title {
-  font-size: 0.8rem;
-  font-weight: 600;
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   color: var(--ink);
   flex: 1;
 }
 
-/* Crisp manga action-verb chip in card header ("hit me" resting drama cue) */
+/* Unified single-system action verb chip across all 10 cards */
 .verb-tag {
   font-family: "Archivo Black", "Impact", "Arial Black", sans-serif;
-  font-size: 0.58rem;
-  letter-spacing: 0.09em;
+  font-size: 0.56rem;
+  letter-spacing: 0.08em;
   padding: 0.14rem 0.42rem;
-  border: 1.8px solid var(--ink);
+  border: 1.6px solid var(--ink);
   border-radius: 3px;
-  background: #fef9c3;
+  background: #facc15;
   color: var(--ink);
-  box-shadow: 2px 2px 0 var(--ink);
+  box-shadow: 1.5px 1.5px 0 var(--ink);
   transform: skewX(-8deg);
-  transition: background-color 140ms ease, color 140ms ease, transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.verb-tag--hot {
-  background: #fee2e2;
-  color: #b91c1c;
-}
-
-.verb-tag--esper {
-  background: #d1fae5;
-  color: #065f46;
+  flex-shrink: 0;
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .card:not(.card--empty):hover .verb-tag {
-  background: #facc15;
-  color: #141416;
   transform: skewX(-8deg) translate(-1px, -1px);
 }
 
-/* Action + Payoff instruction strip per card — crisp contrast & prominence */
-.card-cue {
-  margin: 0;
-  padding: 0.5rem 1rem;
-  font-size: 0.74rem;
-  line-height: 1.42;
-  color: #27272a;
-  background: #fafafa;
-  border-bottom: 1.5px dashed #c8c8d0;
-  display: flex;
-  align-items: flex-start;
-  gap: 0.42rem;
-  transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease;
+/* Clean sans-serif 13px inline action cue integrated directly into card header */
+.head-cue {
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  color: #3f3f46;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.card-cue strong {
+.head-cue strong {
   color: #141416;
-  font-weight: 600;
-}
-
-.cue-arrow {
-  color: var(--crimson);
-  font-size: 0.86rem;
-  line-height: 1.25;
-  flex-shrink: 0;
-  display: inline-block;
-  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.card:not(.card--empty):hover .card-cue {
-  color: #141416;
-  background: #fffbeb;
-  border-bottom-color: #141416;
-}
-
-.card:not(.card--empty):hover .cue-arrow {
-  transform: translateX(3px);
+  font-weight: 700;
 }
 
 .card-stage {
@@ -704,11 +768,20 @@ html.has-op-cursor *::after {
   flex: 1;
   display: grid;
   place-items: center;
-  padding: 1.85rem 1.25rem;
+  min-height: 112px;
+  padding: 1.35rem 1rem;
   /* Subtle resting manga screentone corner halftone dots for panel drama */
   background-image:
-    radial-gradient(circle, rgba(20, 20, 22, 0.13) 1px, transparent 1.1px);
+    radial-gradient(circle, rgba(20, 20, 22, 0.12) 1px, transparent 1.1px);
   background-size: 9px 9px;
+}
+
+.card-stage--md {
+  --stage-scale: 1.06;
+}
+
+.card-stage--lg {
+  --stage-scale: 1.12;
 }
 
 /* Crisp center vignette so screentone dots sit only in the outer comic corners */
@@ -742,11 +815,11 @@ html.has-op-cursor *::after {
   opacity: 1;
 }
 
-/* Smooth magnetic pull wrapper on every control inside .card-stage */
+/* Smooth magnetic pull + proportional scale wrapper on every control inside .card-stage */
 .card:not(.card--empty) .card-stage > * {
   position: relative;
   z-index: 2;
-  transform: translate3d(var(--pull-x, 0px), var(--pull-y, 0px), 0);
+  transform: translate3d(var(--pull-x, 0px), var(--pull-y, 0px), 0) scale(var(--stage-scale, 1));
   transition: transform 130ms cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
 }
@@ -755,102 +828,60 @@ html.has-op-cursor *::after {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.6rem 1rem;
+  padding: 0.52rem 0.95rem;
   border-top: 2px solid var(--ink);
   font-size: 0.72rem;
   font-weight: 600;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
 }
 
 .card-file {
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.72rem;
   color: var(--muted);
 }
 
 .foot-actions {
   display: inline-flex;
   align-items: center;
-  gap: 0.55rem;
+  gap: 0.45rem;
 }
 
-/* Unmistakable two-state indicator pills (active = bold badge + dot + comic shadow + underline; inactive = faded) */
-.dual-state {
+/* Unified single-system state pill across ALL 10 cards */
+.state-pill {
   display: inline-flex;
   align-items: center;
-  gap: 0.34rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 4px;
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.67rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  font-variant-numeric: tabular-nums;
+  background: #f4f4f5;
+  color: #141416;
+  border: 1.6px solid #141416;
+  transition: background-color 130ms ease, color 130ms ease, box-shadow 130ms ease;
 }
 
-.ds-sep {
-  color: #d4d4d8;
-  font-size: 0.62rem;
-}
-
-.ds-pill {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.26rem;
-  padding: 0.1rem 0.3rem;
-  border-radius: 3px;
-  font-size: 0.6rem;
-  font-weight: 400;
-  color: #a1a1aa;
-  opacity: 0.42;
-  border: 1.5px solid transparent;
-  transition:
-    background-color 130ms ease,
-    color 130ms ease,
-    opacity 130ms ease,
-    border-color 130ms ease,
-    box-shadow 130ms ease,
-    transform 130ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.ds-pill.is-active {
-  opacity: 1;
-  padding: 0.16rem 0.5rem;
-  font-family: "Archivo Black", "Impact", "Arial Black", sans-serif;
-  font-size: 0.66rem;
-  letter-spacing: 0.06em;
-  background: #141416;
-  color: #ffffff;
-  border-color: #141416;
-  box-shadow: 2px 2px 0 #facc15;
-  text-decoration: underline;
-  text-decoration-color: #facc15;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 2px;
-  transform: translateY(-0.5px);
-}
-
-.ds-pill.is-active::before {
-  content: "";
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: #facc15;
-  flex-shrink: 0;
-}
-
-.ds-pill[data-mode="serious"].is-active,
-.ds-pill[data-mode="on"].is-active {
+.state-pill.is-serious {
   background: #c92a2a;
   color: #ffffff;
   border-color: #141416;
-  box-shadow: 2.5px 2.5px 0 #141416;
-  text-decoration-color: #facc15;
+  box-shadow: 2px 2px 0 #facc15;
 }
 
-/* Crisp manga Replay / Reset footer affordance */
+/* Unified single-system Replay / Reset affordance across all cards */
 .replay-btn {
   appearance: none;
-  padding: 0.14rem 0.48rem;
-  font-family: inherit;
-  font-size: 0.65rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
+  padding: 0.15rem 0.48rem;
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
   color: var(--ink);
   background: #ffffff;
-  border: 1.8px solid var(--ink);
+  border: 1.6px solid var(--ink);
   border-radius: 4px;
   box-shadow: 2px 2px 0 var(--ink);
   cursor: pointer;
@@ -873,20 +904,6 @@ html.has-op-cursor *::after {
 .replay-btn:active {
   transform: translate(1px, 1px);
   box-shadow: 1px 1px 0 var(--ink);
-}
-
-.replay-btn.is-hot {
-  background: #facc15;
-  box-shadow: 2px 2px 0 #c92a2a;
-}
-
-.hint {
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.hint.is-serious {
-  color: var(--crimson);
 }
 
 /* Empty slots keeping the 3-column rhythm clean while letting the big background sticker peek through */
@@ -920,12 +937,29 @@ html.has-op-cursor *::after {
 
 @media (max-width: 640px) {
   .page {
-    padding: 2rem 1.25rem 3rem;
+    padding: 1.75rem 1.15rem 3rem;
+    gap: 1.5rem;
   }
 
   .topbar {
     align-items: flex-start;
     flex-direction: column;
+    gap: 0.9rem;
+    padding-bottom: 1.2rem;
+  }
+
+  .topbar-right {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .meta-strip {
+    font-size: 0.66rem;
+    padding: 0.28rem 0.52rem;
+  }
+
+  .card-stage--lg {
+    --stage-scale: 1.04;
   }
 
   .grid {
