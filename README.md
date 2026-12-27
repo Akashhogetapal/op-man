@@ -3,9 +3,15 @@
 **Zero-dependency manga impact VFX web components** — built with TypeScript, Shadow DOM Custom Elements, HTML5 Canvas 2D, and procedural Web Audio API.
 
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-0-141416?style=flat-square)](./package.json)
-[![Bundle Size](https://img.shields.io/badge/gzipped-~55%20kB-c92a2a?style=flat-square)](#)
+[![Bundle Size](https://img.shields.io/badge/gzipped-~55%20kB-c92a2a?style=flat-square)](./package.json)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.8-facc15?style=flat-square&logoColor=141416)](./tsconfig.json)
 [![License: MIT](https://img.shields.io/badge/license-MIT-16a34a?style=flat-square)](./LICENSE)
+
+### [🔴 Live Demo → onepman.vercel.app](https://onepman.vercel.app/)
+
+| Showcase Gallery | Serious Mode (`SERIOUS`) | 13/13 S-Class Finale |
+| :---: | :---: | :---: |
+| ![OP-MAN Hero Showcase](./docs/hero.png) | ![OP-MAN Serious Mode](./docs/serious-mode.png) | ![OP-MAN 13/13 S-Class Finale](./docs/finale.png) |
 
 ---
 
@@ -17,7 +23,22 @@ Most UI component libraries look and feel identical. **OP-MAN** brings tactile, 
 - **Works everywhere** — drop straight into plain HTML, React, Next.js, Vue, Svelte, or Astro.
 - **One shared foreground `<canvas>`** — shockwaves, cracks, afterimages, smoke puffs, and psychic vortices escape component boundaries smoothly at 60 FPS.
 - **Procedural Web Audio SFX** — synthesized punch thuds, mechanical ticks, and cartoon smoke puffs with zero external audio files (toggleable & persisted via `localStorage`).
-- **Accessible by default** — keyboard navigation, ARIA roles, and full `prefers-reduced-motion` support.
+- **Accessible by default** — keyboard navigation, ARIA roles, `inert` modal focus trapping, 44px+ mobile touch targets, and full `prefers-reduced-motion` support.
+
+---
+
+## Install
+
+```bash
+npm i op-man
+```
+
+```ts
+import 'op-man';                   // registers all 13 controls
+import 'op-man/controls/1toggle';  // or import a single control
+```
+
+> **SSR note (Next.js / Nuxt / Astro):** Controls self-register via `customElements.define` at import time. In SSR frameworks, import them client-side only (inside a `'use client'` component, `useEffect`, or `onMounted`).
 
 ---
 
@@ -45,49 +66,45 @@ Every component lives as a single self-contained file inside `src/controls/`:
 
 - **Global HITS / COMBO HUD & 13/13 Finale** — tracks live combo streaks, stamps cleared cards (`✓ #01`), and unlocks an **S-CLASS HERO** shareable stamp card + `COPY RESULT` button at `13/13`.
 - **Context-Aware Kinetic Cursor** — switches between hero fist, spinning shuriken (`#09`), grabbing glove (`#05`/`#06`), katana (`#13`), and native I-beam (`#07`) on fine-pointer desktops.
-- **Shortcuts & Secret Easter Eggs** — press `?` for the shortcut cheat sheet, `1–9` to jump, `R` to replay, `🎲 RANDOM` for an instant tour, tap `OP-MAN` 3× (or type `ONE`) for `"OK."`, hold `OP-MAN` 1.5s for `"ONE PUNCH!"`, or type `SERIOUS` for 4-second red/black Serious Mode.
+- **Shortcuts & Secret Easter Eggs** — press `?` for the shortcut cheat sheet, `1–9` to jump, `R` to replay, `🎲 RANDOM` for an instant spotlight tour, tap `OP-MAN` 3× (or type `ONE`) for `"OK."`, hold `OP-MAN` 1.5s for `"ONE PUNCH!"`, or type `SERIOUS` for 4-second red/black Serious Mode.
 
 ---
 
-## Quick Start
+## Quick Start (Local Development)
 
 ```bash
-git clone https://github.com/hakash/op-man.git
+git clone https://github.com/Akashhogetapal/op-man.git
 cd op-man
 npm install
 npm run dev
 ```
 
-Build for production:
+Build, library bundle, and end-to-end tests:
 
 ```bash
-npm run build
-npm run preview
+npm run build       # Production showcase app -> dist/
+npm run build:lib   # Tree-shakeable ESM library + .d.ts -> dist-lib/
+npm run test:e2e    # Playwright + Axe-core accessibility & smoke suite
 ```
 
 ---
 
 ## Usage
 
-Import any control file once to register its Custom Element, then use the HTML tag anywhere:
-
-```ts
-import './src/controls/1toggle';
-import './src/controls/2button';
-import './src/controls/9copy';
-```
-
 ```html
 <op-toggle></op-toggle>
 <op-button saved-label="SAVED">SAVE</op-button>
 <op-checkbox>LIMITER OFF</op-checkbox>
+<op-tabs tabs="NORMAL,SERIOUS,SONIC,BURST,MAX"></op-tabs>
 <op-dial value="40"></op-dial>
-<op-tabs tabs="NORMAL,SERIOUS,MAX"></op-tabs>
 <op-hold label="HOLD TO DELETE" broken-label="DELETED"></op-hold>
 <op-input placeholder="Type & hit Enter..."></op-input>
 <op-toast></op-toast>
 <op-copy value="npm i op-man"></op-copy>
 <op-progress></op-progress>
+<op-rating value="3"></op-rating>
+<op-king></op-king>
+<op-select options="S-CLASS,A-CLASS,B-CLASS,C-CLASS"></op-select>
 ```
 
 ### Listening to Events
@@ -105,7 +122,7 @@ document.querySelector('op-input')?.addEventListener('op-submit', (e) => {
 ### Controlling Global SFX
 
 ```ts
-import { fx } from './src/core/fx';
+import { fx } from 'op-man';
 
 fx.muted = true; // Silence all procedural Web Audio effects
 ```
@@ -116,10 +133,14 @@ fx.muted = true; // Silence all procedural Web Audio effects
 
 ```text
 op-man/
-├── index.html               # 3×N interactive component gallery
+├── index.html               # Interactive 13-control manga playground
+├── docs/                    # README screenshots (hero, serious-mode, finale)
 ├── public/
 │   └── og-image.png         # 1200×630 OpenGraph / Twitter social preview card
+├── tests/
+│   └── smoke.spec.ts        # Playwright + Axe-core E2E test suite
 ├── src/
+│   ├── index.ts             # Tree-shakeable library barrel export
 │   ├── main.ts              # Gallery wiring, combo HUD, easter eggs, shortcuts & SFX persistence
 │   ├── style.css            # Pure-white manga theme, Serious Mode & responsive grid
 │   ├── core/
@@ -138,9 +159,10 @@ op-man/
 │       ├── 11rating.ts      # <op-rating>
 │       ├── 12king.ts        # <op-king>
 │       └── 13select.ts      # <op-select>
-├── package.json
-├── tsconfig.json
-├── vite.config.ts
+├── vite.lib.config.ts
+├── tsconfig.build.json
+├── playwright.config.ts
+├── CHANGELOG.md
 └── LICENSE
 ```
 
@@ -151,11 +173,9 @@ op-man/
 OP-MAN is a pure static Vite frontend (zero backend, zero environment variables):
 
 1. Push this repository to GitHub.
-2. Import **`hakash/op-man`** on [vercel.com](https://vercel.com).
+2. Import **`Akashhogetapal/op-man`** on [vercel.com](https://vercel.com).
 3. Vercel auto-detects **Vite** (`npm run build` → `dist/`) — click **Deploy**.
-
----
 
 ## License
 
-MIT © 2026 [H Akash (hakash)](https://github.com/hakash)
+MIT © 2026 [H Akash](https://github.com/Akashhogetapal)

@@ -16,6 +16,13 @@ html {
   overflow-x: clip;
 }
 
+@supports not (overflow: clip) {
+  html,
+  body {
+    overflow-x: hidden;
+  }
+}
+
 html,
 body {
   margin: 0;
@@ -549,10 +556,10 @@ body {
   outline-offset: 4px;
 }
 
-/* Powered-down muted state (aria-pressed="false") — instantly looks recessed & muted! */
+/* Powered-down muted state (aria-pressed="false") — instantly looks recessed & muted, WCAG AA >= 7:1! */
 .sfx-core[aria-pressed="false"] {
   background: #f4f4f5;
-  color: #71717a;
+  color: #52525b;
   border-color: #52525b;
   box-shadow: 2px 2px 0 #a1a1aa;
   transform: skewX(-10deg) translate3d(2px, 2px, 0);

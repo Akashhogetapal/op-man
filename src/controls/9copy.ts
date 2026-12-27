@@ -375,8 +375,24 @@ export class OpCopy extends HTMLElement {
     if (this.hasAttribute('disabled')) return;
     const text = this.value;
 
-    // Copy to real clipboard (best-effort)
-    navigator.clipboard?.writeText(text).catch(() => {});
+    // Copy to real clipboard (with fallback for older browsers / non-HTTPS contexts)
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(text).catch(() => {});
+    } else {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      } catch {
+        // Ignore clipboard errors in restricted environments
+      }
+    }
     this.dispatchEvent(new CustomEvent('copy', { detail: { value: text }, bubbles: true }));
 
     this.btn.classList.add('is-copied');

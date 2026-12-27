@@ -1,4 +1,12 @@
 import './style.css';
+
+// Load Vercel Web Analytics only on production hosts (avoids 404 console errors on localhost/CI)
+if (location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+  const s = document.createElement('script');
+  s.defer = true;
+  s.src = '/_vercel/insights/script.js';
+  document.head.appendChild(s);
+}
 import './controls/1toggle';
 import './controls/2button';
 import './controls/3checkbox';
@@ -839,9 +847,13 @@ soundBtn?.addEventListener('click', () => {
       </div>
     `;
 
+    const pageEl = document.querySelector<HTMLElement>('.page');
+    if (pageEl) pageEl.inert = true;
+
     const closeModal = (runAction = false) => {
       window.removeEventListener('keydown', onModalKey);
       modal.remove();
+      if (pageEl) pageEl.inert = false;
       prevFocus?.focus?.();
       if (runAction) opts.onAction?.();
     };

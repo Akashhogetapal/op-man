@@ -1,0 +1,115 @@
+import { expect, test } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+
+test.describe('OP-MAN Playground Smoke & A11y', () => {
+  test('loads all 13 cards with zero console errors or page errors', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') errors.push(msg.text());
+    });
+    page.on('pageerror', (err) => errors.push(err.message));
+
+    await page.goto('/');
+    await expect(page.locator('article.card')).toHaveCount(13);
+    expect(errors).toEqual([]);
+  });
+
+  for (const width of [320, 390, 768, 1440]) {
+    test(`zero horizontal overflow at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto('/');
+      const ok = await page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth,
+      );
+      expect(ok).toBe(true);
+    });
+  }
+
+  for (const width of [1440, 390]) {
+    test(`axe-core reports 0 violations at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto('/');
+      const results = await new AxeBuilder({ page }).analyze();
+      expect(results.violations).toEqual([]);
+    });
+  }
+
+  test('touch targets are >= 44px tall on 390px mobile viewport', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+
+    const metrics = await page.evaluate(() => {
+      const h = (sel: string) => Math.round(document.querySelector(sel)!.getBoundingClientRect().height);
+      const hitH = (sel: string) => {
+        const el = document.querySelector(sel)!;
+        const r = el.getBoundingClientRect();
+        const after = getComputedStyle(el, '::after');
+        const top = parseFloat(after.top) || 0;
+        const bottom = parseFloat(after.bottom) || 0;
+        return Math.round(r.height - top - bottom);
+      };
+      return {
+        secretPill: h('.secret-pill'),
+        randomBtn: h('.random-btn'),
+        sfxCore: h('.sfx-core'),
+        copyHit: hitH('.code-copy-btn'),
+        replayHit: hitH('.replay-btn'),
+      };
+    });
+
+    expect(metrics.secretPill).toBeGreaterThanOrEqual(44);
+    expect(metrics.randomBtn).toBeGreaterThanOrEqual(44);
+    expect(metrics.sfxCore).toBeGreaterThanOrEqual(44);
+    expect(metrics.copyHit).toBeGreaterThanOrEqual(44);
+    expect(metrics.replayHit).toBeGreaterThanOrEqual(44);
+  });
+
+  test('easter egg regressions, modal focus/Escape, Serious Mode & cheat sheet', async ({ page }) => {
+    await page.goto('/');
+
+    // Typing "done" or "phone" must NOT trigger the ONE modal
+    await page.keyboard.type('done');
+    await expect(page.locator('.op-impact-modal')).toHaveCount(0);
+    await page.waitForTimeout(850);
+
+    // Typing "phone" then immediately "serious" (<800ms) must NOT trigger ONE, MUST trigger Serious Mode
+    await page.keyboard.type('phoneserious');
+    await expect(page.locator('.op-impact-modal')).toHaveCount(0);
+    await expect(page.locator('html')).toHaveClass(/is-serious-mode/);
+    await page.waitForTimeout(850);
+
+    // Typing "one" opens the OK. modal, focuses primary button, sets .page inert, and Escape closes + restores focus
+    await page.keyboard.type('one');
+    await expect(page.locator('.op-impact-title')).toHaveText('OK.');
+    expect(await page.evaluate(() => (document.querySelector('.page') as HTMLElement)?.inert)).toBe(true);
+    expect(await page.evaluate(() => document.activeElement?.matches('.op-impact-btn'))).toBe(true);
+
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.op-impact-modal')).toHaveCount(0);
+    expect(await page.evaluate(() => (document.querySelector('.page') as HTMLElement)?.inert)).toBe(false);
+
+    // Pressing ? opens the SHORTCUTS cheat sheet modal
+    await page.keyboard.press('?');
+    await expect(page.locator('.op-impact-title')).toHaveText('SHORTCUTS');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.op-impact-modal')).toHaveCount(0);
+  });
+
+  test('interacting with all 13 controls marks badges cleared and opens S-CLASS HERO finale', async ({ page }) => {
+    await page.goto('/');
+    const stages = page.locator('.card .card-stage');
+    const count = await stages.count();
+    expect(count).toBe(13);
+
+    for (let i = 0; i < count; i++) {
+      await stages.nth(i).dispatchEvent('pointerdown');
+      const badge = page.locator('.card .badge').nth(i);
+      await expect(badge).toContainText('✓ #');
+      await expect(page.locator('#cleared-count')).toHaveText(`${i + 1}/13`);
+    }
+
+    await expect(page.locator('.op-impact-modal')).toBeVisible();
+    await expect(page.locator('.op-impact-title')).toHaveText('ONE PUNCH!');
+    await expect(page.locator('.op-share-rank')).toHaveText('S-CLASS HERO');
+  });
+});

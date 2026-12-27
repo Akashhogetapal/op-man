@@ -266,7 +266,7 @@ TEMPLATE.innerHTML = /* html */ `
     }
   </style>
 
-  <button class="wrap" type="button" aria-label="Hold and release to flick delete">
+  <button class="wrap" type="button">
     <span class="ghost-slot" aria-live="polite">
       <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10.5 L8 15 L16.5 5.5" /></svg>
       <span class="broken-text">DELETED</span>
