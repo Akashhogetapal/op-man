@@ -151,6 +151,56 @@ html.has-op-cursor *::after {
   opacity: 0 !important;
 }
 
+/* Minimalist manga manuscript print-sheet registration marks + left margin serial stamp */
+.bg-print-marks {
+  position: fixed;
+  inset: 18px;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+.pm {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  opacity: 0.18;
+}
+
+.pm-tl { top: 0; left: 0; border-top: 1.5px solid var(--ink); border-left: 1.5px solid var(--ink); }
+.pm-tr { top: 0; right: 0; border-top: 1.5px solid var(--ink); border-right: 1.5px solid var(--ink); }
+.pm-bl { bottom: 0; left: 0; border-bottom: 1.5px solid var(--ink); border-left: 1.5px solid var(--ink); }
+.pm-br { bottom: 0; right: 0; border-bottom: 1.5px solid var(--ink); border-right: 1.5px solid var(--ink); }
+
+.bg-margin-serial {
+  position: absolute;
+  left: 2px;
+  bottom: 34px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--ink);
+  opacity: 0.2;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+.serial-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--crimson);
+  display: inline-block;
+}
+
+@media (max-width: 1240px) {
+  .bg-margin-serial {
+    display: none;
+  }
+}
+
 /* Oversized Die-Cut OPM Manga Vinyl Sticker fixed in background */
 .bg-sticker {
   position: fixed;
@@ -666,7 +716,7 @@ html.has-op-cursor *::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse 68% 66% at 50% 50%, #ffffff 62%, rgba(255, 255, 255, 0.35) 100%);
+  background: radial-gradient(ellipse 68% 66% at 50% 50%, rgba(255, 255, 255, 0.85) 62%, rgba(255, 255, 255, 0.28) 100%);
   pointer-events: none;
   z-index: 0;
 }
