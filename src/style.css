@@ -696,11 +696,152 @@ body {
   animation: sfx-kick 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* 3-in-a-row gallery grid */
+/* Manga Chapter Category Filter Bar + Katakana FX Toggle */
+.chapter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.65rem 1rem;
+  margin-top: -0.45rem;
+}
+
+.chapter-tabs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.chapter-tab {
+  appearance: none;
+  min-height: 44px;
+  padding: 0.36rem 0.72rem;
+  border: 2.2px solid var(--ink);
+  border-radius: 6px;
+  background: #ffffff;
+  color: var(--ink);
+  box-shadow: 2.5px 2.5px 0 var(--ink);
+  font-family: "Archivo Black", "Impact", sans-serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  cursor: pointer;
+  outline: none;
+  transition:
+    transform 120ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 120ms ease,
+    color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.chapter-tab:hover {
+  background: #fef08a;
+  transform: translate(-1px, -1px);
+  box-shadow: 3.5px 3.5px 0 #c92a2a;
+}
+
+.chapter-tab:focus-visible,
+.kanji-toggle:focus-visible {
+  outline: 3px solid #c92a2a;
+  outline-offset: 2px;
+}
+
+.chapter-tab.is-active {
+  background: #141416;
+  color: #ffffff;
+  box-shadow: 3.5px 3.5px 0 #facc15;
+}
+
+.ch-count {
+  padding: 0.08rem 0.36rem;
+  border-radius: 4px;
+  background: #f4f4f5;
+  color: #3f3f46;
+  border: 1.4px solid #141416;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.68rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.chapter-tab.is-active .ch-count {
+  background: #facc15;
+  color: #141416;
+}
+
+.kanji-toggle {
+  appearance: none;
+  min-height: 44px;
+  padding: 0.36rem 0.74rem;
+  border: 2.2px solid var(--ink);
+  border-radius: 6px;
+  background: #fef08a;
+  color: var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  cursor: pointer;
+  outline: none;
+  transition:
+    transform 120ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 120ms ease,
+    color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.kanji-toggle:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 #c92a2a;
+}
+
+.kanji-toggle[aria-pressed="false"] {
+  background: #f4f4f5;
+  color: #52525b;
+  border-color: #52525b;
+  box-shadow: 2px 2px 0 #a1a1aa;
+}
+
+.kanji-glyph {
+  padding: 0.1rem 0.36rem;
+  border-radius: 4px;
+  border: 1.6px solid #141416;
+  background: #c92a2a;
+  color: #ffffff;
+  font-family: "Archivo Black", "Hiragino Kaku Gothic Std", sans-serif;
+  font-size: 0.68rem;
+  letter-spacing: 0.02em;
+}
+
+.kanji-toggle[aria-pressed="false"] .kanji-glyph {
+  background: #e4e4e7;
+  color: #52525b;
+  border-color: #a1a1aa;
+}
+
+.kanji-text {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.kanji-text strong {
+  font-family: "Archivo Black", "Impact", sans-serif;
+}
+
+/* 3-in-a-row gallery grid (dense auto-flow keeps every category filter 100% flush!) */
 .grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-flow: dense;
   gap: 1.5rem;
+}
+
+.card[hidden] {
+  display: none !important;
 }
 
 .card {
@@ -1007,7 +1148,9 @@ body {
 .file-group {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  flex-wrap: wrap;
+  min-width: 0;
+  gap: 0.35rem;
 }
 
 .code-copy-btn {
@@ -1038,8 +1181,20 @@ body {
   transform: translateY(-1px);
 }
 
+.code-copy-btn.ai-prompt-btn {
+  background: #fef9c3;
+  border-color: #a1a1aa;
+  color: #141416;
+}
+
+.code-copy-btn.ai-prompt-btn:hover {
+  background: #c92a2a;
+  border-color: var(--ink);
+  color: #ffffff;
+}
+
 .code-copy-btn.is-copied {
-  background: #16a34a;
+  background: #15803d;
   border-color: var(--ink);
   color: #ffffff;
 }
@@ -1322,6 +1477,18 @@ html.is-serious-mode .card:not(.card--empty) .card-stage::after {
 
 html.is-serious-mode .rail-ink {
   stroke: #c92a2a;
+}
+
+html.is-serious-mode .chapter-tab {
+  background: #17171c;
+  color: #e4e4e7;
+  border-color: #c92a2a;
+}
+
+html.is-serious-mode .chapter-tab.is-active {
+  background: #c92a2a;
+  color: #ffffff;
+  box-shadow: 3.5px 3.5px 0 #facc15;
 }
 
 .serious-banner {

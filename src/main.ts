@@ -22,7 +22,24 @@ import './controls/10progress';
 import './controls/11rating';
 import './controls/12king';
 import './controls/13select';
-import { atomicSlash, clickMangaCrack, fx, hoverTicks, miniFistStrike, shockwaveRing, smokePuffs, speedLines } from './core/fx';
+import './controls/14accordion';
+import './controls/15stepper';
+import './controls/16radio';
+import './controls/17dropzone';
+import './controls/18tags';
+import './controls/19alert';
+import './controls/20avatar';
+import {
+  atomicSlash,
+  clickMangaCrack,
+  fx,
+  hoverTicks,
+  mangaStamp,
+  miniFistStrike,
+  shockwaveRing,
+  smokePuffs,
+  speedLines,
+} from './core/fx';
 
 const toggle = document.getElementById('demo-toggle');
 const button = document.getElementById('demo-button');
@@ -37,7 +54,16 @@ const progress = document.getElementById('demo-progress');
 const rating = document.getElementById('demo-rating');
 const king = document.getElementById('demo-king');
 const select = document.getElementById('demo-select');
+const accordion = document.getElementById('demo-accordion');
+const stepper = document.getElementById('demo-stepper');
+const radio = document.getElementById('demo-radio');
+const dropzone = document.getElementById('demo-dropzone');
+const tagsCtrl = document.getElementById('demo-tags');
+const alertCtrl = document.getElementById('demo-alert');
+const avatar = document.getElementById('demo-avatar');
 const soundBtn = document.getElementById('sound-btn');
+const kanjiBtn = document.getElementById('kanji-btn');
+const kanjiPill = document.getElementById('kanji-pill');
 const readout = document.getElementById('state-readout');
 const hitReadout = document.getElementById('hit-readout');
 const checkReadout = document.getElementById('check-readout');
@@ -51,6 +77,13 @@ const progressReadout = document.getElementById('progress-readout');
 const ratingReadout = document.getElementById('rating-readout');
 const kingReadout = document.getElementById('king-readout');
 const selectReadout = document.getElementById('select-readout');
+const accordionReadout = document.getElementById('accordion-readout');
+const stepperReadout = document.getElementById('stepper-readout');
+const radioReadout = document.getElementById('radio-readout');
+const dropzoneReadout = document.getElementById('dropzone-readout');
+const tagsReadout = document.getElementById('tags-readout');
+const alertReadout = document.getElementById('alert-readout');
+const avatarReadout = document.getElementById('avatar-readout');
 
 const replayButtonBtn = document.getElementById('replay-button');
 const resetDialBtn = document.getElementById('reset-dial') as HTMLButtonElement | null;
@@ -59,6 +92,10 @@ const resetHoldBtn = document.getElementById('reset-hold') as HTMLButtonElement 
 const replayToastBtn = document.getElementById('replay-toast');
 const replayCopyBtn = document.getElementById('replay-copy');
 const replayProgressBtn = document.getElementById('replay-progress');
+const replayAccordionBtn = document.getElementById('replay-accordion');
+const resetStepperBtn = document.getElementById('reset-stepper') as HTMLButtonElement | null;
+const replayDropzoneBtn = document.getElementById('replay-dropzone');
+const replayAvatarBtn = document.getElementById('replay-avatar');
 
 toggle?.addEventListener('change', (e) => {
   const checked = (e as CustomEvent<{ checked: boolean }>).detail.checked;
@@ -242,6 +279,89 @@ select?.addEventListener('change', (e) => {
     selectReadout.textContent = value;
     selectReadout.classList.toggle('is-serious', index === 0);
   }
+});
+
+accordion?.addEventListener('change', (e) => {
+  const { index, open } = (e as CustomEvent<{ index: number; title: string; open: boolean }>).detail;
+  haptic(12);
+  if (accordionReadout) {
+    accordionReadout.textContent = open ? `VENT-0${index + 1}` : 'SEALED';
+    accordionReadout.classList.toggle('is-serious', open);
+  }
+});
+
+replayAccordionBtn?.addEventListener('click', () => {
+  (accordion as (HTMLElement & { replay?: () => void }) | null)?.replay?.();
+});
+
+stepper?.addEventListener('change', (e) => {
+  const { value, broken } = (e as CustomEvent<{ value: number; broken: boolean }>).detail;
+  if (broken) haptic(18);
+  if (stepperReadout) {
+    stepperReadout.textContent = broken ? 'BROKEN!' : `${value} REPS`;
+    stepperReadout.classList.toggle('is-serious', broken);
+  }
+  if (resetStepperBtn) {
+    resetStepperBtn.hidden = value === 70;
+  }
+});
+
+resetStepperBtn?.addEventListener('click', () => {
+  (stepper as (HTMLElement & { reset?: () => void }) | null)?.reset?.();
+  if (resetStepperBtn) resetStepperBtn.hidden = true;
+});
+
+radio?.addEventListener('change', (e) => {
+  const { value } = (e as CustomEvent<{ value: string; index: number }>).detail;
+  haptic(10);
+  if (radioReadout) {
+    radioReadout.textContent = value;
+    radioReadout.classList.toggle('is-serious', value === 'CHARIOT' || value === 'GOLD');
+  }
+});
+
+dropzone?.addEventListener('dropfile', (e) => {
+  const { count } = (e as CustomEvent<{ name: string; sizeLabel: string; count: number }>).detail;
+  haptic(16);
+  if (dropzoneReadout) {
+    dropzoneReadout.textContent = `CRUSHED ×${count}`;
+    dropzoneReadout.classList.add('is-serious');
+  }
+});
+
+replayDropzoneBtn?.addEventListener('click', () => {
+  (dropzone as (HTMLElement & { replay?: () => void }) | null)?.replay?.();
+});
+
+tagsCtrl?.addEventListener('change', (e) => {
+  const { tags } = (e as CustomEvent<{ tags: string[] }>).detail;
+  haptic(10);
+  if (tagsReadout) {
+    tagsReadout.textContent = tags.length === 0 ? 'CLEARED!' : `${tags.length} ACTIVE`;
+    tagsReadout.classList.toggle('is-serious', tags.length === 0);
+  }
+});
+
+alertCtrl?.addEventListener('alert', (e) => {
+  const { count } = (e as CustomEvent<{ level: string; count: number }>).detail;
+  haptic(20);
+  if (alertReadout) {
+    alertReadout.textContent = `ALERT ×${count}`;
+    alertReadout.classList.add('is-serious');
+  }
+});
+
+avatar?.addEventListener('regenerate', (e) => {
+  const { deaths, state } = (e as CustomEvent<{ deaths: number; state: 'sliced' | 'healed' }>).detail;
+  if (state === 'sliced') haptic(15);
+  if (avatarReadout) {
+    avatarReadout.textContent = state === 'sliced' ? 'SLICED!' : `REVIVED ×${deaths}`;
+    avatarReadout.classList.toggle('is-serious', state === 'sliced');
+  }
+});
+
+replayAvatarBtn?.addEventListener('click', () => {
+  (avatar as (HTMLElement & { replay?: () => void }) | null)?.replay?.();
 });
 
 const sfxPill = soundBtn?.querySelector('.sfx-pill');
@@ -626,7 +746,7 @@ if (
   let rafRunning = false;
 
   const INTERACTIVE_SEL =
-    'button, a, [role="button"], [role="switch"], [role="tab"], [role="checkbox"], .op-logo, .header-rail, op-toggle, op-button, op-checkbox, op-dial, op-tabs, op-hold, op-input, op-toast, op-copy, op-progress, op-rating, op-king, op-select';
+    'button, a, [role="button"], [role="switch"], [role="tab"], [role="radio"], [role="checkbox"], .op-logo, .header-rail, op-toggle, op-button, op-checkbox, op-dial, op-tabs, op-hold, op-input, op-toast, op-copy, op-progress, op-rating, op-king, op-select, op-accordion, op-stepper, op-radio, op-dropzone, op-tags, op-alert, op-avatar';
 
   const updateHoverState = (e: PointerEvent | MouseEvent) => {
     const path = e.composedPath();
@@ -641,9 +761,9 @@ if (
         isText = true;
         break;
       }
-      if (tag === 'OP-COPY') mode = 'shuriken';
-      else if (tag === 'OP-DIAL' || tag === 'OP-HOLD') mode = 'grab';
-      else if (tag === 'OP-SELECT') mode = 'katana';
+      if (tag === 'OP-COPY' || tag === 'OP-TAGS') mode = 'shuriken';
+      else if (tag === 'OP-DIAL' || tag === 'OP-HOLD' || tag === 'OP-DROPZONE') mode = 'grab';
+      else if (tag === 'OP-SELECT' || tag === 'OP-AVATAR') mode = 'katana';
       if (node.matches(INTERACTIVE_SEL)) {
         isInteractive = true;
       }
@@ -741,6 +861,36 @@ if (
 }
 
 const SFX_STORAGE_KEY = 'op-man:sfx-muted';
+const KANJI_STORAGE_KEY = 'op-man:kanji-fx';
+
+// Default Kanji FX stamps to ON, persisted across reloads
+try {
+  const savedKanji = localStorage.getItem(KANJI_STORAGE_KEY);
+  fx.stampsEnabled = savedKanji === null ? true : savedKanji === 'true';
+} catch {
+  fx.stampsEnabled = true;
+}
+
+const syncKanjiBtn = () => {
+  if (kanjiPill) kanjiPill.textContent = fx.stampsEnabled ? 'ON' : 'OFF';
+  kanjiBtn?.setAttribute('aria-pressed', String(fx.stampsEnabled));
+};
+syncKanjiBtn();
+
+kanjiBtn?.addEventListener('click', () => {
+  fx.stampsEnabled = !fx.stampsEnabled;
+  try {
+    localStorage.setItem(KANJI_STORAGE_KEY, String(fx.stampsEnabled));
+  } catch {
+    // Ignore storage errors
+  }
+  syncKanjiBtn();
+  fx.playTick(fx.stampsEnabled ? 0.85 : 0.3);
+  if (fx.stampsEnabled && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const r = kanjiBtn.getBoundingClientRect();
+    fx.addMany(mangaStamp(r.left + r.width / 2, r.top - 8, 'ドォン!', 'KANJI ON', { color: '#facc15', size: 22, force: true }));
+  }
+});
 
 // Default SFX to OFF on first visit (no surprise audio!), while persisting user preference once toggled
 try {
@@ -941,10 +1091,10 @@ soundBtn?.addEventListener('click', () => {
       if (clearedCards.size === totalCards && !finaleShown) {
         finaleShown = true;
         const today = new Date().toISOString().slice(0, 10);
-        const shareText = `I cleared OP-MAN 13/13 in ${hits} hits — S-CLASS HERO https://onepman.vercel.app/`;
+        const shareText = `I cleared OP-MAN ${totalCards}/${totalCards} in ${hits} hits — S-CLASS HERO https://onepman.vercel.app/`;
         window.setTimeout(() => {
           showImpactModal({
-            kicker: 'S-CLASS · 13/13 CLEARED',
+            kicker: `S-CLASS · ${totalCards}/${totalCards} CLEARED`,
             title: 'ONE PUNCH!',
             sub: `You triggered all ${totalCards} manga VFX controls in ${hits} hits.`,
             bodyHtml: `
@@ -954,7 +1104,7 @@ soundBtn?.addEventListener('click', () => {
                   <span class="op-share-date">${today}</span>
                 </div>
                 <div class="op-share-stats">
-                  <span>13 / 13 CLEARED</span>
+                  <span>${totalCards} / ${totalCards} CLEARED</span>
                   <span>${hits} HITS</span>
                 </div>
                 <div class="op-share-url">onepman.vercel.app · screenshot to share</div>
@@ -977,12 +1127,52 @@ soundBtn?.addEventListener('click', () => {
     }
   };
 
-  // Attach interaction tracker + one-click Copy TS chip to every card
+  // Live Manga Katakana SFX stamp dictionary for original controls #01-#13
+  const CARD_KANJI: Array<{ k: string; r: string; c: string }> = [
+    { k: 'ドォン!', r: 'PUNCH', c: '#facc15' },
+    { k: 'ズバァ!', r: 'SLASH', c: '#c92a2a' },
+    { k: 'バキッ!', r: 'STAMP', c: '#facc15' },
+    { k: 'シュン!', r: 'DASH', c: '#facc15' },
+    { k: 'ビィン!', r: 'SNAP', c: '#facc15' },
+    { k: 'ピシッ!', r: 'FLICK', c: '#c92a2a' },
+    { k: 'ゴォッ!', r: 'SEND', c: '#facc15' },
+    { k: 'バンッ!', r: 'TOAST', c: '#facc15' },
+    { k: 'シャキ!', r: 'COPIED', c: '#10b981' },
+    { k: 'ゴゴゴ!', r: 'BURST', c: '#c92a2a' },
+    { k: 'ギュウ!', r: 'SINGULARITY', c: '#facc15' },
+    { k: 'ドクン!', r: 'BA-DUMP', c: '#c92a2a' },
+    { k: 'ザシュ!', r: 'UNSHEATHE', c: '#facc15' },
+  ];
+
+  // Chapter Category Filter Tabs (ALL 20 / INPUTS 6 / ACTIONS 5 / FEEDBACK 4 / PANELS 5)
+  const filterBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('.chapter-tab'));
+  filterBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const cat = btn.dataset.filter || 'all';
+      filterBtns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
+      cards.forEach((card) => {
+        const match = cat === 'all' || card.dataset.cat === cat;
+        card.hidden = !match;
+        if (match) {
+          card.classList.remove('scroll-wait');
+          card.classList.add('scroll-in');
+        }
+      });
+      fx.playTick(0.65);
+    });
+  });
+
+  // Attach interaction tracker + Copy TS + Copy AI Agent Prompt chips to every card
   let activeCard: HTMLElement | null = null;
   cards.forEach((card, idx) => {
     const stage = card.querySelector<HTMLElement>('.card-stage');
     const customEl = stage?.firstElementChild;
     const tagName = customEl?.tagName.toLowerCase() || 'op-control';
+    const cardTitle = card.querySelector<HTMLElement>('.card-title')?.textContent?.trim() || tagName;
 
     card.addEventListener('mouseenter', () => {
       activeCard = card;
@@ -993,15 +1183,31 @@ soundBtn?.addEventListener('click', () => {
 
     if (stage) {
       stage.addEventListener('pointerdown', () => registerHit(card));
-      ['change', 'save', 'detonate', 'op-submit', 'spawn', 'copy'].forEach((ev) => {
-        stage.addEventListener(ev, () => registerHit(card));
+      ['change', 'save', 'detonate', 'op-submit', 'spawn', 'copy', 'dropfile', 'alert', 'regenerate'].forEach((ev) => {
+        stage.addEventListener(ev, () => {
+          registerHit(card);
+          if (idx < CARD_KANJI.length && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            const stamp = CARD_KANJI[idx];
+            const r = stage.getBoundingClientRect();
+            fx.addMany(
+              mangaStamp(
+                r.left + r.width * (0.35 + Math.random() * 0.3),
+                r.top + 18,
+                stamp.k,
+                stamp.r,
+                { color: stamp.c, size: 21 },
+              ),
+            );
+          }
+        });
       });
     }
 
-    // Inject tiny "Copy" snippet button right next to the filename in card footer
+    // Inject "Copy" TS snippet + "AI" agent prompt chips next to the filename in card footer
     const fileEl = card.querySelector<HTMLElement>('.card-file');
     if (fileEl && fileEl.parentElement) {
       const fileName = fileEl.textContent?.trim() || `${idx + 1}.ts`;
+      const modName = fileName.replace(/\.ts$/, '');
       const group = document.createElement('span');
       group.className = 'file-group';
       fileEl.parentElement.insertBefore(group, fileEl);
@@ -1013,7 +1219,7 @@ soundBtn?.addEventListener('click', () => {
       copyBtn.textContent = 'Copy';
       copyBtn.title = `Copy <${tagName}> usage snippet`;
       copyBtn.addEventListener('click', () => {
-        const snippet = `import '@akashhogetapal/op-man/controls/${fileName.replace(/\.ts$/, '')}';\n<${tagName}></${tagName}>`;
+        const snippet = `import '@akashhogetapal/op-man/controls/${modName}';\n<${tagName}></${tagName}>`;
         navigator.clipboard?.writeText(snippet).catch(() => {});
         copyBtn.textContent = 'COPIED ✓';
         copyBtn.classList.add('is-copied');
@@ -1024,6 +1230,24 @@ soundBtn?.addEventListener('click', () => {
         }, 1400);
       });
       group.appendChild(copyBtn);
+
+      const aiBtn = document.createElement('button');
+      aiBtn.type = 'button';
+      aiBtn.className = 'code-copy-btn ai-prompt-btn';
+      aiBtn.textContent = 'AI';
+      aiBtn.title = `Copy AI coding agent prompt for ${cardTitle}`;
+      aiBtn.addEventListener('click', () => {
+        const prompt = `Install @akashhogetapal/op-man (\`npm i @akashhogetapal/op-man\`), import '@akashhogetapal/op-man/controls/${modName}' client-side, and integrate <${tagName}></${tagName}> (${cardTitle} — zero-dependency manga impact VFX web component) into my UI.`;
+        navigator.clipboard?.writeText(prompt).catch(() => {});
+        aiBtn.textContent = 'PROMPT ✓';
+        aiBtn.classList.add('is-copied');
+        fx.playTick(0.92);
+        window.setTimeout(() => {
+          aiBtn.textContent = 'AI';
+          aiBtn.classList.remove('is-copied');
+        }, 1500);
+      });
+      group.appendChild(aiBtn);
     }
   });
 
@@ -1056,7 +1280,7 @@ soundBtn?.addEventListener('click', () => {
   const taglineEl = document.getElementById('rotating-tagline');
   if (taglineEl && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const taglines = [
-      '<strong>13 real manga impact interactions</strong> — click, drag, or hold anything.',
+      '<strong>20 real manga impact interactions</strong> — click, drag, slash, or hold anything.',
       '<strong>Secret:</strong> Tap OP-MAN 3× for "OK." · or hold 1.5s for ONE PUNCH.',
       '<strong>Try typing</strong> ONE or SERIOUS anywhere · press ? for shortcuts.',
     ];
@@ -1123,10 +1347,14 @@ soundBtn?.addEventListener('click', () => {
   let lastRandomIdx = -1;
   let randomClearTimer: number | null = null;
   randomBtn?.addEventListener('click', () => {
-    let idx = Math.floor(Math.random() * cards.length);
-    if (idx === lastRandomIdx) idx = (idx + 1) % cards.length;
-    lastRandomIdx = idx;
-    const card = cards[idx];
+    const visibleCards = cards.filter((c) => !c.hidden);
+    if (visibleCards.length === 0) return;
+    let pick = visibleCards[Math.floor(Math.random() * visibleCards.length)];
+    if (visibleCards.length > 1 && cards.indexOf(pick) === lastRandomIdx) {
+      pick = visibleCards[(visibleCards.indexOf(pick) + 1) % visibleCards.length];
+    }
+    lastRandomIdx = cards.indexOf(pick);
+    const card = pick;
     if (!card) return;
     activeCard = card;
 

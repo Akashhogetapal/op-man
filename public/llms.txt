@@ -1,4 +1,4 @@
-# OP-MAN — Manga Impact VFX Web Components
+# OP-MAN — Manga Impact VFX Web Components (v0.3.0)
 
 > Zero-dependency One Punch Man manga impact VFX UI web components built with TypeScript, Shadow DOM Custom Elements, HTML5 Canvas 2D, and procedural Web Audio API. Works in plain HTML, React, Next.js, Vue, Svelte, and Astro.
 
@@ -15,13 +15,13 @@ npm i @akashhogetapal/op-man
 ```
 
 ```ts
-import '@akashhogetapal/op-man';                  // registers all 13 controls
+import '@akashhogetapal/op-man';                  // registers all 20 controls
 import '@akashhogetapal/op-man/controls/1toggle'; // or import one control (tree-shakeable)
 ```
 
 > SSR note (Next.js / Nuxt / Astro): Controls call `customElements.define` on import; import them client-side only (`'use client'`, `useEffect`, or `onMounted`).
 
-## 13 Controls
+## 20 Controls
 
 1. `<op-toggle>` (`1toggle.ts`) — Fist Punch Toggle. Event: `change` (`{ checked: boolean }`).
 2. `<op-button>` (`2button.ts`) — Slash-Save Button. Event: `save` (`{ saved: boolean }`).
@@ -36,10 +36,18 @@ import '@akashhogetapal/op-man/controls/1toggle'; // or import one control (tree
 11. `<op-rating>` (`11rating.ts`) — Cosmic Singularity 1–5 Star Rating (`WOLF` to `GOD`). Event: `change` (`{ value: number, level: string }`).
 12. `<op-king>` (`12king.ts`) — King Engine Heartbeat Badge (72 → 210 BPM overdrive). Event: `engine`.
 13. `<op-select>` (`13select.ts`) — Atomic Samurai Katana Fan-Wheel Select (`S/A/B/C-CLASS`). Event: `change` (`{ value: string, index: number }`).
+14. `<op-accordion>` (`14accordion.ts`) — Genos Incineration Cannon Tactical Vent Accordion. Event: `change` (`{ index: number, title: string, open: boolean }`).
+15. `<op-stepper>` (`15stepper.ts`) — Saitama 100 Push-Ups Limiter Break Power Stepper. Event: `change` (`{ value: number, broken: boolean }`).
+16. `<op-radio>` (`16radio.ts`) — Drive Knight Black Box Tactical Transformation Radio Matrix (`SILVER`, `GOLD`, `CHARIOT`, `BISHOP`). Event: `change` (`{ value: string, index: number }`).
+17. `<op-dropzone>` (`17dropzone.ts`) — Tatsumaki Tornado of Terror Telekinetic Esper Dropzone. Event: `dropfile` (`{ name: string, sizeLabel: string, count: number }`).
+18. `<op-tags>` (`18tags.ts`) — Speed-o'-Sound Sonic Exploding Shuriken Dismissible Tags. Event: `change` (`{ tags: string[], action: string, tag: string }`).
+19. `<op-alert>` (`19alert.ts`) — Hero Association Disaster Level GOD Anime Eye-Catch Cut-In Trigger. Event: `alert` (`{ level: string, count: number }`).
+20. `<op-avatar>` (`20avatar.ts`) — Zombieman Immortal Regenerating Hero Registry Avatar. Event: `regenerate` (`{ deaths: number, state: 'sliced' | 'healed' }`).
 
-## Global SFX Control
+## Global SFX & Manga Katakana Stamp Control
 
 ```ts
 import { fx } from '@akashhogetapal/op-man';
-fx.muted = true; // disable procedural Web Audio API sound effects
+fx.muted = true;         // disable procedural Web Audio API sound effects
+fx.stampsEnabled = true; // toggle floating Japanese manga katakana impact stamps
 ```

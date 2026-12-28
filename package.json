@@ -1,7 +1,7 @@
 {
   "name": "@akashhogetapal/op-man",
-  "version": "0.2.0",
-  "description": "Zero-dependency manga impact VFX UI web components inspired by high-energy key animation.",
+  "version": "0.3.0",
+  "description": "Zero-dependency One Punch Man manga impact VFX UI web components — 20 interactive custom elements built with TypeScript, Shadow DOM, Canvas 2D, and Web Audio.",
   "author": "H Akash",
   "homepage": "https://onepman.vercel.app/",
   "repository": {

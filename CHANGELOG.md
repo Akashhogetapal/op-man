@@ -2,6 +2,25 @@
 
 All notable changes to **OP-MAN** are documented here.
 
+## [0.3.0] - 2026-12-28
+
+### Added
+- **7 Brand-New Deep-Cut One Punch Man Web Components (`#14`–`#20` — bringing the lineup to 20 S-Class Controls)**:
+  - `#14` `<op-accordion>` (`14accordion.ts`) — **Genos Incineration Accordion**: titanium cyborg vents unlatch with amber-crimson thermal plasma seam blasts (`メラァ! INCINERATE`).
+  - `#15` `<op-stepper>` (`15stepper.ts`) — **Limiter Break Stepper**: Saitama's 100-rep training gauge that fractures progressively and shatters the frame at `100` (`バキッ! LIMITER OFF`).
+  - `#16` `<op-radio>` (`16radio.ts`) — **Drive Knight Matrix**: Black Box Shogi tactical transformation selector (`SILVER`, `GOLD`, `CHARIOT`, `BISHOP`) with live SVG mech core folding & laser lock-on (`ギィン! TACTICAL`).
+  - `#17` `<op-dropzone>` (`17dropzone.ts`) — **Tornado Esper Dropzone**: Tatsumaki telekinetic file containment zone with levitating manga boulders, drag-and-drop, and 1-click `✦ CRUSH METEOR` gravity implosion (`ゴゴゴ! CRUSHED`).
+  - `#18` `<op-tags>` (`18tags.ts`) — **Exploding Shuriken Tags**: Speed-o'-Sound Sonic ninja bounty chips that detonate in comic smoke & paper scraps (`シュッ! DETONATE`) + `+ Throw` spawner.
+  - `#19` `<op-alert>` (`19alert.ts`) — **Disaster Level GOD Alert**: Hero HQ emergency siren button launching a diagonal viewport anime eye-catch cut-in banner (`ドォン! EMERGENCY`).
+  - `#20` `<op-avatar>` (`20avatar.ts`) — **Zombieman Immortal Avatar**: S-Class Rank #08 hero portrait that bisects diagonally (`ズバァ! FATAL`, `HP 0%`) and cross-stitches back together (`スゥ… REGENERATE`, `HP 100%`).
+- **Procedural Japanese Manga Katakana SFX Engine (`mangaStamp` + `KANJI FX` Toggle)**:
+  - Die-cut comic lettering (`ドォン!`, `ズバァ!`, `メラァ!`, `ゴゴゴ!`, `バキッ!`, `シュッ!`, `ギィン!`, `スゥ…`) rendered at 60 FPS on the shared Canvas 2D across all 20 controls, toggleable & persisted via `localStorage`.
+  - 4 new procedural Web Audio synthesizers (`playIncinerate`, `playPsychic`, `playMechaLock`, `playSlash`).
+- **Manga Chapter Category Filter Bar & One-Click AI Agent Prompts**:
+  - Instant category filter tabs (`ALL 20`, `INPUTS 6`, `ACTIONS 5`, `FEEDBACK 4`, `PANELS 5`) engineered with dense 3-column grid math so every view stays 100% flush with zero orphan gaps.
+  - Dual `Copy` (TS snippet) + `AI` (ready-to-paste Cursor / Claude / Antigravity prompt) micro-actions in every card footer.
+  - Upgraded `20/20` **S-CLASS HERO** finale run & context-morphing cursor mappings for `<op-tags>`, `<op-dropzone>`, and `<op-avatar>`.
+
 ## [0.2.0] - 2026-12-27
 
 ### Added

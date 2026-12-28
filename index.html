@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="13 zero-dependency One Punch Man manga impact VFX web components — click, drag, or hold anything. Pure TypeScript, Shadow DOM & Canvas 2D."
+      content="20 zero-dependency One Punch Man manga impact VFX web components — click, drag, slash, or hold anything. Pure TypeScript, Shadow DOM & Canvas 2D."
     />
-    <title>op-man — Manga Impact VFX UI</title>
+    <title>op-man — Manga Impact VFX UI (20 Controls)</title>
     <link rel="canonical" href="https://onepman.vercel.app/" />
     <script type="application/ld+json">
       {
@@ -15,12 +15,18 @@
         "@type": "SoftwareSourceCode",
         "name": "OP-MAN",
         "alternateName": "@akashhogetapal/op-man",
-        "description": "Zero-dependency One Punch Man manga impact VFX web components — 13 interactive UI controls built with TypeScript, Shadow DOM, Canvas 2D, and Web Audio.",
+        "version": "0.3.0",
+        "description": "Zero-dependency One Punch Man manga impact VFX web components — 20 interactive UI controls built with TypeScript, Shadow DOM, Canvas 2D, and procedural Web Audio.",
         "url": "https://onepman.vercel.app/",
         "codeRepository": "https://github.com/Akashhogetapal/op-man",
         "downloadUrl": "https://www.npmjs.com/package/@akashhogetapal/op-man",
+        "sameAs": [
+          "https://github.com/Akashhogetapal/op-man",
+          "https://www.npmjs.com/package/@akashhogetapal/op-man"
+        ],
         "image": "https://onepman.vercel.app/og-image.png",
         "license": "https://opensource.org/licenses/MIT",
+        "isAccessibleForFree": true,
         "programmingLanguage": "TypeScript",
         "runtimePlatform": "Web Browser (Custom Elements / Shadow DOM)",
         "keywords": [
@@ -43,46 +49,21 @@
     </script>
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://onepman.vercel.app/" />
-    <meta property="og:title" content="OP-MAN — Manga Impact VFX UI" />
+    <meta property="og:title" content="OP-MAN — 20 Manga Impact VFX Web Components" />
     <meta
       property="og:description"
-      content="13 zero-dependency One Punch Man manga impact VFX web components — click, drag, or hold anything."
+      content="20 zero-dependency One Punch Man manga impact VFX web components — click, drag, slash, or hold anything."
     />
     <meta property="og:image" content="https://onepman.vercel.app/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="OP-MAN — Manga Impact VFX UI" />
+    <meta name="twitter:title" content="OP-MAN — 20 Manga Impact VFX Web Components" />
     <meta
       name="twitter:description"
-      content="13 zero-dependency One Punch Man manga impact VFX web components — click, drag, or hold anything."
+      content="20 zero-dependency One Punch Man manga impact VFX web components — click, drag, slash, or hold anything."
     />
     <meta name="twitter:image" content="https://onepman.vercel.app/og-image.png" />
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "SoftwareSourceCode",
-        "name": "OP-MAN",
-        "alternateName": "OP-MAN Manga Impact VFX UI",
-        "description": "Zero-dependency One Punch Man manga impact VFX web components — 13 interactive custom elements built with TypeScript, Shadow DOM, Canvas 2D and procedural Web Audio.",
-        "url": "https://onepman.vercel.app/",
-        "codeRepository": "https://github.com/Akashhogetapal/op-man",
-        "sameAs": [
-          "https://github.com/Akashhogetapal/op-man",
-          "https://www.npmjs.com/package/@akashhogetapal/op-man"
-        ],
-        "programmingLanguage": "TypeScript",
-        "runtimePlatform": "Web browser",
-        "license": "https://opensource.org/licenses/MIT",
-        "isAccessibleForFree": true,
-        "author": {
-          "@type": "Person",
-          "name": "H Akash",
-          "url": "https://github.com/Akashhogetapal"
-        },
-        "keywords": "web components, custom elements, TypeScript, Canvas 2D, VFX, anime UI, manga UI, One Punch Man, zero dependencies, UI library"
-      }
-    </script>
     <link
       rel="icon"
       type="image/svg+xml"
@@ -104,7 +85,7 @@
       <span class="pm pm-br"></span>
       <span class="bg-margin-serial">
         <span class="serial-dot"></span>
-        VOL.01 · OP-MAN VFX SHEET · 01—13
+        VOL.02 · OP-MAN VFX SHEET · 01—20
       </span>
     </div>
 
@@ -359,18 +340,18 @@
             </button>
           </div>
           <p class="subtitle" id="rotating-tagline">
-            <strong>13 real manga impact interactions</strong> — click, drag, or hold anything.
+            <strong>20 real manga impact interactions</strong> — click, drag, slash, or hold anything.
           </p>
         </div>
         <div class="topbar-right">
           <button type="button" class="random-btn" id="random-btn" title="Jump to &amp; auto-play a random control">
             <span aria-hidden="true">🎲</span> RANDOM
           </button>
-          <div class="combo-hud" id="combo-hud" aria-live="polite" title="Interact with all 13 controls to clear the sheet">
+          <div class="combo-hud" id="combo-hud" aria-live="polite" title="Interact with all 20 controls to clear the sheet">
             <span class="combo-hits">HITS <strong id="hits-count">000</strong></span>
             <span class="combo-sep" aria-hidden="true">·</span>
             <span class="combo-mult" id="combo-mult">×0</span>
-            <span class="combo-clear" id="cleared-count">0/13</span>
+            <span class="combo-clear" id="cleared-count">0/20</span>
           </div>
           <button id="sound-btn" type="button" class="sfx-core" aria-pressed="false" title="Toggle procedural manga sound effects">
             <span class="sfx-inner">
@@ -395,9 +376,39 @@
         </div>
       </header>
 
+      <div class="chapter-bar" role="region" aria-label="Chapter category filters and manga SFX">
+        <div class="chapter-tabs" role="group" aria-label="Filter controls by category">
+          <button type="button" class="chapter-tab is-active" data-filter="all" aria-pressed="true">
+            ALL <span class="ch-count">20</span>
+          </button>
+          <button type="button" class="chapter-tab" data-filter="inputs" aria-pressed="false">
+            INPUTS <span class="ch-count">6</span>
+          </button>
+          <button type="button" class="chapter-tab" data-filter="actions" aria-pressed="false">
+            ACTIONS <span class="ch-count">5</span>
+          </button>
+          <button type="button" class="chapter-tab" data-filter="feedback" aria-pressed="false">
+            FEEDBACK <span class="ch-count">4</span>
+          </button>
+          <button type="button" class="chapter-tab" data-filter="panels" aria-pressed="false">
+            PANELS <span class="ch-count">5</span>
+          </button>
+        </div>
+        <button
+          type="button"
+          class="kanji-toggle"
+          id="kanji-btn"
+          aria-pressed="true"
+          title="Toggle floating Japanese manga katakana impact stamps"
+        >
+          <span class="kanji-glyph" aria-hidden="true">ドォン</span>
+          <span class="kanji-text">KANJI FX: <strong id="kanji-pill">ON</strong></span>
+        </button>
+      </div>
+
       <section class="grid" aria-label="Component gallery">
         <!-- #01 -->
-        <article class="card">
+        <article class="card" data-cat="inputs">
           <div class="card-head">
             <div class="head-top">
               <span class="badge">#01</span>
@@ -418,7 +429,7 @@
         </article>
 
         <!-- #02 -->
-        <article class="card">
+        <article class="card" data-cat="actions">
           <div class="card-head">
             <div class="head-top">
               <span class="badge">#02</span>
@@ -442,7 +453,7 @@
         </article>
 
         <!-- #03 -->
-        <article class="card">
+        <article class="card" data-cat="inputs">
           <div class="card-head">
             <div class="head-top">
               <span class="badge">#03</span>
@@ -463,7 +474,7 @@
         </article>
 
         <!-- #04 (Full 3-column wide flagship Sonic Dash Tabs — 5 headers, punch entrance!) -->
-        <article class="card card--full">
+        <article class="card card--full" data-cat="panels">
           <div class="card-head">
             <div class="head-top">
               <span class="badge">#04</span>
@@ -487,7 +498,7 @@
         </article>
 
         <!-- #05 (Moved cleanly below #04 full-width tabs) -->
-        <article class="card">
+        <article class="card" data-cat="inputs">
           <div class="card-head">
             <div class="head-top">
               <span class="badge">#05</span>
@@ -511,7 +522,7 @@
         </article>
 
         <!-- #06 -->
-        <article class="card">
+        <article class="card" data-cat="actions">
           <div class="card-head">
             <div class="head-top">
               <span class="badge">#06</span>
@@ -535,7 +546,7 @@
         </article>
 
         <!-- #07 -->
-        <article class="card">
+        <article class="card" data-cat="inputs">
           <div class="card-head">
             <div class="head-top">
               <span class="badge">#07</span>
@@ -556,7 +567,7 @@
         </article>
 
         <!-- #08 (2-column wide to keep 3-col manga grid 100% flush) -->
-        <article class="card card--wide">
+        <article class="card card--wide" data-cat="feedback">
           <div class="card-head">
             <div class="head-top">
               <span class="badge">#08</span>
@@ -580,7 +591,7 @@
         </article>
 
         <!-- #09 -->
-        <article class="card">
+        <article class="card" data-cat="actions">
           <div class="card-head">
             <div class="head-top">
               <span class="badge">#09</span>
@@ -604,7 +615,7 @@
         </article>
 
         <!-- #10 (2-column wide Lord Boros Meteoric Burst vs. Serious V-Split Arena) -->
-        <article class="card card--wide">
+        <article class="card card--wide" data-cat="feedback">
           <div class="card-head">
             <div class="head-top">
               <span class="badge">#10</span>
@@ -628,7 +639,7 @@
         </article>
 
         <!-- #11 (1-column Cosmic Fear Garou Singularity Rating right beside #10 Boros!) -->
-        <article class="card">
+        <article class="card" data-cat="feedback">
           <div class="card-head">
             <div class="head-top">
               <span class="badge">#11</span>
@@ -649,7 +660,7 @@
         </article>
 
         <!-- #12 (2-column wide showcase panel) -->
-        <article class="card card--wide">
+        <article class="card card--wide" data-cat="panels">
           <div class="card-head">
             <div class="head-top">
               <span class="badge">#12</span>
@@ -669,8 +680,8 @@
           </div>
         </article>
 
-        <!-- #13 (sits cleanly beside #12 on Row 5!) -->
-        <article class="card">
+        <!-- #13 (sits cleanly beside #12 on Row 6!) -->
+        <article class="card" data-cat="inputs">
           <div class="card-head">
             <div class="head-top">
               <span class="badge">#13</span>
@@ -687,6 +698,165 @@
           <div class="card-foot">
             <span class="card-file">13select.ts</span>
             <span class="state-pill is-serious" id="select-readout">S-CLASS</span>
+          </div>
+        </article>
+
+        <!-- #14 (2-column wide Genos Incineration Cannon Tactical Vent Accordion) -->
+        <article class="card card--wide" data-cat="panels">
+          <div class="card-head">
+            <div class="head-top">
+              <span class="badge">#14</span>
+              <span class="card-title">Genos Incineration Accordion</span>
+            </div>
+            <div class="head-sub">
+              <span class="verb-tag">INCINERATE</span>
+              <span class="head-cue"><strong>Unlatch titanium vents</strong> with thermal plasma blast</span>
+            </div>
+          </div>
+          <div class="card-stage">
+            <op-accordion id="demo-accordion" open-index="0"></op-accordion>
+          </div>
+          <div class="card-foot">
+            <span class="card-file">14accordion.ts</span>
+            <span class="foot-actions">
+              <button type="button" class="replay-btn" id="replay-accordion" title="Cycle next incineration vent">↻ Cycle</button>
+              <span class="state-pill is-serious" id="accordion-readout">VENT-01</span>
+            </span>
+          </div>
+        </article>
+
+        <!-- #15 (1-column Saitama 100 Push-Ups Limiter Break Stepper right beside #14!) -->
+        <article class="card" data-cat="actions">
+          <div class="card-head">
+            <div class="head-top">
+              <span class="badge">#15</span>
+              <span class="card-title">Limiter Break Stepper</span>
+            </div>
+            <div class="head-sub">
+              <span class="verb-tag">SURGE</span>
+              <span class="head-cue"><strong>Tap +10 reps</strong> to fracture &amp; break 100</span>
+            </div>
+          </div>
+          <div class="card-stage">
+            <op-stepper id="demo-stepper" value="70" step="10" max="100"></op-stepper>
+          </div>
+          <div class="card-foot">
+            <span class="card-file">15stepper.ts</span>
+            <span class="foot-actions">
+              <button type="button" class="replay-btn" id="reset-stepper" hidden title="Reset reps to 70">↺ Reset</button>
+              <span class="state-pill" id="stepper-readout">70 REPS</span>
+            </span>
+          </div>
+        </article>
+
+        <!-- #16 (1-column Drive Knight Tactical Transformation Radio Matrix) -->
+        <article class="card" data-cat="inputs">
+          <div class="card-head">
+            <div class="head-top">
+              <span class="badge">#16</span>
+              <span class="card-title">Drive Knight Matrix</span>
+            </div>
+            <div class="head-sub">
+              <span class="verb-tag">MORPH</span>
+              <span class="head-cue"><strong>Switch Shogi forms</strong> to fold Black Box core</span>
+            </div>
+          </div>
+          <div class="card-stage">
+            <op-radio id="demo-radio" value="GOLD"></op-radio>
+          </div>
+          <div class="card-foot">
+            <span class="card-file">16radio.ts</span>
+            <span class="state-pill" id="radio-readout">GOLD</span>
+          </div>
+        </article>
+
+        <!-- #17 (2-column wide Tatsumaki Tornado of Terror Telekinetic Dropzone) -->
+        <article class="card card--wide" data-cat="actions">
+          <div class="card-head">
+            <div class="head-top">
+              <span class="badge">#17</span>
+              <span class="card-title">Tornado Esper Dropzone</span>
+            </div>
+            <div class="head-sub">
+              <span class="verb-tag">CRUSH</span>
+              <span class="head-cue"><strong>Drop any file</strong> or summon meteoric debris into vortex</span>
+            </div>
+          </div>
+          <div class="card-stage">
+            <op-dropzone id="demo-dropzone"></op-dropzone>
+          </div>
+          <div class="card-foot">
+            <span class="card-file">17dropzone.ts</span>
+            <span class="foot-actions">
+              <button type="button" class="replay-btn" id="replay-dropzone" title="Summon another meteor">↻ Summon</button>
+              <span class="state-pill" id="dropzone-readout">READY</span>
+            </span>
+          </div>
+        </article>
+
+        <!-- #18 (1-column Speed-o'-Sound Sonic Exploding Shuriken Tags) -->
+        <article class="card" data-cat="panels">
+          <div class="card-head">
+            <div class="head-top">
+              <span class="badge">#18</span>
+              <span class="card-title">Exploding Shuriken Tags</span>
+            </div>
+            <div class="head-sub">
+              <span class="verb-tag">DETONATE</span>
+              <span class="head-cue"><strong>Tap any chip</strong> to shuriken-blast in smoke</span>
+            </div>
+          </div>
+          <div class="card-stage">
+            <op-tags id="demo-tags" tags="S-BOUNTY,SHADOW,KUNAI"></op-tags>
+          </div>
+          <div class="card-foot">
+            <span class="card-file">18tags.ts</span>
+            <span class="state-pill" id="tags-readout">3 ACTIVE</span>
+          </div>
+        </article>
+
+        <!-- #19 (1-column Hero Association Disaster Level GOD Alert Cut-In) -->
+        <article class="card" data-cat="feedback">
+          <div class="card-head">
+            <div class="head-top">
+              <span class="badge">#19</span>
+              <span class="card-title">Disaster Level GOD Alert</span>
+            </div>
+            <div class="head-sub">
+              <span class="verb-tag">SIREN</span>
+              <span class="head-cue"><strong>Sound HQ siren</strong> for diagonal anime cut-in</span>
+            </div>
+          </div>
+          <div class="card-stage">
+            <op-alert id="demo-alert"></op-alert>
+          </div>
+          <div class="card-foot">
+            <span class="card-file">19alert.ts</span>
+            <span class="state-pill" id="alert-readout">ARMED</span>
+          </div>
+        </article>
+
+        <!-- #20 (1-column Zombieman Immortal Regenerating Hero Avatar) -->
+        <article class="card" data-cat="panels">
+          <div class="card-head">
+            <div class="head-top">
+              <span class="badge">#20</span>
+              <span class="card-title">Zombieman Immortal Avatar</span>
+            </div>
+            <div class="head-sub">
+              <span class="verb-tag">BISECT</span>
+              <span class="head-cue"><strong>Slash portrait in two</strong> &amp; watch tissue stitch back</span>
+            </div>
+          </div>
+          <div class="card-stage">
+            <op-avatar id="demo-avatar"></op-avatar>
+          </div>
+          <div class="card-foot">
+            <span class="card-file">20avatar.ts</span>
+            <span class="foot-actions">
+              <button type="button" class="replay-btn" id="replay-avatar" title="Slash &amp; regenerate again">↻ Slash</button>
+              <span class="state-pill" id="avatar-readout">IMMORTAL</span>
+            </span>
           </div>
         </article>
       </section>

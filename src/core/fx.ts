@@ -19,6 +19,7 @@ class FXEngine {
   private height = 0;
   private audioCtx: AudioContext | null = null;
   public muted = false;
+  public stampsEnabled = true;
 
   private ensureCanvas(): void {
     if (this.canvas) return;
@@ -226,6 +227,128 @@ class FXEngine {
     // Classic lub-dub (BA-DUMP!) chest-rattling sub-bass pulse
     thump(0, 88, 36, 0.34);
     thump(0.135, 72, 30, 0.26);
+  }
+
+  /** Genos Incineration Cannon thermal plasma whoosh + sub-core hum. */
+  public playIncinerate(): void {
+    if (this.muted) return;
+    const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    if (!AC) return;
+    if (!this.audioCtx) this.audioCtx = new AC();
+    const ctx = this.audioCtx;
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+
+    const now = ctx.currentTime;
+    const dur = 0.26;
+    const bufferSize = Math.floor(ctx.sampleRate * dur);
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      const env = Math.sin((i / bufferSize) * Math.PI);
+      data[i] = (Math.random() * 2 - 1) * env;
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(420, now);
+    filter.frequency.exponentialRampToValueAtTime(2200, now + 0.11);
+    filter.frequency.exponentialRampToValueAtTime(640, now + dur);
+    filter.Q.setValueAtTime(1.4, now);
+
+    const nGain = ctx.createGain();
+    nGain.gain.setValueAtTime(0.28, now);
+    nGain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+    noise.connect(filter);
+    filter.connect(nGain);
+    nGain.connect(ctx.destination);
+    noise.start(now);
+
+    const osc = ctx.createOscillator();
+    const oGain = ctx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(110, now);
+    osc.frequency.exponentialRampToValueAtTime(52, now + 0.22);
+    oGain.gain.setValueAtTime(0.16, now);
+    oGain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+    osc.connect(oGain);
+    oGain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.23);
+  }
+
+  /** Tatsumaki esper telekinetic crystalline shimmer + gravity drop. */
+  public playPsychic(): void {
+    if (this.muted) return;
+    const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    if (!AC) return;
+    if (!this.audioCtx) this.audioCtx = new AC();
+    const ctx = this.audioCtx;
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+
+    const now = ctx.currentTime;
+    [520, 784].forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = idx === 0 ? 'sine' : 'triangle';
+      osc.frequency.setValueAtTime(freq, now);
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.45, now + 0.14);
+      osc.frequency.exponentialRampToValueAtTime(freq * 0.72, now + 0.26);
+      gain.gain.setValueAtTime(0.13, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.27);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.28);
+    });
+  }
+
+  /** Drive Knight / Hero HQ tactical servo lock-on clank + radar chirp. */
+  public playMechaLock(pitch = 1): void {
+    if (this.muted) return;
+    const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    if (!AC) return;
+    if (!this.audioCtx) this.audioCtx = new AC();
+    const ctx = this.audioCtx;
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(640 * pitch, now);
+    osc.frequency.setValueAtTime(960 * pitch, now + 0.045);
+    gain.gain.setValueAtTime(0.1, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.12);
+  }
+
+  /** Razor metallic katana / shuriken slice ring. */
+  public playSlash(): void {
+    if (this.muted) return;
+    const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    if (!AC) return;
+    if (!this.audioCtx) this.audioCtx = new AC();
+    const ctx = this.audioCtx;
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(1950, now);
+    osc.frequency.exponentialRampToValueAtTime(420, now + 0.11);
+    gain.gain.setValueAtTime(0.18, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.13);
   }
 
   /** Brief screen kick on the nearest stage or body. */
@@ -1787,5 +1910,374 @@ export function cosmicSingularity(x: number, y: number): Particle[] {
     });
   }
 
+  return out;
+}
+
+/**
+ * Die-cut Yusuke Murata Manga Katakana + Romaji Onomatopoeia Impact Stamp.
+ * Respects `fx.stampsEnabled` so users can toggle floating manga lettering at any time.
+ */
+export function mangaStamp(
+  x: number,
+  y: number,
+  katakana: string,
+  romaji = '',
+  opts: {
+    color?: string;
+    duration?: number;
+    size?: number;
+    tilt?: number;
+    force?: boolean;
+  } = {},
+): Particle[] {
+  if (!opts.force && !fx.stampsEnabled) return [];
+  const {
+    color = '#facc15',
+    duration = 0.62,
+    size = 24,
+    tilt = (Math.random() < 0.5 ? -1 : 1) * (0.14 + Math.random() * 0.12),
+  } = opts;
+  let elapsed = 0;
+
+  return [
+    {
+      draw(ctx, dt) {
+        elapsed += dt;
+        const t = elapsed / duration;
+        if (t >= 1) return false;
+
+        let scale = 1;
+        if (t < 0.14) {
+          const k = t / 0.14;
+          scale = 0.35 + Math.sin(k * Math.PI * 0.65) * 0.95;
+        } else if (t < 0.7) {
+          scale = 1.14 - (t - 0.14) * 0.18;
+        } else {
+          scale = 1.04 - (t - 0.7) * 0.55;
+        }
+
+        const rise = t * 26;
+        ctx.globalAlpha = t < 0.72 ? 1 : 1 - (t - 0.72) / 0.28;
+        ctx.translate(x, y - rise);
+        ctx.rotate(tilt);
+        ctx.scale(scale, scale);
+
+        ctx.font = `900 ${size}px "Archivo Black", "Hiragino Kaku Gothic Std", "Arial Black", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.lineJoin = 'round';
+
+        // Outer white die-cut sticker halo
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 11;
+        ctx.strokeText(katakana, 0, 0);
+
+        // Hard offset comic drop-shadow
+        ctx.fillStyle = '#141416';
+        ctx.fillText(katakana, 3.5, 3.5);
+
+        // Crisp matte-ink outline
+        ctx.strokeStyle = '#141416';
+        ctx.lineWidth = 6;
+        ctx.strokeText(katakana, 0, 0);
+
+        // Vivid inner fill
+        ctx.fillStyle = color;
+        ctx.fillText(katakana, 0, 0);
+
+        if (romaji) {
+          const ry = size * 0.72;
+          ctx.font = '800 9.5px "Archivo Black", "Impact", sans-serif';
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 5;
+          ctx.strokeText(romaji, 0, ry);
+          ctx.fillStyle = '#141416';
+          ctx.fillText(romaji, 0, ry);
+        }
+        return true;
+      },
+    },
+  ];
+}
+
+/**
+ * Genos "Incineration Cannon" thermal plasma vent jet:
+ * Blasts horizontal + upward amber-crimson plasma tongues and rising glowing embers.
+ */
+export function incinerationJet(x: number, y: number, width = 180): Particle[] {
+  const out: Particle[] = [];
+
+  // 1. Horizontal thermal core flash bar expanding from seam center
+  let seamT = 0;
+  const seamDur = 0.26;
+  out.push({
+    draw(ctx, dt) {
+      seamT += dt;
+      const t = seamT / seamDur;
+      if (t >= 1) return false;
+      const span = width * (0.35 + (1 - Math.pow(1 - t, 3)) * 0.75);
+      const h = (1 - t) * 14;
+      ctx.globalAlpha = 1 - Math.pow(t, 1.4);
+      ctx.translate(x, y);
+
+      ctx.fillStyle = '#c92a2a';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, span * 0.52, h, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, span * 0.38, h * 0.52, 0, 0, Math.PI * 2);
+      ctx.fill();
+      return true;
+    },
+  });
+
+  // 2. 14 rising cyborg ember sparks + steam puffs along the vent seam
+  for (let i = 0; i < 14; i++) {
+    let px = x + (Math.random() - 0.5) * width * 0.9;
+    let py = y + (Math.random() - 0.5) * 8;
+    const vx = (Math.random() - 0.5) * 95;
+    let vy = -65 - Math.random() * 135;
+    const sz = 2.5 + Math.random() * 3.8;
+    const color = i % 3 === 0 ? '#facc15' : i % 3 === 1 ? '#f97316' : '#c92a2a';
+    const dur = 0.32 + Math.random() * 0.18;
+    let elapsed = 0;
+
+    out.push({
+      draw(ctx, dt) {
+        elapsed += dt;
+        const t = elapsed / dur;
+        if (t >= 1) return false;
+        px += vx * dt;
+        py += vy * dt;
+        vy *= 0.96;
+
+        ctx.globalAlpha = 1 - t;
+        ctx.translate(px, py);
+        ctx.rotate(t * 6);
+        ctx.fillStyle = color;
+        ctx.strokeStyle = '#141416';
+        ctx.lineWidth = 1.3;
+        ctx.fillRect(-sz * 0.5, -sz * 0.5, sz, sz);
+        ctx.strokeRect(-sz * 0.5, -sz * 0.5, sz, sz);
+        return true;
+      },
+    });
+  }
+
+  out.push(...mangaStamp(x + width * 0.28, y - 18, 'メラァ!', 'INCINERATE', { color: '#f97316', size: 22 }));
+  return out;
+}
+
+/**
+ * Drive Knight "Tactical Transformation" geometric laser reticle & origami fold lock.
+ */
+export function tacticalLaserLock(x: number, y: number, accent = '#c92a2a'): Particle[] {
+  const out: Particle[] = [];
+  let elapsed = 0;
+  const dur = 0.3;
+
+  out.push({
+    draw(ctx, dt) {
+      elapsed += dt;
+      const t = elapsed / dur;
+      if (t >= 1) return false;
+      const ease = 1 - Math.pow(1 - t, 3);
+      const r = 46 - ease * 18;
+
+      ctx.globalAlpha = 1 - Math.pow(t, 1.4);
+      ctx.translate(x, y);
+      ctx.rotate((1 - ease) * 0.78);
+
+      // Diamond cyber lock frame
+      ctx.strokeStyle = '#141416';
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.moveTo(0, -r);
+      ctx.lineTo(r, 0);
+      ctx.lineTo(0, r);
+      ctx.lineTo(-r, 0);
+      ctx.closePath();
+      ctx.stroke();
+
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(-r - 10, 0);
+      ctx.lineTo(-r + 6, 0);
+      ctx.moveTo(r - 6, 0);
+      ctx.lineTo(r + 10, 0);
+      ctx.moveTo(0, -r - 10);
+      ctx.lineTo(0, -r + 6);
+      ctx.moveTo(0, r - 6);
+      ctx.lineTo(0, r + 10);
+      ctx.stroke();
+      return true;
+    },
+  });
+
+  out.push(...mangaStamp(x + 42, y - 24, 'ギィン!', 'TACTICAL', { color: '#facc15', size: 20 }));
+  return out;
+}
+
+/**
+ * Tatsumaki Telekinetic Gravity Crush: pulls 8 emerald-outlined manga boulders
+ * spiraling inward into (x, y), then pops an esper shockwave ring.
+ */
+export function telekineticCrush(x: number, y: number): Particle[] {
+  const out: Particle[] = [];
+
+  for (let i = 0; i < 8; i++) {
+    let angle = (i / 8) * Math.PI * 2;
+    const startR = 68 + Math.random() * 26;
+    const sz = 4.5 + Math.random() * 4;
+    const dur = 0.34;
+    let elapsed = 0;
+
+    out.push({
+      draw(ctx, dt) {
+        elapsed += dt;
+        const t = elapsed / dur;
+        if (t >= 1) return false;
+        angle += 7.5 * dt;
+        const r = startR * (1 - t * t);
+        const px = x + Math.cos(angle) * r;
+        const py = y + Math.sin(angle) * (r * 0.62);
+
+        ctx.globalAlpha = t < 0.85 ? 1 : 1 - (t - 0.85) / 0.15;
+        ctx.translate(px, py);
+        ctx.rotate(angle * 1.8);
+
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.38)';
+        ctx.beginPath();
+        ctx.arc(0, 0, sz * 1.45, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = i % 2 === 0 ? '#141416' : '#ffffff';
+        ctx.strokeStyle = '#10b981';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(-sz, -sz * 0.4);
+        ctx.lineTo(sz * 0.4, -sz);
+        ctx.lineTo(sz, sz * 0.35);
+        ctx.lineTo(-sz * 0.3, sz * 0.9);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        return true;
+      },
+    });
+  }
+
+  out.push(
+    shockwaveRing(x, y, {
+      startRadius: 8,
+      endRadius: 72,
+      duration: 0.26,
+      color: '#10b981',
+      lineWidth: 4,
+      delay: 0.24,
+    }),
+  );
+  out.push(...mangaStamp(x, y - 28, 'ゴゴゴ!', 'CRUSHED', { color: '#10b981', size: 22 }));
+  return out;
+}
+
+/**
+ * Speed-o'-Sound Sonic "Exploding Shuriken" tag detonation:
+ * Rapid spinning 4-point shuriken flash + comic smoke puffs + paper scraps.
+ */
+export function shurikenDetonate(x: number, y: number): Particle[] {
+  const out: Particle[] = [];
+  let spinT = 0;
+  const spinDur = 0.22;
+
+  out.push({
+    draw(ctx, dt) {
+      spinT += dt;
+      const t = spinT / spinDur;
+      if (t >= 1) return false;
+      const s = 1 + t * 0.55;
+      ctx.globalAlpha = 1 - t;
+      ctx.translate(x, y);
+      ctx.rotate(t * Math.PI * 3.5);
+      ctx.scale(s, s);
+
+      ctx.fillStyle = '#141416';
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      for (let i = 0; i < 4; i++) {
+        const a = (i / 4) * Math.PI * 2;
+        const na = a + Math.PI / 4;
+        if (i === 0) ctx.moveTo(Math.cos(a) * 16, Math.sin(a) * 16);
+        else ctx.lineTo(Math.cos(a) * 16, Math.sin(a) * 16);
+        ctx.lineTo(Math.cos(na) * 5, Math.sin(na) * 5);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      return true;
+    },
+  });
+
+  out.push(...smokePuffs(x, y, 6));
+  out.push(...debrisShards(x, y, { count: 7, colors: ['#141416', '#facc15', '#c92a2a'] }));
+  out.push(...mangaStamp(x, y - 22, 'シュッ!', 'DETONATE', { color: '#facc15', size: 20 }));
+  return out;
+}
+
+/**
+ * Zombieman Regeneration Cross-Stitch VFX:
+ * Crimson diagonal wound flash followed by silver surgical cross-stitch sparks pulling inward.
+ */
+export function regenStitches(x: number, y: number, span = 84): Particle[] {
+  const out: Particle[] = [];
+  const stitches = 5;
+
+  for (let i = 0; i < stitches; i++) {
+    const frac = (i / (stitches - 1)) - 0.5;
+    const sx = x + frac * span * 0.72;
+    const sy = y - frac * span * 0.42;
+    const delay = 0.08 + i * 0.045;
+    const dur = 0.28;
+    let elapsed = -delay;
+
+    out.push({
+      draw(ctx, dt) {
+        elapsed += dt;
+        if (elapsed < 0) return true;
+        const t = elapsed / dur;
+        if (t >= 1) return false;
+        const pinch = 10 * (1 - Math.min(1, t / 0.45));
+        ctx.globalAlpha = 1 - Math.pow(t, 1.5);
+        ctx.translate(sx, sy);
+        ctx.rotate(-0.52);
+
+        ctx.strokeStyle = '#141416';
+        ctx.lineWidth = 3.8;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-7, -5 - pinch * 0.3);
+        ctx.lineTo(7, 5 + pinch * 0.3);
+        ctx.moveTo(7, -5 - pinch * 0.3);
+        ctx.lineTo(-7, 5 + pinch * 0.3);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#10b981';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-7, -5 - pinch * 0.3);
+        ctx.lineTo(7, 5 + pinch * 0.3);
+        ctx.moveTo(7, -5 - pinch * 0.3);
+        ctx.lineTo(-7, 5 + pinch * 0.3);
+        ctx.stroke();
+        return true;
+      },
+    });
+  }
+
+  out.push(...mangaStamp(x + 34, y - 28, 'スゥ…', 'REGENERATE', { color: '#10b981', size: 20 }));
   return out;
 }

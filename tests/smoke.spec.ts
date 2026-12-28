@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 test.describe('OP-MAN Playground Smoke & A11y', () => {
-  test('loads all 13 cards with zero console errors or page errors', async ({ page }) => {
+  test('loads all 20 cards with zero console errors or page errors', async ({ page }) => {
     const errors: string[] = [];
     page.on('console', (msg) => {
       if (msg.type() === 'error') errors.push(msg.text());
@@ -10,8 +10,27 @@ test.describe('OP-MAN Playground Smoke & A11y', () => {
     page.on('pageerror', (err) => errors.push(err.message));
 
     await page.goto('/');
-    await expect(page.locator('article.card')).toHaveCount(13);
+    await expect(page.locator('article.card')).toHaveCount(20);
     expect(errors).toEqual([]);
+  });
+
+  test('chapter category filter tabs filter cleanly and restore all 20 controls', async ({ page }) => {
+    await page.goto('/');
+
+    await page.locator('.chapter-tab[data-filter="inputs"]').click();
+    await expect(page.locator('article.card:not([hidden])')).toHaveCount(6);
+
+    await page.locator('.chapter-tab[data-filter="actions"]').click();
+    await expect(page.locator('article.card:not([hidden])')).toHaveCount(5);
+
+    await page.locator('.chapter-tab[data-filter="feedback"]').click();
+    await expect(page.locator('article.card:not([hidden])')).toHaveCount(4);
+
+    await page.locator('.chapter-tab[data-filter="panels"]').click();
+    await expect(page.locator('article.card:not([hidden])')).toHaveCount(5);
+
+    await page.locator('.chapter-tab[data-filter="all"]').click();
+    await expect(page.locator('article.card:not([hidden])')).toHaveCount(20);
   });
 
   for (const width of [320, 390, 768, 1440]) {
@@ -52,7 +71,10 @@ test.describe('OP-MAN Playground Smoke & A11y', () => {
         secretPill: h('.secret-pill'),
         randomBtn: h('.random-btn'),
         sfxCore: h('.sfx-core'),
+        chapterTab: h('.chapter-tab'),
+        kanjiBtn: h('.kanji-toggle'),
         copyHit: hitH('.code-copy-btn'),
+        aiHit: hitH('.ai-prompt-btn'),
         replayHit: hitH('.replay-btn'),
       };
     });
@@ -60,7 +82,10 @@ test.describe('OP-MAN Playground Smoke & A11y', () => {
     expect(metrics.secretPill).toBeGreaterThanOrEqual(44);
     expect(metrics.randomBtn).toBeGreaterThanOrEqual(44);
     expect(metrics.sfxCore).toBeGreaterThanOrEqual(44);
+    expect(metrics.chapterTab).toBeGreaterThanOrEqual(44);
+    expect(metrics.kanjiBtn).toBeGreaterThanOrEqual(44);
     expect(metrics.copyHit).toBeGreaterThanOrEqual(44);
+    expect(metrics.aiHit).toBeGreaterThanOrEqual(44);
     expect(metrics.replayHit).toBeGreaterThanOrEqual(44);
   });
 
@@ -95,17 +120,17 @@ test.describe('OP-MAN Playground Smoke & A11y', () => {
     await expect(page.locator('.op-impact-modal')).toHaveCount(0);
   });
 
-  test('interacting with all 13 controls marks badges cleared and opens S-CLASS HERO finale', async ({ page }) => {
+  test('interacting with all 20 controls marks badges cleared and opens S-CLASS HERO finale', async ({ page }) => {
     await page.goto('/');
     const stages = page.locator('.card .card-stage');
     const count = await stages.count();
-    expect(count).toBe(13);
+    expect(count).toBe(20);
 
     for (let i = 0; i < count; i++) {
       await stages.nth(i).dispatchEvent('pointerdown');
       const badge = page.locator('.card .badge').nth(i);
       await expect(badge).toContainText('✓ #');
-      await expect(page.locator('#cleared-count')).toHaveText(`${i + 1}/13`);
+      await expect(page.locator('#cleared-count')).toHaveText(`${i + 1}/20`);
     }
 
     await expect(page.locator('.op-impact-modal')).toBeVisible();
