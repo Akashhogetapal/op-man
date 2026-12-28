@@ -1,11 +1,11 @@
 # OP-MAN
 
-**Zero-dependency manga impact VFX web components** — 20 interactive custom elements built with TypeScript, Shadow DOM, HTML5 Canvas 2D, and procedural Web Audio API.
+**Zero-dependency manga impact VFX web components** — 21 interactive custom elements built with TypeScript, Shadow DOM, HTML5 Canvas 2D, and procedural Web Audio API.
 
 [![npm](https://img.shields.io/npm/v/@akashhogetapal/op-man?style=flat-square&color=c92a2a)](https://www.npmjs.com/package/@akashhogetapal/op-man)
 [![CI](https://github.com/Akashhogetapal/op-man/actions/workflows/ci.yml/badge.svg)](https://github.com/Akashhogetapal/op-man/actions/workflows/ci.yml)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-0-141416?style=flat-square)](./package.json)
-[![Controls](https://img.shields.io/badge/controls-20%20S--Class-facc15?style=flat-square&logoColor=141416)](https://onepman.vercel.app/)
+[![Controls](https://img.shields.io/badge/controls-21%20S--Class-facc15?style=flat-square&logoColor=141416)](https://onepman.vercel.app/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.8-facc15?style=flat-square&logoColor=141416)](./tsconfig.json)
 [![License: MIT](https://img.shields.io/badge/license-MIT-16a34a?style=flat-square)](./LICENSE)
 
@@ -19,7 +19,7 @@
 
 ## Why OP-MAN?
 
-Most UI component libraries look and feel identical. **OP-MAN** brings tactile, anime key-animation (*sakuga*) craft and authentic Yusuke Murata manga physics to 20 everyday web controls — without bloating your bundle or locking you into a framework.
+Most UI component libraries look and feel identical. **OP-MAN** brings tactile, anime key-animation (*sakuga*) craft and authentic Yusuke Murata manga physics to 21 everyday web controls — without bloating your bundle or locking you into a framework.
 
 - **Zero runtime dependencies** — pure TypeScript compiled to standard Web Components.
 - **Works everywhere** — drop straight into plain HTML, React, Next.js, Vue, Svelte, or Astro.
@@ -37,7 +37,7 @@ npm i @akashhogetapal/op-man
 ```
 
 ```ts
-import '@akashhogetapal/op-man';                   // registers all 20 controls
+import '@akashhogetapal/op-man';                   // registers all 21 controls
 import '@akashhogetapal/op-man/controls/1toggle';  // or import a single control
 ```
 
@@ -45,7 +45,7 @@ import '@akashhogetapal/op-man/controls/1toggle';  // or import a single control
 
 ---
 
-## Components (20 S-Class Controls)
+## Components (21 S-Class Controls)
 
 Every component lives as a single self-contained file inside `src/controls/`:
 
@@ -71,12 +71,13 @@ Every component lives as a single self-contained file inside `src/controls/`:
 | 18 | **Exploding Shuriken Tags** | `<op-tags>` | [`18tags.ts`](./src/controls/18tags.ts) | Speed-o'-Sound Sonic bounty chips that detonate via spinning ninja shuriken into smoke puffs & paper scraps (`+ Throw` spawner). |
 | 19 | **Disaster Level GOD Alert** | `<op-alert>` | [`19alert.ts`](./src/controls/19alert.ts) | Hero HQ emergency siren switch that slices a diagonal anime eye-catch broadcast banner across the viewport (`ドォン!`). |
 | 20 | **Zombieman Immortal Avatar** | `<op-avatar>` | [`20avatar.ts`](./src/controls/20avatar.ts) | S-Class Rank #08 hero portrait card that bisects diagonally (`HP 0%`) and visibly cross-stitches back together (`HP 100% IMMORTAL`). |
+| 21 | **Payment Verify Vault** | `<op-payment>` | [`21payment.ts`](./src/controls/21payment.ts) | Minimalist full-stage checkout authorization bar with horizontal laser scan sweep, self-drawing emerald vector seal, and oversized `VERIFIED` stamp (`承認!`). |
 
 ## Interactive Playground Features
 
-- **Manga Chapter Filter Bar & Kanji FX Toggle** — filter across `ALL (20)`, `INPUTS (6)`, `ACTIONS (5)`, `FEEDBACK (4)`, and `PANELS (5)` with zero grid gaps, or toggle live Japanese katakana stamps (`KANJI FX: ON/OFF`).
+- **Manga Chapter Filter Bar, Instant `/` Search & Real-World `?` Tooltips** — filter across `ALL (21)`, `INPUTS (6)`, `ACTIONS (6)`, `FEEDBACK (4)`, and `PANELS (5)` with zero grid gaps, search by component or real-world use case (`/`), hover `?` on any card to see where to use it on normal websites, or toggle live Japanese katakana stamps (`KANJI FX: ON/OFF`).
 - **One-Click TS & AI Agent Prompts** — grab either clean ESM usage code (`Copy`) or a tailored AI coding assistant prompt (`AI`) from any card footer.
-- **Global HITS / COMBO HUD & 20/20 Finale** — tracks live combo streaks, stamps cleared cards (`✓ #01`), and unlocks an **S-CLASS HERO** shareable stamp card + `COPY RESULT` button at `20/20`.
+- **Global HITS / COMBO HUD & 21/21 Finale** — tracks live combo streaks, stamps cleared cards (`✓ #01`), and unlocks an **S-CLASS HERO** shareable stamp card + `COPY RESULT` button at `21/21`.
 - **Context-Aware Kinetic Cursor** — switches between hero fist, spinning shuriken (`#09`/`#18`), grabbing glove (`#05`/`#06`/`#17`), katana (`#13`/`#20`), and native I-beam (`#07`) on fine-pointer desktops.
 - **Shortcuts & Secret Easter Eggs** — press `?` for the shortcut cheat sheet, `1–9` to jump, `R` to replay, `🎲 RANDOM` for an instant spotlight tour, tap `OP-MAN` 3× (or type `ONE`) for `"OK."`, hold `OP-MAN` 1.5s for `"ONE PUNCH!"`, or type `SERIOUS` for 4-second red/black Serious Mode.
 
@@ -124,6 +125,7 @@ npm run test:e2e    # Playwright + Axe-core accessibility & smoke suite
 <op-tags tags="S-BOUNTY,SHADOW,KUNAI"></op-tags>
 <op-alert></op-alert>
 <op-avatar></op-avatar>
+<op-payment amount="$49.00" plan="S-CLASS PRO"></op-payment>
 ```
 
 ### Controlling Global SFX & Katakana Stamps

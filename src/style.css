@@ -772,6 +772,83 @@ body {
   color: #141416;
 }
 
+.chapter-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.search-box {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  flex: 1 1 178px;
+}
+
+.search-input {
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0.36rem 2rem 0.36rem 0.72rem;
+  border: 2.2px solid var(--ink);
+  border-radius: 6px;
+  background: #ffffff;
+  color: var(--ink);
+  box-shadow: 2.5px 2.5px 0 var(--ink);
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  outline: none;
+  transition: box-shadow 120ms ease, background-color 120ms ease;
+}
+
+.search-input::placeholder {
+  color: #52525b;
+  font-weight: 500;
+}
+
+.search-input:focus {
+  background: #fefce8;
+  box-shadow: 3.5px 3.5px 0 #c92a2a;
+}
+
+.search-kbd {
+  position: absolute;
+  right: 8px;
+  padding: 0.08rem 0.36rem;
+  border-radius: 4px;
+  border: 1.5px solid #a1a1aa;
+  background: #f4f4f5;
+  color: #52525b;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.68rem;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.search-empty {
+  padding: 2rem 1.25rem;
+  border: 2.5px dashed var(--ink);
+  border-radius: 8px;
+  background: #fafafa;
+  text-align: center;
+}
+
+.search-empty[hidden] {
+  display: none !important;
+}
+
+.search-empty p {
+  margin: 0 0 0.75rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #3f3f46;
+}
+
 .kanji-toggle {
   appearance: none;
   min-height: 44px;
@@ -1158,6 +1235,11 @@ html.is-serious-mode .use-tip-pop {
   padding-top: 5.5rem;
 }
 
+.card-stage--payment {
+  min-height: 168px;
+  padding: 1.65rem 1.35rem;
+}
+
 /* 2-column wide manga feature panel */
 .card--wide {
   grid-column: span 2;
@@ -1370,6 +1452,7 @@ html.is-serious-mode .use-tip-pop {
 .replay-btn {
   position: relative;
   appearance: none;
+  white-space: nowrap;
   padding: 0.22rem 0.58rem;
   font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 0.75rem;
@@ -1626,6 +1709,16 @@ html.is-serious-mode .chapter-tab.is-active {
   background: #c92a2a;
   color: #ffffff;
   box-shadow: 3.5px 3.5px 0 #facc15;
+}
+
+html.is-serious-mode .search-input {
+  background: #17171c;
+  color: #ffffff;
+  border-color: #c92a2a;
+}
+
+html.is-serious-mode .search-input::placeholder {
+  color: #a1a1aa;
 }
 
 .serious-banner {
@@ -2123,6 +2216,18 @@ html.is-serious-mode .chapter-tab.is-active {
     justify-content: flex-start;
     flex-wrap: wrap;
     gap: 0.55rem;
+  }
+
+  .chapter-tools {
+    width: 100%;
+  }
+
+  .search-input {
+    font-size: 16px;
+  }
+
+  .card-stage--payment {
+    padding: 1.15rem 0.7rem;
   }
 
   .card-foot {

@@ -29,6 +29,7 @@ import './controls/17dropzone';
 import './controls/18tags';
 import './controls/19alert';
 import './controls/20avatar';
+import './controls/21payment';
 import {
   atomicSlash,
   clickMangaCrack,
@@ -61,6 +62,7 @@ const dropzone = document.getElementById('demo-dropzone');
 const tagsCtrl = document.getElementById('demo-tags');
 const alertCtrl = document.getElementById('demo-alert');
 const avatar = document.getElementById('demo-avatar');
+const payment = document.getElementById('demo-payment');
 const soundBtn = document.getElementById('sound-btn');
 const kanjiBtn = document.getElementById('kanji-btn');
 const kanjiPill = document.getElementById('kanji-pill');
@@ -84,6 +86,7 @@ const dropzoneReadout = document.getElementById('dropzone-readout');
 const tagsReadout = document.getElementById('tags-readout');
 const alertReadout = document.getElementById('alert-readout');
 const avatarReadout = document.getElementById('avatar-readout');
+const paymentReadout = document.getElementById('payment-readout');
 
 const replayButtonBtn = document.getElementById('replay-button');
 const resetDialBtn = document.getElementById('reset-dial') as HTMLButtonElement | null;
@@ -96,6 +99,7 @@ const replayAccordionBtn = document.getElementById('replay-accordion');
 const resetStepperBtn = document.getElementById('reset-stepper') as HTMLButtonElement | null;
 const replayDropzoneBtn = document.getElementById('replay-dropzone');
 const replayAvatarBtn = document.getElementById('replay-avatar');
+const replayPaymentBtn = document.getElementById('replay-payment');
 
 toggle?.addEventListener('change', (e) => {
   const checked = (e as CustomEvent<{ checked: boolean }>).detail.checked;
@@ -362,6 +366,19 @@ avatar?.addEventListener('regenerate', (e) => {
 
 replayAvatarBtn?.addEventListener('click', () => {
   (avatar as (HTMLElement & { replay?: () => void }) | null)?.replay?.();
+});
+
+payment?.addEventListener('verify', (e) => {
+  const { verified, txId } = (e as CustomEvent<{ verified: boolean; amount: string; txId: string }>).detail;
+  if (verified) haptic(18);
+  if (paymentReadout) {
+    paymentReadout.textContent = verified ? `✓ ${txId}` : 'AWAITING AUTH';
+    paymentReadout.classList.toggle('is-serious', verified);
+  }
+});
+
+replayPaymentBtn?.addEventListener('click', () => {
+  (payment as (HTMLElement & { replay?: () => void }) | null)?.replay?.();
 });
 
 const sfxPill = soundBtn?.querySelector('.sfx-pill');
@@ -746,7 +763,7 @@ if (
   let rafRunning = false;
 
   const INTERACTIVE_SEL =
-    'button, a, [role="button"], [role="switch"], [role="tab"], [role="radio"], [role="checkbox"], .op-logo, .header-rail, op-toggle, op-button, op-checkbox, op-dial, op-tabs, op-hold, op-input, op-toast, op-copy, op-progress, op-rating, op-king, op-select, op-accordion, op-stepper, op-radio, op-dropzone, op-tags, op-alert, op-avatar';
+    'button, a, [role="button"], [role="switch"], [role="tab"], [role="radio"], [role="checkbox"], .op-logo, .header-rail, op-toggle, op-button, op-checkbox, op-dial, op-tabs, op-hold, op-input, op-toast, op-copy, op-progress, op-rating, op-king, op-select, op-accordion, op-stepper, op-radio, op-dropzone, op-tags, op-alert, op-avatar, op-payment';
 
   const updateHoverState = (e: PointerEvent | MouseEvent) => {
     const path = e.composedPath();
@@ -1144,26 +1161,57 @@ soundBtn?.addEventListener('click', () => {
     { k: 'ザシュ!', r: 'UNSHEATHE', c: '#facc15' },
   ];
 
-  // Chapter Category Filter Tabs (ALL 20 / INPUTS 6 / ACTIONS 5 / FEEDBACK 4 / PANELS 5)
+  // Chapter Category Filter Tabs + Instant Search Bar
   const filterBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('.chapter-tab'));
+  const searchInput = document.getElementById('control-search') as HTMLInputElement | null;
+  const searchEmpty = document.getElementById('search-empty');
+  const resetSearchBtn = document.getElementById('reset-search-btn');
+  let currentCat = 'all';
+
+  const applyFilters = () => {
+    const q = (searchInput?.value || '').trim().toLowerCase();
+    let visibleCount = 0;
+    cards.forEach((card, i) => {
+      const catMatch = currentCat === 'all' || card.dataset.cat === currentCat;
+      const useMeta = CARD_USE_CASES[i];
+      const hay = `${card.textContent || ''} ${useMeta ? `${useMeta.role} ${useMeta.where}` : ''}`.toLowerCase();
+      const textMatch = !q || hay.includes(q);
+      const show = catMatch && textMatch;
+      card.hidden = !show;
+      if (show) {
+        visibleCount += 1;
+        card.classList.remove('scroll-wait');
+        card.classList.add('scroll-in');
+      }
+    });
+    if (searchEmpty) searchEmpty.hidden = visibleCount > 0;
+  };
+
   filterBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
-      const cat = btn.dataset.filter || 'all';
+      currentCat = btn.dataset.filter || 'all';
       filterBtns.forEach((b) => {
         const active = b === btn;
         b.classList.toggle('is-active', active);
         b.setAttribute('aria-pressed', String(active));
       });
-      cards.forEach((card) => {
-        const match = cat === 'all' || card.dataset.cat === cat;
-        card.hidden = !match;
-        if (match) {
-          card.classList.remove('scroll-wait');
-          card.classList.add('scroll-in');
-        }
-      });
+      applyFilters();
       fx.playTick(0.65);
     });
+  });
+
+  searchInput?.addEventListener('input', applyFilters);
+
+  resetSearchBtn?.addEventListener('click', () => {
+    if (searchInput) searchInput.value = '';
+    currentCat = 'all';
+    filterBtns.forEach((b) => {
+      const active = b.dataset.filter === 'all';
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
+    applyFilters();
+    fx.playTick(0.5);
   });
 
   // Real-world everyday website use cases for each control's top-right "?" helper tooltip
@@ -1188,6 +1236,7 @@ soundBtn?.addEventListener('click', () => {
     { role: 'Dismissible Tag Chips', where: 'Use for active search filters, blog post tags, selected recipients, or skill badges.' },
     { role: 'Urgent Alert Banner', where: 'Use for breaking system notices, flash sale announcements, maintenance warnings, or security alerts.' },
     { role: 'User Profile Card', where: 'Use for team member cards, author bios, leaderboard rows, or gamer/community profiles.' },
+    { role: 'Payment & Checkout Verify', where: 'Use for SaaS subscription checkouts, Stripe/Apple Pay confirmation steps, order settlements, or KYC identity verification.' },
   ];
 
   // Close any tap-opened "?" tooltip when clicking outside or pressing Escape
@@ -1256,7 +1305,7 @@ soundBtn?.addEventListener('click', () => {
 
     if (stage) {
       stage.addEventListener('pointerdown', () => registerHit(card));
-      ['change', 'save', 'detonate', 'op-submit', 'spawn', 'copy', 'dropfile', 'alert', 'regenerate'].forEach((ev) => {
+      ['change', 'save', 'detonate', 'op-submit', 'spawn', 'copy', 'dropfile', 'alert', 'regenerate', 'verify'].forEach((ev) => {
         stage.addEventListener(ev, () => {
           registerHit(card);
           if (idx < CARD_KANJI.length && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -1353,9 +1402,9 @@ soundBtn?.addEventListener('click', () => {
   const taglineEl = document.getElementById('rotating-tagline');
   if (taglineEl && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const taglines = [
-      '<strong>20 real manga impact interactions</strong> — click, drag, slash, or hold anything.',
+      '<strong>21 real manga impact interactions</strong> — click, drag, slash, verify, or hold anything.',
       '<strong>Secret:</strong> Tap OP-MAN 3× for "OK." · or hold 1.5s for ONE PUNCH.',
-      '<strong>Try typing</strong> ONE or SERIOUS anywhere · press ? for shortcuts.',
+      '<strong>Try typing</strong> ONE or SERIOUS anywhere · press / to search or ? for shortcuts.',
     ];
     let tagIdx = 0;
     window.setInterval(() => {
@@ -1402,6 +1451,7 @@ soundBtn?.addEventListener('click', () => {
       sub: `${hits} hits logged this run. Press Esc anytime to close.`,
       bodyHtml: `
         <ul class="op-cheatsheet-list">
+          <li><span>Search controls by name or use case</span><kbd>/</kbd></li>
           <li><span>Jump to card #01–#09</span><kbd>1 – 9</kbd></li>
           <li><span>Replay hovered / focused card</span><kbd>R</kbd></li>
           <li><span>Deadpan "OK." impact frame</span><kbd>TAP 3× / ONE</kbd></li>
@@ -1608,6 +1658,12 @@ soundBtn?.addEventListener('click', () => {
     const target = e.target as HTMLElement | null;
     if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+    if (e.key === '/') {
+      e.preventDefault();
+      searchInput?.focus();
+      return;
+    }
 
     if (e.key === '?') {
       e.preventDefault();

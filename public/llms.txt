@@ -15,13 +15,13 @@ npm i @akashhogetapal/op-man
 ```
 
 ```ts
-import '@akashhogetapal/op-man';                  // registers all 20 controls
+import '@akashhogetapal/op-man';                  // registers all 21 controls
 import '@akashhogetapal/op-man/controls/1toggle'; // or import one control (tree-shakeable)
 ```
 
 > SSR note (Next.js / Nuxt / Astro): Controls call `customElements.define` on import; import them client-side only (`'use client'`, `useEffect`, or `onMounted`).
 
-## 20 Controls
+## 21 Controls
 
 1. `<op-toggle>` (`1toggle.ts`) — Fist Punch Toggle. Event: `change` (`{ checked: boolean }`).
 2. `<op-button>` (`2button.ts`) — Slash-Save Button. Event: `save` (`{ saved: boolean }`).
@@ -43,6 +43,7 @@ import '@akashhogetapal/op-man/controls/1toggle'; // or import one control (tree
 18. `<op-tags>` (`18tags.ts`) — Speed-o'-Sound Sonic Exploding Shuriken Dismissible Tags. Event: `change` (`{ tags: string[], action: string, tag: string }`).
 19. `<op-alert>` (`19alert.ts`) — Hero Association Disaster Level GOD Anime Eye-Catch Cut-In Trigger. Event: `alert` (`{ level: string, count: number }`).
 20. `<op-avatar>` (`20avatar.ts`) — Zombieman Immortal Regenerating Hero Registry Avatar. Event: `regenerate` (`{ deaths: number, state: 'sliced' | 'healed' }`).
+21. `<op-payment>` (`21payment.ts`) — Payment Verify Vault (minimalist full-stage checkout authorization with precision laser sweep & oversized `VERIFIED` seal). Event: `verify` (`{ verified: boolean, amount: string, txId: string }`).
 
 ## Global SFX & Manga Katakana Stamp Control
 

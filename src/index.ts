@@ -18,4 +18,5 @@ export * from './controls/17dropzone';
 export * from './controls/18tags';
 export * from './controls/19alert';
 export * from './controls/20avatar';
+export * from './controls/21payment';
 export { fx } from './core/fx';

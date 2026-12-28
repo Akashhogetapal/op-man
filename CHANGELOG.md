@@ -5,7 +5,7 @@ All notable changes to **OP-MAN** are documented here.
 ## [0.3.0] - 2026-12-28
 
 ### Added
-- **7 Brand-New Deep-Cut One Punch Man Web Components (`#14`–`#20` — bringing the lineup to 20 S-Class Controls)**:
+- **8 Brand-New Deep-Cut One Punch Man Web Components (`#14`–`#21` — bringing the lineup to 21 S-Class Controls)**:
   - `#14` `<op-accordion>` (`14accordion.ts`) — **Genos Incineration Accordion**: titanium cyborg vents unlatch with amber-crimson thermal plasma seam blasts (`メラァ! INCINERATE`).
   - `#15` `<op-stepper>` (`15stepper.ts`) — **Limiter Break Stepper**: Saitama's 100-rep training gauge that fractures progressively and shatters the frame at `100` (`バキッ! LIMITER OFF`).
   - `#16` `<op-radio>` (`16radio.ts`) — **Drive Knight Matrix**: Black Box Shogi tactical transformation selector (`SILVER`, `GOLD`, `CHARIOT`, `BISHOP`) with live SVG mech core folding & laser lock-on (`ギィン! TACTICAL`).
@@ -13,6 +13,10 @@ All notable changes to **OP-MAN** are documented here.
   - `#18` `<op-tags>` (`18tags.ts`) — **Exploding Shuriken Tags**: Speed-o'-Sound Sonic ninja bounty chips that detonate in comic smoke & paper scraps (`シュッ! DETONATE`) + `+ Throw` spawner.
   - `#19` `<op-alert>` (`19alert.ts`) — **Disaster Level GOD Alert**: Hero HQ emergency siren button launching a diagonal viewport anime eye-catch cut-in banner (`ドォン! EMERGENCY`).
   - `#20` `<op-avatar>` (`20avatar.ts`) — **Zombieman Immortal Avatar**: S-Class Rank #08 hero portrait that bisects diagonally (`ズバァ! FATAL`, `HP 0%`) and cross-stitches back together (`スゥ… REGENERATE`, `HP 100%`).
+  - `#21` `<op-payment>` (`21payment.ts`) — **Payment Verify Vault**: full-width minimalist checkout & payment verification centerpiece with horizontal laser scan sweep, self-drawing emerald seal, crystalline verification chord, and oversized `VERIFIED` display reveal (`承認! VERIFIED`).
+- **Real-World Website `?` Use-Case Tooltips & Instant `/` Search**:
+  - Top-right `?` badge on every card revealing plain-English everyday website use cases on hover, tap, or keyboard focus.
+  - Instant `/` search bar filtering across control titles, `<op-*>` tags, and real-world use cases alongside flush category tabs (`ALL 21`, `INPUTS 6`, `ACTIONS 6`, `FEEDBACK 4`, `PANELS 5`).
 - **Procedural Japanese Manga Katakana SFX Engine (`mangaStamp` + `KANJI FX` Toggle)**:
   - Die-cut comic lettering (`ドォン!`, `ズバァ!`, `メラァ!`, `ゴゴゴ!`, `バキッ!`, `シュッ!`, `ギィン!`, `スゥ…`) rendered at 60 FPS on the shared Canvas 2D across all 20 controls, toggleable & persisted via `localStorage`.
   - 4 new procedural Web Audio synthesizers (`playIncinerate`, `playPsychic`, `playMechaLock`, `playSlash`).

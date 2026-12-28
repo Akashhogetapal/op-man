@@ -229,6 +229,36 @@ class FXEngine {
     thump(0.135, 72, 30, 0.26);
   }
 
+  /** Clean Apple-Pay-meets-anime two-note crystalline verification chord. */
+  public playVerifiedChime(): void {
+    if (this.muted) return;
+    const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    if (!AC) return;
+    if (!this.audioCtx) this.audioCtx = new AC();
+    const ctx = this.audioCtx;
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+
+    const now = ctx.currentTime;
+    const notes = [
+      { freq: 587.33, delay: 0, dur: 0.16, vol: 0.16 },     // D5
+      { freq: 880.0, delay: 0.085, dur: 0.34, vol: 0.22 },  // A5 (clean fifth!)
+      { freq: 1174.66, delay: 0.09, dur: 0.3, vol: 0.11 },  // D6 shimmer overtone
+    ];
+    for (const n of notes) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(n.freq, now + n.delay);
+      gain.gain.setValueAtTime(0.001, now + n.delay);
+      gain.gain.linearRampToValueAtTime(n.vol, now + n.delay + 0.014);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + n.delay + n.dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + n.delay);
+      osc.stop(now + n.delay + n.dur + 0.02);
+    }
+  }
+
   /** Genos Incineration Cannon thermal plasma whoosh + sub-core hum. */
   public playIncinerate(): void {
     if (this.muted) return;
@@ -2279,5 +2309,79 @@ export function regenStitches(x: number, y: number, span = 84): Particle[] {
   }
 
   out.push(...mangaStamp(x + 34, y - 28, 'スゥ…', 'REGENERATE', { color: '#10b981', size: 20 }));
+  return out;
+}
+
+/**
+ * Minimalist High-Craft Payment Verification Burst:
+ * Concentric emerald & gold precision rings + 8 clean 4-point geometric star glints
+ * + die-cut Japanese approval stamp ("承認! / VERIFIED").
+ */
+export function paymentVerifiedBurst(x: number, y: number): Particle[] {
+  const out: Particle[] = [];
+
+  out.push(
+    shockwaveRing(x, y, {
+      startRadius: 20,
+      endRadius: 155,
+      duration: 0.38,
+      color: '#10b981',
+      lineWidth: 4.5,
+    }),
+  );
+  out.push(
+    shockwaveRing(x, y, {
+      startRadius: 14,
+      endRadius: 112,
+      duration: 0.32,
+      color: '#facc15',
+      lineWidth: 3,
+      delay: 0.04,
+    }),
+  );
+
+  // 8 crisp 4-point geometric verification star sparkles
+  for (let i = 0; i < 8; i++) {
+    const angle = (i / 8) * Math.PI * 2 + Math.PI / 8;
+    const startR = 26;
+    const travel = 68 + (i % 2) * 26;
+    const sz = i % 2 === 0 ? 6.5 : 4.8;
+    const fill = i % 2 === 0 ? '#10b981' : '#facc15';
+    const dur = 0.38;
+    let elapsed = 0;
+
+    out.push({
+      draw(ctx, dt) {
+        elapsed += dt;
+        const t = elapsed / dur;
+        if (t >= 1) return false;
+        const ease = 1 - Math.pow(1 - t, 3);
+        const px = x + Math.cos(angle) * (startR + travel * ease);
+        const py = y + Math.sin(angle) * (startR + travel * ease) * 0.72;
+        const s = sz * (1 - t * 0.4);
+
+        ctx.globalAlpha = 1 - Math.pow(t, 1.4);
+        ctx.translate(px, py);
+        ctx.fillStyle = fill;
+        ctx.strokeStyle = '#141416';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(0, -s);
+        ctx.lineTo(s * 0.3, -s * 0.3);
+        ctx.lineTo(s, 0);
+        ctx.lineTo(s * 0.3, s * 0.3);
+        ctx.lineTo(0, s);
+        ctx.lineTo(-s * 0.3, s * 0.3);
+        ctx.lineTo(-s, 0);
+        ctx.lineTo(-s * 0.3, -s * 0.3);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        return true;
+      },
+    });
+  }
+
+  out.push(...mangaStamp(x + 68, y - 34, '承認!', 'VERIFIED', { color: '#10b981', size: 24 }));
   return out;
 }

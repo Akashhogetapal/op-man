@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="20 zero-dependency One Punch Man manga impact VFX web components — click, drag, slash, or hold anything. Pure TypeScript, Shadow DOM & Canvas 2D."
+      content="21 zero-dependency One Punch Man manga impact VFX web components — click, drag, slash, pay, or hold anything. Pure TypeScript, Shadow DOM & Canvas 2D."
     />
-    <title>op-man — Manga Impact VFX UI (20 Controls)</title>
+    <title>op-man — Manga Impact VFX UI (21 Controls)</title>
     <link rel="canonical" href="https://onepman.vercel.app/" />
     <script type="application/ld+json">
       {
@@ -16,7 +16,7 @@
         "name": "OP-MAN",
         "alternateName": "@akashhogetapal/op-man",
         "version": "0.3.0",
-        "description": "Zero-dependency One Punch Man manga impact VFX web components — 20 interactive UI controls built with TypeScript, Shadow DOM, Canvas 2D, and procedural Web Audio.",
+        "description": "Zero-dependency One Punch Man manga impact VFX web components — 21 interactive UI controls built with TypeScript, Shadow DOM, Canvas 2D, and procedural Web Audio.",
         "url": "https://onepman.vercel.app/",
         "codeRepository": "https://github.com/Akashhogetapal/op-man",
         "downloadUrl": "https://www.npmjs.com/package/@akashhogetapal/op-man",
@@ -49,19 +49,19 @@
     </script>
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://onepman.vercel.app/" />
-    <meta property="og:title" content="OP-MAN — 20 Manga Impact VFX Web Components" />
+    <meta property="og:title" content="OP-MAN — 21 Manga Impact VFX Web Components" />
     <meta
       property="og:description"
-      content="20 zero-dependency One Punch Man manga impact VFX web components — click, drag, slash, or hold anything."
+      content="21 zero-dependency One Punch Man manga impact VFX web components — click, drag, slash, verify, or hold anything."
     />
     <meta property="og:image" content="https://onepman.vercel.app/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="OP-MAN — 20 Manga Impact VFX Web Components" />
+    <meta name="twitter:title" content="OP-MAN — 21 Manga Impact VFX Web Components" />
     <meta
       name="twitter:description"
-      content="20 zero-dependency One Punch Man manga impact VFX web components — click, drag, slash, or hold anything."
+      content="21 zero-dependency One Punch Man manga impact VFX web components — click, drag, slash, verify, or hold anything."
     />
     <meta name="twitter:image" content="https://onepman.vercel.app/og-image.png" />
     <link
@@ -85,7 +85,7 @@
       <span class="pm pm-br"></span>
       <span class="bg-margin-serial">
         <span class="serial-dot"></span>
-        VOL.02 · OP-MAN VFX SHEET · 01—20
+        VOL.02 · OP-MAN VFX SHEET · 01—21
       </span>
     </div>
 
@@ -340,18 +340,18 @@
             </button>
           </div>
           <p class="subtitle" id="rotating-tagline">
-            <strong>20 real manga impact interactions</strong> — click, drag, slash, or hold anything.
+            <strong>21 real manga impact interactions</strong> — click, drag, slash, verify, or hold anything.
           </p>
         </div>
         <div class="topbar-right">
           <button type="button" class="random-btn" id="random-btn" title="Jump to &amp; auto-play a random control">
             <span aria-hidden="true">🎲</span> RANDOM
           </button>
-          <div class="combo-hud" id="combo-hud" aria-live="polite" title="Interact with all 20 controls to clear the sheet">
+          <div class="combo-hud" id="combo-hud" aria-live="polite" title="Interact with all 21 controls to clear the sheet">
             <span class="combo-hits">HITS <strong id="hits-count">000</strong></span>
             <span class="combo-sep" aria-hidden="true">·</span>
             <span class="combo-mult" id="combo-mult">×0</span>
-            <span class="combo-clear" id="cleared-count">0/20</span>
+            <span class="combo-clear" id="cleared-count">0/21</span>
           </div>
           <button id="sound-btn" type="button" class="sfx-core" aria-pressed="false" title="Toggle procedural manga sound effects">
             <span class="sfx-inner">
@@ -376,16 +376,16 @@
         </div>
       </header>
 
-      <div class="chapter-bar" role="region" aria-label="Chapter category filters and manga SFX">
+      <div class="chapter-bar" role="region" aria-label="Chapter category filters, search, and manga SFX">
         <div class="chapter-tabs" role="group" aria-label="Filter controls by category">
           <button type="button" class="chapter-tab is-active" data-filter="all" aria-pressed="true">
-            ALL <span class="ch-count">20</span>
+            ALL <span class="ch-count">21</span>
           </button>
           <button type="button" class="chapter-tab" data-filter="inputs" aria-pressed="false">
             INPUTS <span class="ch-count">6</span>
           </button>
           <button type="button" class="chapter-tab" data-filter="actions" aria-pressed="false">
-            ACTIONS <span class="ch-count">5</span>
+            ACTIONS <span class="ch-count">6</span>
           </button>
           <button type="button" class="chapter-tab" data-filter="feedback" aria-pressed="false">
             FEEDBACK <span class="ch-count">4</span>
@@ -394,16 +394,29 @@
             PANELS <span class="ch-count">5</span>
           </button>
         </div>
-        <button
-          type="button"
-          class="kanji-toggle"
-          id="kanji-btn"
-          aria-pressed="true"
-          title="Toggle floating Japanese manga katakana impact stamps"
-        >
-          <span class="kanji-glyph" aria-hidden="true">ドォン</span>
-          <span class="kanji-text">KANJI FX: <strong id="kanji-pill">ON</strong></span>
-        </button>
+        <div class="chapter-tools">
+          <div class="search-box">
+            <input
+              type="search"
+              id="control-search"
+              class="search-input"
+              placeholder="Search 21 controls…"
+              aria-label="Search controls by name, tag, or real-world use case"
+              autocomplete="off"
+            />
+            <kbd class="search-kbd" aria-hidden="true">/</kbd>
+          </div>
+          <button
+            type="button"
+            class="kanji-toggle"
+            id="kanji-btn"
+            aria-pressed="true"
+            title="Toggle floating Japanese manga katakana impact stamps"
+          >
+            <span class="kanji-glyph" aria-hidden="true">ドォン</span>
+            <span class="kanji-text">KANJI FX: <strong id="kanji-pill">ON</strong></span>
+          </button>
+        </div>
       </div>
 
       <section class="grid" aria-label="Component gallery">
@@ -853,13 +866,39 @@
           </div>
           <div class="card-foot">
             <span class="card-file">20avatar.ts</span>
+            <span class="state-pill" id="avatar-readout">IMMORTAL</span>
+          </div>
+        </article>
+
+        <!-- #21 (Full 3-column wide minimalist centerpiece — Payment & Big VERIFIED Seal Masterpiece!) -->
+        <article class="card card--full" data-cat="actions">
+          <div class="card-head">
+            <div class="head-top">
+              <span class="badge">#21</span>
+              <span class="card-title">Payment Verify Vault</span>
+            </div>
+            <div class="head-sub">
+              <span class="verb-tag">VERIFY</span>
+              <span class="head-cue"><strong>Authorize checkout</strong> for precision laser scan &amp; big VERIFIED seal</span>
+            </div>
+          </div>
+          <div class="card-stage card-stage--payment">
+            <op-payment id="demo-payment" amount="$49.00" plan="S-CLASS PRO"></op-payment>
+          </div>
+          <div class="card-foot">
+            <span class="card-file">21payment.ts</span>
             <span class="foot-actions">
-              <button type="button" class="replay-btn" id="replay-avatar" title="Slash &amp; regenerate again">↻ Slash</button>
-              <span class="state-pill" id="avatar-readout">IMMORTAL</span>
+              <button type="button" class="replay-btn" id="replay-payment" title="Replay payment verification">↻ Replay</button>
+              <span class="state-pill" id="payment-readout">AWAITING AUTH</span>
             </span>
           </div>
         </article>
       </section>
+
+      <div class="search-empty" id="search-empty" hidden>
+        <p>No controls match that query.</p>
+        <button type="button" class="replay-btn" id="reset-search-btn">↻ Show All 21 Controls</button>
+      </div>
 
       <footer class="site-foot" aria-label="Project links">
         <span class="foot-brand"><strong>OP-MAN</strong> · Zero-dependency manga impact VFX web components</span>

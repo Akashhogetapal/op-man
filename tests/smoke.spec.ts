@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 test.describe('OP-MAN Playground Smoke & A11y', () => {
-  test('loads all 20 cards with zero console errors or page errors', async ({ page }) => {
+  test('loads all 21 cards with zero console errors or page errors', async ({ page }) => {
     const errors: string[] = [];
     page.on('console', (msg) => {
       if (msg.type() === 'error') errors.push(msg.text());
@@ -10,8 +10,8 @@ test.describe('OP-MAN Playground Smoke & A11y', () => {
     page.on('pageerror', (err) => errors.push(err.message));
 
     await page.goto('/');
-    await expect(page.locator('article.card')).toHaveCount(20);
-    await expect(page.locator('.use-tip-btn')).toHaveCount(20);
+    await expect(page.locator('article.card')).toHaveCount(21);
+    await expect(page.locator('.use-tip-btn')).toHaveCount(21);
 
     // Hovering a card's top-right "?" icon reveals its real-world web use-case tooltip
     const firstTipBtn = page.locator('.use-tip-btn').first();
@@ -21,14 +21,14 @@ test.describe('OP-MAN Playground Smoke & A11y', () => {
     expect(errors).toEqual([]);
   });
 
-  test('chapter category filter tabs filter cleanly and restore all 20 controls', async ({ page }) => {
+  test('chapter category filter tabs & live search filter cleanly and restore all 21 controls', async ({ page }) => {
     await page.goto('/');
 
     await page.locator('.chapter-tab[data-filter="inputs"]').click();
     await expect(page.locator('article.card:not([hidden])')).toHaveCount(6);
 
     await page.locator('.chapter-tab[data-filter="actions"]').click();
-    await expect(page.locator('article.card:not([hidden])')).toHaveCount(5);
+    await expect(page.locator('article.card:not([hidden])')).toHaveCount(6);
 
     await page.locator('.chapter-tab[data-filter="feedback"]').click();
     await expect(page.locator('article.card:not([hidden])')).toHaveCount(4);
@@ -37,7 +37,22 @@ test.describe('OP-MAN Playground Smoke & A11y', () => {
     await expect(page.locator('article.card:not([hidden])')).toHaveCount(5);
 
     await page.locator('.chapter-tab[data-filter="all"]').click();
-    await expect(page.locator('article.card:not([hidden])')).toHaveCount(20);
+    await expect(page.locator('article.card:not([hidden])')).toHaveCount(21);
+
+    // Search by real-world use case ("checkout") finds #02 and #21 Payment Verify Vault
+    await page.locator('#control-search').fill('payment');
+    await expect(page.locator('article.card:not([hidden])')).toHaveCount(1);
+    await page.locator('#control-search').fill('');
+    await expect(page.locator('article.card:not([hidden])')).toHaveCount(21);
+  });
+
+  test('#21 Payment Verify Vault transitions from checkout to big VERIFIED masterpiece state', async ({ page }) => {
+    await page.goto('/');
+    const payCard = page.locator('#demo-payment');
+    await payCard.locator('.pay-btn').click();
+    await expect(payCard.locator('.vault')).toHaveClass(/is-verified/, { timeout: 2500 });
+    await expect(payCard.locator('.verified-word')).toHaveText('VERIFIED');
+    await expect(page.locator('#payment-readout')).toContainText('✓ OPM-');
   });
 
   for (const width of [320, 390, 768, 1440]) {
@@ -79,6 +94,7 @@ test.describe('OP-MAN Playground Smoke & A11y', () => {
         randomBtn: h('.random-btn'),
         sfxCore: h('.sfx-core'),
         chapterTab: h('.chapter-tab'),
+        searchInput: h('.search-input'),
         kanjiBtn: h('.kanji-toggle'),
         copyHit: hitH('.code-copy-btn'),
         aiHit: hitH('.ai-prompt-btn'),
@@ -91,6 +107,7 @@ test.describe('OP-MAN Playground Smoke & A11y', () => {
     expect(metrics.randomBtn).toBeGreaterThanOrEqual(44);
     expect(metrics.sfxCore).toBeGreaterThanOrEqual(44);
     expect(metrics.chapterTab).toBeGreaterThanOrEqual(44);
+    expect(metrics.searchInput).toBeGreaterThanOrEqual(44);
     expect(metrics.kanjiBtn).toBeGreaterThanOrEqual(44);
     expect(metrics.copyHit).toBeGreaterThanOrEqual(44);
     expect(metrics.aiHit).toBeGreaterThanOrEqual(44);
@@ -129,17 +146,17 @@ test.describe('OP-MAN Playground Smoke & A11y', () => {
     await expect(page.locator('.op-impact-modal')).toHaveCount(0);
   });
 
-  test('interacting with all 20 controls marks badges cleared and opens S-CLASS HERO finale', async ({ page }) => {
+  test('interacting with all 21 controls marks badges cleared and opens S-CLASS HERO finale', async ({ page }) => {
     await page.goto('/');
     const stages = page.locator('.card .card-stage');
     const count = await stages.count();
-    expect(count).toBe(20);
+    expect(count).toBe(21);
 
     for (let i = 0; i < count; i++) {
       await stages.nth(i).dispatchEvent('pointerdown');
       const badge = page.locator('.card .badge').nth(i);
       await expect(badge).toContainText('✓ #');
-      await expect(page.locator('#cleared-count')).toHaveText(`${i + 1}/20`);
+      await expect(page.locator('#cleared-count')).toHaveText(`${i + 1}/21`);
     }
 
     await expect(page.locator('.op-impact-modal')).toBeVisible();
