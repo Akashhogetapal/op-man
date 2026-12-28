@@ -11,6 +11,13 @@ test.describe('OP-MAN Playground Smoke & A11y', () => {
 
     await page.goto('/');
     await expect(page.locator('article.card')).toHaveCount(20);
+    await expect(page.locator('.use-tip-btn')).toHaveCount(20);
+
+    // Hovering a card's top-right "?" icon reveals its real-world web use-case tooltip
+    const firstTipBtn = page.locator('.use-tip-btn').first();
+    await firstTipBtn.hover();
+    await expect(page.locator('#use-tip-pop-1')).toBeVisible();
+    await expect(page.locator('#use-tip-pop-1')).toContainText('USE AS');
     expect(errors).toEqual([]);
   });
 
@@ -76,6 +83,7 @@ test.describe('OP-MAN Playground Smoke & A11y', () => {
         copyHit: hitH('.code-copy-btn'),
         aiHit: hitH('.ai-prompt-btn'),
         replayHit: hitH('.replay-btn'),
+        useTipHit: hitH('.use-tip-btn'),
       };
     });
 
@@ -87,6 +95,7 @@ test.describe('OP-MAN Playground Smoke & A11y', () => {
     expect(metrics.copyHit).toBeGreaterThanOrEqual(44);
     expect(metrics.aiHit).toBeGreaterThanOrEqual(44);
     expect(metrics.replayHit).toBeGreaterThanOrEqual(44);
+    expect(metrics.useTipHit).toBeGreaterThanOrEqual(44);
   });
 
   test('easter egg regressions, modal focus/Escape, Serious Mode & cheat sheet', async ({ page }) => {

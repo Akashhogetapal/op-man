@@ -1166,13 +1166,86 @@ soundBtn?.addEventListener('click', () => {
     });
   });
 
-  // Attach interaction tracker + Copy TS + Copy AI Agent Prompt chips to every card
+  // Real-world everyday website use cases for each control's top-right "?" helper tooltip
+  const CARD_USE_CASES: Array<{ role: string; where: string }> = [
+    { role: 'Toggle Switch', where: 'Use in settings panels for Dark/Light mode, notification opt-ins, or Pro feature flags.' },
+    { role: 'Primary Submit CTA', where: 'Use for Save, Publish, Checkout, or Confirm actions where instant visual completion feels great.' },
+    { role: 'Checkbox Control', where: 'Use in signup forms, task checklists, filter sidebars, or Terms & Conditions agreement boxes.' },
+    { role: 'Navigation Tab Bar', where: 'Use for switching views on dashboards, pricing tiers, product specs, or account settings sections.' },
+    { role: 'Range Slider', where: 'Use for volume controls, price range filters, zoom levels, or audio/video scrubbing.' },
+    { role: 'Destructive Confirm', where: 'Use for irreversible actions like Delete Account, Wipe Data, or Cancel Subscription to prevent misclicks.' },
+    { role: 'Command / Chat Input', where: 'Use for chat boxes, newsletter signups, quick-comment bars, or AI prompt inputs.' },
+    { role: 'Toast Notifications', where: 'Use for non-blocking feedback after saving, syncing background jobs, or deleting items with quick Undo.' },
+    { role: 'Copy to Clipboard', where: 'Use for CLI install commands, API keys, invite links, promo codes, or code snippets.' },
+    { role: 'Progress / Loader', where: 'Use for file uploads, multi-step onboarding progress, AI generation status, or build pipelines.' },
+    { role: '1–5 Star Rating', where: 'Use for product reviews, course feedback, support satisfaction surveys, or user testimonials.' },
+    { role: 'Live Status Badge', where: 'Use for server uptime indicators, live stream status, urgent alerts, or real-time activity pills.' },
+    { role: 'Dropdown Select', where: 'Use for choosing user roles, plan tiers, sort orders, or category filters in compact spaces.' },
+    { role: 'Accordion / FAQ', where: 'Use for FAQ sections, collapsible product specifications, documentation drawers, or mobile menus.' },
+    { role: 'Quantity Stepper', where: 'Use for shopping cart item counts, guest selectors, seat limits, or numeric goal counters.' },
+    { role: 'Radio Card Picker', where: 'Use for choosing shipping methods, billing plans, theme presets, or single-choice survey options.' },
+    { role: 'File Dropzone', where: 'Use for uploading avatars, resumes, CSV imports, invoices, or media attachments.' },
+    { role: 'Dismissible Tag Chips', where: 'Use for active search filters, blog post tags, selected recipients, or skill badges.' },
+    { role: 'Urgent Alert Banner', where: 'Use for breaking system notices, flash sale announcements, maintenance warnings, or security alerts.' },
+    { role: 'User Profile Card', where: 'Use for team member cards, author bios, leaderboard rows, or gamer/community profiles.' },
+  ];
+
+  // Close any tap-opened "?" tooltip when clicking outside or pressing Escape
+  const closeAllTips = () => {
+    document.querySelectorAll<HTMLElement>('.use-tip.is-open').forEach((tip) => {
+      tip.classList.remove('is-open');
+      tip.querySelector<HTMLButtonElement>('.use-tip-btn')?.setAttribute('aria-expanded', 'false');
+    });
+  };
+  document.addEventListener('pointerdown', (e) => {
+    const target = e.target as Element | null;
+    if (!target?.closest('.use-tip')) closeAllTips();
+  });
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeAllTips();
+  });
+
+  // Attach interaction tracker + "?" real-world use tooltip + Copy TS + Copy AI Agent Prompt chips to every card
   let activeCard: HTMLElement | null = null;
   cards.forEach((card, idx) => {
     const stage = card.querySelector<HTMLElement>('.card-stage');
     const customEl = stage?.firstElementChild;
     const tagName = customEl?.tagName.toLowerCase() || 'op-control';
     const cardTitle = card.querySelector<HTMLElement>('.card-title')?.textContent?.trim() || tagName;
+
+    // Inject top-right "?" info icon & hover/tap tooltip explaining where to use this control on normal websites
+    const headTop = card.querySelector<HTMLElement>('.head-top');
+    const useInfo = CARD_USE_CASES[idx];
+    if (headTop && useInfo) {
+      const tipId = `use-tip-pop-${idx + 1}`;
+      const tipWrap = document.createElement('div');
+      tipWrap.className = 'use-tip';
+      tipWrap.innerHTML = `
+        <button
+          type="button"
+          class="use-tip-btn"
+          aria-label="Where to use ${cardTitle}"
+          aria-describedby="${tipId}"
+          aria-expanded="false"
+        ><span aria-hidden="true">?</span></button>
+        <div class="use-tip-pop" id="${tipId}" role="tooltip">
+          <span class="use-tip-kicker">USE AS · ${useInfo.role}</span>
+          <p class="use-tip-text">${useInfo.where}</p>
+        </div>
+      `;
+      const tipBtn = tipWrap.querySelector<HTMLButtonElement>('.use-tip-btn')!;
+      tipBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const willOpen = !tipWrap.classList.contains('is-open');
+        closeAllTips();
+        if (willOpen) {
+          tipWrap.classList.add('is-open');
+          tipBtn.setAttribute('aria-expanded', 'true');
+          fx.playTick(0.75);
+        }
+      });
+      headTop.appendChild(tipWrap);
+    }
 
     card.addEventListener('mouseenter', () => {
       activeCard = card;
