@@ -369,10 +369,10 @@ replayAvatarBtn?.addEventListener('click', () => {
 });
 
 payment?.addEventListener('verify', (e) => {
-  const { verified, txId } = (e as CustomEvent<{ verified: boolean; amount: string; txId: string }>).detail;
+  const { verified, txId } = (e as CustomEvent<{ verified: boolean; txId: string }>).detail;
   if (verified) haptic(18);
   if (paymentReadout) {
-    paymentReadout.textContent = verified ? `✓ ${txId}` : 'AWAITING AUTH';
+    paymentReadout.textContent = verified ? `✓ ${txId}` : 'READY';
     paymentReadout.classList.toggle('is-serious', verified);
   }
 });
@@ -1236,7 +1236,7 @@ soundBtn?.addEventListener('click', () => {
     { role: 'Dismissible Tag Chips', where: 'Use for active search filters, blog post tags, selected recipients, or skill badges.' },
     { role: 'Urgent Alert Banner', where: 'Use for breaking system notices, flash sale announcements, maintenance warnings, or security alerts.' },
     { role: 'User Profile Card', where: 'Use for team member cards, author bios, leaderboard rows, or gamer/community profiles.' },
-    { role: 'Payment & Checkout Verify', where: 'Use for SaaS subscription checkouts, Stripe/Apple Pay confirmation steps, order settlements, or KYC identity verification.' },
+    { role: 'Biometric & Payment Verify', where: 'Use for Apple Pay / Stripe payment confirmation, Passkey / Face ID sign-in, 2FA verification, or high-trust action approval.' },
   ];
 
   // Close any tap-opened "?" tooltip when clicking outside or pressing Escape

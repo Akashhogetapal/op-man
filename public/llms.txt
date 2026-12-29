@@ -43,7 +43,7 @@ import '@akashhogetapal/op-man/controls/1toggle'; // or import one control (tree
 18. `<op-tags>` (`18tags.ts`) — Speed-o'-Sound Sonic Exploding Shuriken Dismissible Tags. Event: `change` (`{ tags: string[], action: string, tag: string }`).
 19. `<op-alert>` (`19alert.ts`) — Hero Association Disaster Level GOD Anime Eye-Catch Cut-In Trigger. Event: `alert` (`{ level: string, count: number }`).
 20. `<op-avatar>` (`20avatar.ts`) — Zombieman Immortal Regenerating Hero Registry Avatar. Event: `regenerate` (`{ deaths: number, state: 'sliced' | 'healed' }`).
-21. `<op-payment>` (`21payment.ts`) — Payment Verify Vault (minimalist full-stage checkout authorization with precision laser sweep & oversized `VERIFIED` seal). Event: `verify` (`{ verified: boolean, amount: string, txId: string }`).
+21. `<op-payment>` (`21payment.ts`) — Biometric Verify Capsule (Apple-caliber Dynamic Capsule & 96px optical ring that morphs into an obsidian scan chamber, rotates a 3D biometric sphere, and blooms a self-drawing emerald checkmark + big `VERIFIED` lockup). Event: `verify` (`{ verified: boolean, txId: string }`).
 
 ## Global SFX & Manga Katakana Stamp Control
 

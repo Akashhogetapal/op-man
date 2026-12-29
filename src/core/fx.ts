@@ -2313,41 +2313,41 @@ export function regenStitches(x: number, y: number, span = 84): Particle[] {
 }
 
 /**
- * Minimalist High-Craft Payment Verification Burst:
- * Concentric emerald & gold precision rings + 8 clean 4-point geometric star glints
- * + die-cut Japanese approval stamp ("承認! / VERIFIED").
+ * Minimalist Apple-Meets-Manga Spatial Verification Halo:
+ * Ultra-refined concentric emerald & warm-gold precision rings + delicate micro-luminance
+ * glints around the biometric orb (never covering the big VERIFIED typography).
  */
 export function paymentVerifiedBurst(x: number, y: number): Particle[] {
   const out: Particle[] = [];
 
   out.push(
     shockwaveRing(x, y, {
-      startRadius: 20,
-      endRadius: 155,
-      duration: 0.38,
+      startRadius: 34,
+      endRadius: 118,
+      duration: 0.44,
       color: '#10b981',
-      lineWidth: 4.5,
+      lineWidth: 3.2,
     }),
   );
   out.push(
     shockwaveRing(x, y, {
-      startRadius: 14,
-      endRadius: 112,
-      duration: 0.32,
+      startRadius: 30,
+      endRadius: 88,
+      duration: 0.36,
       color: '#facc15',
-      lineWidth: 3,
-      delay: 0.04,
+      lineWidth: 2,
+      delay: 0.05,
     }),
   );
 
-  // 8 crisp 4-point geometric verification star sparkles
+  // 8 subtle 4-point optical glints floating outward from the emerald ring perimeter
   for (let i = 0; i < 8; i++) {
     const angle = (i / 8) * Math.PI * 2 + Math.PI / 8;
-    const startR = 26;
-    const travel = 68 + (i % 2) * 26;
-    const sz = i % 2 === 0 ? 6.5 : 4.8;
+    const startR = 38;
+    const travel = 38 + (i % 2) * 18;
+    const sz = i % 2 === 0 ? 5.2 : 3.8;
     const fill = i % 2 === 0 ? '#10b981' : '#facc15';
-    const dur = 0.38;
+    const dur = 0.42;
     let elapsed = 0;
 
     out.push({
@@ -2357,31 +2357,27 @@ export function paymentVerifiedBurst(x: number, y: number): Particle[] {
         if (t >= 1) return false;
         const ease = 1 - Math.pow(1 - t, 3);
         const px = x + Math.cos(angle) * (startR + travel * ease);
-        const py = y + Math.sin(angle) * (startR + travel * ease) * 0.72;
+        const py = y + Math.sin(angle) * (startR + travel * ease);
         const s = sz * (1 - t * 0.4);
 
-        ctx.globalAlpha = 1 - Math.pow(t, 1.4);
+        ctx.globalAlpha = (1 - Math.pow(t, 1.4)) * 0.92;
         ctx.translate(px, py);
         ctx.fillStyle = fill;
-        ctx.strokeStyle = '#141416';
-        ctx.lineWidth = 1.4;
         ctx.beginPath();
         ctx.moveTo(0, -s);
-        ctx.lineTo(s * 0.3, -s * 0.3);
+        ctx.lineTo(s * 0.28, -s * 0.28);
         ctx.lineTo(s, 0);
-        ctx.lineTo(s * 0.3, s * 0.3);
+        ctx.lineTo(s * 0.28, s * 0.28);
         ctx.lineTo(0, s);
-        ctx.lineTo(-s * 0.3, s * 0.3);
+        ctx.lineTo(-s * 0.28, s * 0.28);
         ctx.lineTo(-s, 0);
-        ctx.lineTo(-s * 0.3, -s * 0.3);
+        ctx.lineTo(-s * 0.28, -s * 0.28);
         ctx.closePath();
         ctx.fill();
-        ctx.stroke();
         return true;
       },
     });
   }
 
-  out.push(...mangaStamp(x + 68, y - 34, '承認!', 'VERIFIED', { color: '#10b981', size: 24 }));
   return out;
 }

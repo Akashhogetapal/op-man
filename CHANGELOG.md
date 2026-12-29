@@ -13,7 +13,7 @@ All notable changes to **OP-MAN** are documented here.
   - `#18` `<op-tags>` (`18tags.ts`) — **Exploding Shuriken Tags**: Speed-o'-Sound Sonic ninja bounty chips that detonate in comic smoke & paper scraps (`シュッ! DETONATE`) + `+ Throw` spawner.
   - `#19` `<op-alert>` (`19alert.ts`) — **Disaster Level GOD Alert**: Hero HQ emergency siren button launching a diagonal viewport anime eye-catch cut-in banner (`ドォン! EMERGENCY`).
   - `#20` `<op-avatar>` (`20avatar.ts`) — **Zombieman Immortal Avatar**: S-Class Rank #08 hero portrait that bisects diagonally (`ズバァ! FATAL`, `HP 0%`) and cross-stitches back together (`スゥ… REGENERATE`, `HP 100%`).
-  - `#21` `<op-payment>` (`21payment.ts`) — **Payment Verify Vault**: full-width minimalist checkout & payment verification centerpiece with horizontal laser scan sweep, self-drawing emerald seal, crystalline verification chord, and oversized `VERIFIED` display reveal (`承認! VERIFIED`).
+  - `#21` `<op-payment>` (`21payment.ts`) — **Biometric Verify Capsule**: Apple-caliber Dynamic Capsule & `96×96` optical biometric ring that morphs into an obsidian scan chamber, rotates a 3D wireframe sphere with 36 precision radial ticks, and blooms a self-drawing emerald medallion + oversized `VERIFIED` display lockup.
 - **Real-World Website `?` Use-Case Tooltips & Instant `/` Search**:
   - Top-right `?` badge on every card revealing plain-English everyday website use cases on hover, tap, or keyboard focus.
   - Instant `/` search bar filtering across control titles, `<op-*>` tags, and real-world use cases alongside flush category tabs (`ALL 21`, `INPUTS 6`, `ACTIONS 6`, `FEEDBACK 4`, `PANELS 5`).
