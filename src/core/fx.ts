@@ -229,7 +229,7 @@ class FXEngine {
     thump(0.135, 72, 30, 0.26);
   }
 
-  /** Clean Apple-Pay-meets-anime two-note crystalline verification chord. */
+  /** Crisp metallic shield plate interlock clank + Apple-Pay crystalline harmonic chord. */
   public playVerifiedChime(): void {
     if (this.muted) return;
     const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
@@ -257,6 +257,29 @@ class FXEngine {
       osc.start(now + n.delay);
       osc.stop(now + n.delay + n.dur + 0.02);
     }
+  }
+
+  /** Heavy titanium Aegis shield plate interlock clank. */
+  public playShieldLock(): void {
+    if (this.muted) return;
+    const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    if (!AC) return;
+    if (!this.audioCtx) this.audioCtx = new AC();
+    const ctx = this.audioCtx;
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(420, now);
+    osc.frequency.exponentialRampToValueAtTime(165, now + 0.09);
+    gain.gain.setValueAtTime(0.22, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.12);
   }
 
   /** Genos Incineration Cannon thermal plasma whoosh + sub-core hum. */
@@ -2313,41 +2336,57 @@ export function regenStitches(x: number, y: number, span = 84): Particle[] {
 }
 
 /**
- * Minimalist Apple-Meets-Manga Spatial Verification Halo:
- * Ultra-refined concentric emerald & warm-gold precision rings + delicate micro-luminance
- * glints around the biometric orb (never covering the big VERIFIED typography).
+ * S-Rank #01 Blast / Hero HQ Hexagonal Aegis Shield Barrier Burst:
+ * Expands a crisp 6-sided geometric hard-light hexagonal barrier wave + 6 orbiting
+ * emerald/gold Aegis energy facets + concentric precision ring + katakana stamp.
  */
 export function paymentVerifiedBurst(x: number, y: number): Particle[] {
   const out: Particle[] = [];
 
-  out.push(
-    shockwaveRing(x, y, {
-      startRadius: 34,
-      endRadius: 118,
-      duration: 0.44,
-      color: '#10b981',
-      lineWidth: 3.2,
-    }),
-  );
-  out.push(
-    shockwaveRing(x, y, {
-      startRadius: 30,
-      endRadius: 88,
-      duration: 0.36,
-      color: '#facc15',
-      lineWidth: 2,
-      delay: 0.05,
-    }),
-  );
+  // 1. Expanding 6-sided hexagonal hard-light Aegis barrier shockwave
+  [
+    { r0: 36, r1: 126, dur: 0.46, color: '#10b981', lw: 4, delay: 0, rot0: 0 },
+    { r0: 28, r1: 96, dur: 0.38, color: '#facc15', lw: 2.6, delay: 0.05, rot0: Math.PI / 6 },
+  ].forEach((cfg) => {
+    let elapsed = -cfg.delay;
+    out.push({
+      draw(ctx, dt) {
+        elapsed += dt;
+        if (elapsed < 0) return true;
+        const t = elapsed / cfg.dur;
+        if (t >= 1) return false;
+        const ease = 1 - Math.pow(1 - t, 3);
+        const r = cfg.r0 + (cfg.r1 - cfg.r0) * ease;
 
-  // 8 subtle 4-point optical glints floating outward from the emerald ring perimeter
-  for (let i = 0; i < 8; i++) {
-    const angle = (i / 8) * Math.PI * 2 + Math.PI / 8;
-    const startR = 38;
-    const travel = 38 + (i % 2) * 18;
-    const sz = i % 2 === 0 ? 5.2 : 3.8;
+        ctx.globalAlpha = 1 - Math.pow(t, 1.35);
+        ctx.translate(x, y);
+        ctx.rotate(cfg.rot0 + t * 0.22);
+        ctx.strokeStyle = cfg.color;
+        ctx.lineWidth = Math.max(1, cfg.lw * (1 - t * 0.65));
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * Math.PI * 2 - Math.PI / 2;
+          const px = Math.cos(a) * r;
+          const py = Math.sin(a) * r;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.stroke();
+        return true;
+      },
+    });
+  });
+
+  // 2. 6 hexagonal mini Aegis barrier facets projecting radially from the shield vertices
+  for (let i = 0; i < 6; i++) {
+    const angle = (i / 6) * Math.PI * 2 - Math.PI / 2;
+    const startR = 42;
+    const travel = 56 + (i % 2) * 18;
+    const sz = 6.5;
     const fill = i % 2 === 0 ? '#10b981' : '#facc15';
-    const dur = 0.42;
+    const dur = 0.44;
     let elapsed = 0;
 
     out.push({
@@ -2358,26 +2397,28 @@ export function paymentVerifiedBurst(x: number, y: number): Particle[] {
         const ease = 1 - Math.pow(1 - t, 3);
         const px = x + Math.cos(angle) * (startR + travel * ease);
         const py = y + Math.sin(angle) * (startR + travel * ease);
-        const s = sz * (1 - t * 0.4);
+        const s = sz * (1 - t * 0.45);
 
-        ctx.globalAlpha = (1 - Math.pow(t, 1.4)) * 0.92;
+        ctx.globalAlpha = 1 - Math.pow(t, 1.4);
         ctx.translate(px, py);
+        ctx.rotate(angle + Math.PI / 2);
         ctx.fillStyle = fill;
+        ctx.strokeStyle = '#141416';
+        ctx.lineWidth = 1.5;
         ctx.beginPath();
         ctx.moveTo(0, -s);
-        ctx.lineTo(s * 0.28, -s * 0.28);
-        ctx.lineTo(s, 0);
-        ctx.lineTo(s * 0.28, s * 0.28);
-        ctx.lineTo(0, s);
-        ctx.lineTo(-s * 0.28, s * 0.28);
-        ctx.lineTo(-s, 0);
-        ctx.lineTo(-s * 0.28, -s * 0.28);
+        ctx.lineTo(s * 0.85, -s * 0.3);
+        ctx.lineTo(s * 0.6, s * 0.9);
+        ctx.lineTo(-s * 0.6, s * 0.9);
+        ctx.lineTo(-s * 0.85, -s * 0.3);
         ctx.closePath();
         ctx.fill();
+        ctx.stroke();
         return true;
       },
     });
   }
 
+  out.push(...mangaStamp(x + 92, y - 42, '防御完了!', 'AEGIS SEALED', { color: '#10b981', size: 20 }));
   return out;
 }

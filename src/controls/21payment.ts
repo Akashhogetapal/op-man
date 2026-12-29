@@ -1,32 +1,23 @@
 /**
  * Control #21 — <op-payment>
- * Apple-Caliber Spatial Biometric & Payment Verification Centerpiece ("VERIFY" -> "VERIFIED").
+ * Metal Knight / Hero HQ "Chrono-Vault Biometric Coin-Flip" Square Verification Box.
  *
- * Choreography:
- *   1. Resting: Minimalist architectural capsule with a 96x96 multi-ring optical
- *      biometric emblem (Face-ID corner brackets, 36 radial precision ticks, cursor-reactive
- *      wireframe sphere) and clean "VERIFY" trigger.
- *   2. Scanning (~760ms): Capsule morphs smoothly into an obsidian Dynamic-Island scan
- *      chamber; 3D latitude/longitude biometric arcs rotate at 60 FPS while an optical
- *      laser plane sweeps across and a 360° liquid emerald ring closes around the perimeter.
- *   3. Verified: The wireframe collapses and blooms into a big 92x92 precision emerald
- *      medallion as a continuous Apple-Pay-style vector checkmark draws itself smoothly
- *      beside oversized, razor-clean "VERIFIED" display typography.
+ * Exact vertical square-box shape with a bold, high-contrast industrial-luxury UI:
+ *   1. Resting: Matte-ink hardware vault header strip ("VAULT // 021" + 3 status LEDs)
+ *      over a sculpted 118x118 Deep-Obsidian Biometric Medallion containing 5 glowing
+ *      concentric Touch-ID / Passkey ridges + 4 cardinal deadbolt pins.
+ *   2. Scanning (~760ms): Tapping VERIFY clacks all 4 golden deadbolts inward, spins
+ *      counter-rotating vault tumbler arcs, and lights up each concentric biometric
+ *      fingerprint ridge wave-by-wave in vivid emerald while counting 00% -> 100%.
+ *   3. Verified: At 100%, the 118x118 obsidian medallion executes a physical 3D coin-flip
+ *      (rotateY 180deg) into a solid Minted Emerald & Gold Hero Seal with a self-drawing
+ *      bold checkmark above an unmistakable "VERIFIED" stamp banner!
  *
  * Events:
  *   verify        CustomEvent<{ verified: boolean; txId: string }>
  */
 
 import { fx, hoverTicks, paymentVerifiedBurst } from '../core/fx';
-
-// Pre-build 36 radial precision watch/optical ticks around (50, 50)
-const TICKS_SVG = Array.from({ length: 36 }, (_, i) => {
-  const deg = i * 10;
-  const major = i % 3 === 0;
-  const y1 = major ? 4.5 : 6.2;
-  const y2 = 9.5;
-  return `<line class="tick" data-idx="${i}" x1="50" y1="${y1}" x2="50" y2="${y2}" transform="rotate(${deg} 50 50)" />`;
-}).join('');
 
 const TEMPLATE = document.createElement('template');
 TEMPLATE.innerHTML = /* html */ `
@@ -36,428 +27,391 @@ TEMPLATE.innerHTML = /* html */ `
     }
 
     :host {
-      display: block;
+      display: inline-block;
       width: 100%;
       min-width: 0;
-      max-width: 720px;
+      max-width: 328px;
       user-select: none;
       -webkit-tap-highlight-color: transparent;
     }
 
+    /* Bold Architectural Square-Box Hardware Security Card */
     .vault {
       position: relative;
       width: 100%;
-      min-height: 164px;
-      padding: 1.45rem 1.85rem;
-      border-radius: 28px;
-      border: 2.5px solid #141416;
+      min-height: 342px;
+      border-radius: 16px;
+      border: 3px solid #141416;
       background: #ffffff;
       color: #141416;
-      box-shadow: 0 12px 32px -12px rgba(20, 20, 22, 0.14), 5px 5px 0 #141416;
+      box-shadow: 7px 7px 0 #141416;
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1.5rem;
+      flex-direction: column;
       overflow: hidden;
       transition:
-        background-color 320ms cubic-bezier(0.22, 1, 0.36, 1),
-        color 280ms ease,
-        border-color 280ms ease,
-        box-shadow 340ms cubic-bezier(0.22, 1, 0.36, 1),
-        transform 340ms cubic-bezier(0.22, 1.35, 0.36, 1);
+        box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1),
+        transform 240ms cubic-bezier(0.22, 1.35, 0.36, 1),
+        background-color 220ms ease;
     }
 
-    /* Phase 1: Dynamic Island obsidian biometric scan chamber */
     .vault.is-scanning {
-      background: #101013;
-      color: #ffffff;
-      border-color: #101013;
-      box-shadow: 0 20px 44px -12px rgba(16, 185, 129, 0.32), 0 0 0 2px #10b981;
-      transform: scale(0.988);
+      box-shadow: 7px 7px 0 #facc15;
     }
 
-    /* Phase 2: Big minimalist architectural VERIFIED masterpiece */
     .vault.is-verified {
-      background: #ffffff;
-      color: #141416;
-      border-color: #141416;
-      box-shadow: 0 18px 42px -14px rgba(16, 185, 129, 0.28), 6px 6px 0 #10b981;
-      animation: island-bloom 440ms cubic-bezier(0.22, 1.4, 0.36, 1);
+      background: #f0fdf4;
+      box-shadow: 7px 7px 0 #10b981;
+      animation: box-stamp-kick 360ms cubic-bezier(0.22, 1.45, 0.36, 1);
     }
 
-    @keyframes island-bloom {
+    @keyframes box-stamp-kick {
       0%   { transform: scale(0.96); }
-      52%  { transform: scale(1.018); }
+      50%  { transform: scale(1.025); }
       100% { transform: scale(1); }
     }
 
-    /* Soft ambient emerald aura behind the biometric ring */
-    .aura {
-      position: absolute;
-      left: 24px;
-      top: 50%;
-      width: 148px;
-      height: 148px;
-      margin-top: -74px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(16, 185, 129, 0.22) 0%, rgba(16, 185, 129, 0) 70%);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 320ms ease, transform 420ms ease;
-    }
-
-    .vault.is-scanning .aura {
-      opacity: 0.9;
-      transform: scale(1.18);
-    }
-
-    .vault.is-verified .aura {
-      opacity: 1;
-      transform: scale(1.35);
-    }
-
-    .left-cluster {
-      position: relative;
-      z-index: 2;
+    /* Top Matte-Ink Hardware Console Header Bar */
+    .top-strip {
       display: flex;
       align-items: center;
-      gap: 1.4rem;
-      min-width: 0;
-      flex: 1;
+      justify-content: space-between;
+      padding: 0.52rem 0.9rem;
+      background: #141416;
+      color: #ffffff;
+      border-bottom: 2.5px solid #141416;
     }
 
-    /* ==================== 96x96 PRECISION OPTICAL BIOMETRIC RING ==================== */
-    .orb-wrap {
-      position: relative;
-      width: 96px;
-      height: 96px;
+    .serial {
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #facc15;
+    }
+
+    .leds {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.32rem;
+    }
+
+    .led {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #3f3f46;
+      border: 1.5px solid #71717a;
+      transition: background-color 140ms ease, box-shadow 140ms ease, border-color 140ms ease;
+    }
+
+    .led--1 {
+      background: #facc15;
+      border-color: #fef08a;
+    }
+
+    .vault.is-scanning .led--2 {
+      background: #facc15;
+      border-color: #ffffff;
+      box-shadow: 0 0 6px #facc15;
+    }
+
+    .vault.is-verified .led {
+      background: #10b981;
+      border-color: #a7f3d0;
+      box-shadow: 0 0 6px #10b981;
+    }
+
+    /* Inner Square Stage Body */
+    .body {
+      flex: 1;
+      padding: 1.2rem 1.25rem 1.15rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      text-align: center;
+      background-image: radial-gradient(circle, rgba(20, 20, 22, 0.08) 1px, transparent 1px);
+      background-size: 10px 10px;
+    }
+
+    /* ==================== 118x118 3D COIN-FLIPPING OBSIDIAN MEDALLION ==================== */
+    .coin-scene {
+      width: 118px;
+      height: 118px;
+      perspective: 760px;
       flex-shrink: 0;
+    }
+
+    .coin {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 540ms cubic-bezier(0.22, 1.35, 0.36, 1);
+    }
+
+    .vault.is-verified .coin {
+      transform: rotateY(180deg);
+    }
+
+    .coin-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
       display: grid;
       place-items: center;
     }
 
-    .orb-svg {
-      width: 96px;
-      height: 96px;
+    /* FRONT FACE: Deep Obsidian Biometric Touch-ID + 4 Cardinal Deadbolts */
+    .coin-front {
+      background: #141416;
+      border: 3.5px solid #141416;
+      box-shadow:
+        inset 0 0 0 3px #27272a,
+        0 8px 20px rgba(20, 20, 22, 0.18),
+        3.5px 3.5px 0 #facc15;
+      transition: box-shadow 200ms ease, transform 180ms ease;
+    }
+
+    .vault:hover:not(.is-scanning):not(.is-verified) .coin-front {
+      transform: scale(1.03);
+      box-shadow:
+        inset 0 0 0 3px #3f3f46,
+        0 10px 24px rgba(20, 20, 22, 0.22),
+        4.5px 4.5px 0 #10b981;
+    }
+
+    .vault.is-scanning .coin-front {
+      box-shadow:
+        inset 0 0 0 3px #10b981,
+        0 0 24px rgba(16, 185, 129, 0.38);
+    }
+
+    /* BACK FACE (revealed via 3D flip at 100%!): Minted Emerald & Gold Official Hero Seal */
+    .coin-back {
+      transform: rotateY(180deg);
+      background: #10b981;
+      border: 3.5px solid #141416;
+      box-shadow:
+        inset 0 0 0 4px #facc15,
+        0 10px 24px rgba(16, 185, 129, 0.28),
+        4px 4px 0 #141416;
+    }
+
+    .medallion-svg {
+      width: 108px;
+      height: 108px;
       display: block;
       overflow: visible;
     }
 
-    .tick {
-      stroke: #d4d4d8;
-      stroke-width: 1.35;
-      stroke-linecap: round;
-      transition: stroke 120ms ease, stroke-width 120ms ease;
+    /* 4 Cardinal Mechanical Deadbolt Pins (N, E, S, W) */
+    .bolt {
+      fill: #facc15;
+      stroke: #141416;
+      stroke-width: 1.6;
+      transition: transform 220ms cubic-bezier(0.22, 1.4, 0.36, 1);
     }
 
-    .vault.is-scanning .tick {
-      stroke: #27272a;
-    }
+    .vault.is-scanning .bolt--n { transform: translateY(5px); }
+    .vault.is-scanning .bolt--s { transform: translateY(-5px); }
+    .vault.is-scanning .bolt--w { transform: translateX(5px); }
+    .vault.is-scanning .bolt--e { transform: translateX(-5px); }
 
-    .tick.is-lit {
-      stroke: #10b981;
-      stroke-width: 1.9;
-    }
-
-    .vault.is-verified .tick {
-      stroke: #a7f3d0;
-    }
-
-    /* Outer track & 360° Apple-Pay liquid emerald progress ring */
-    .ring-track {
+    /* Counter-rotating vault tumbler arcs */
+    .tumbler {
       fill: none;
-      stroke: #f4f4f5;
-      stroke-width: 3.2;
-      transition: stroke 240ms ease;
+      stroke: #3f3f46;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-dasharray: 28 24;
+      transform-origin: 54px 54px;
+      transition: stroke 180ms ease;
     }
 
-    .vault.is-scanning .ring-track {
-      stroke: #27272a;
+    .vault.is-scanning .tumbler {
+      stroke: #facc15;
+      animation: tumbler-spin 900ms linear infinite;
     }
 
-    .ring-progress {
+    @keyframes tumbler-spin {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(180deg); }
+    }
+
+    /* 360° Emerald Perimeter Ring */
+    .scan-arc {
       fill: none;
       stroke: #10b981;
       stroke-width: 4;
       stroke-linecap: round;
-      stroke-dasharray: 239;
-      stroke-dashoffset: 239;
+      stroke-dasharray: 276;
+      stroke-dashoffset: 276;
       transform: rotate(-90deg);
-      transform-origin: 50px 50px;
-      transition: stroke-width 240ms ease;
+      transform-origin: 54px 54px;
     }
 
-    .vault.is-verified .ring-progress {
-      stroke-dashoffset: 0 !important;
-      stroke-width: 4.5;
+    /* 5 Concentric Biometric Touch-ID / Passkey Ridge Waves */
+    .ridge {
+      fill: none;
+      stroke: #a1a1aa;
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      transition: stroke 160ms ease, filter 160ms ease;
     }
 
-    /* Face-ID optical framing brackets + 3D biometric sphere */
-    .bio-group {
-      transform-origin: 50px 50px;
-      transition: opacity 220ms ease, transform 340ms cubic-bezier(0.22, 1.35, 0.36, 1);
+    .vault:hover:not(.is-scanning):not(.is-verified) .ridge--1,
+    .vault:hover:not(.is-scanning):not(.is-verified) .ridge--3 {
+      stroke: #facc15;
     }
 
-    .vault:hover:not(.is-scanning):not(.is-verified) .bio-group {
-      transform: scale(1.05);
+    .ridge.is-lit {
+      stroke: #10b981;
+      filter: drop-shadow(0 0 4px rgba(16, 185, 129, 0.75));
     }
 
-    .vault.is-scanning .bio-brackets {
-      animation: brackets-lock 760ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-      transform-origin: 50px 50px;
+    /* Minted Back-Face Seal Checkmark */
+    .seal-svg {
+      width: 74px;
+      height: 74px;
+      display: block;
+      overflow: visible;
     }
 
-    @keyframes brackets-lock {
-      0%   { transform: scale(1) rotate(0deg); }
-      35%  { transform: scale(0.9) rotate(45deg); }
-      100% { transform: scale(0.94) rotate(90deg); }
-    }
-
-    .bracket {
+    .seal-check-ink {
       fill: none;
       stroke: #141416;
-      stroke-width: 2.6;
+      stroke-width: 10;
       stroke-linecap: round;
       stroke-linejoin: round;
-      transition: stroke 220ms ease;
+      stroke-dasharray: 56;
+      stroke-dashoffset: 56;
     }
 
-    .vault.is-scanning .bracket {
-      stroke: #10b981;
-    }
-
-    .mesh-line {
-      fill: none;
-      stroke: #52525b;
-      stroke-width: 1.35;
-      transition: stroke 220ms ease;
-    }
-
-    .vault.is-scanning .mesh-line {
-      stroke: rgba(16, 185, 129, 0.82);
-    }
-
-    .core-node {
-      fill: #141416;
-      transition: fill 220ms ease;
-    }
-
-    .vault.is-scanning .core-node {
-      fill: #facc15;
-    }
-
-    /* Optical horizontal laser bar sweeping inside the ring during Phase 1 */
-    .scan-beam {
-      stroke: #facc15;
-      stroke-width: 2.2;
-      stroke-linecap: round;
-      opacity: 0;
-    }
-
-    .vault.is-scanning .scan-beam {
-      opacity: 1;
-    }
-
-    .vault.is-verified .bio-group {
-      opacity: 0;
-      transform: scale(0.35);
-      pointer-events: none;
-    }
-
-    /* Phase 2: Solid Emerald Medallion + Continuous Self-Drawing Checkmark */
-    .verified-seal {
-      transform-origin: 50px 50px;
-      opacity: 0;
-      transform: scale(0.4);
-      transition:
-        opacity 220ms ease,
-        transform 380ms cubic-bezier(0.22, 1.45, 0.36, 1);
-    }
-
-    .vault.is-verified .verified-seal {
-      opacity: 1;
-      transform: scale(1);
-    }
-
-    .seal-disc {
-      fill: #10b981;
-      stroke: #141416;
-      stroke-width: 2.8;
-    }
-
-    .check-stroke {
+    .seal-check-white {
       fill: none;
       stroke: #ffffff;
-      stroke-width: 5.2;
+      stroke-width: 5.8;
       stroke-linecap: round;
       stroke-linejoin: round;
-      stroke-dasharray: 46;
-      stroke-dashoffset: 46;
+      stroke-dasharray: 56;
+      stroke-dashoffset: 56;
     }
 
-    .vault.is-verified .check-stroke {
-      animation: apple-check-draw 380ms 90ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    .vault.is-verified .seal-check-ink,
+    .vault.is-verified .seal-check-white {
+      animation: draw-mint-check 360ms 180ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
-    @keyframes apple-check-draw {
+    @keyframes draw-mint-check {
       to { stroke-dashoffset: 0; }
     }
 
-    /* ==================== ARCHITECTURAL TYPOGRAPHY LOCKUP ==================== */
-    .copy-stack {
+    /* ==================== BOLD STAMP READOUT & ACTION ==================== */
+    .status-block {
       display: flex;
       flex-direction: column;
-      gap: 0.28rem;
-      min-width: 0;
-    }
-
-    .eyebrow {
-      display: inline-flex;
       align-items: center;
-      gap: 0.4rem;
-      font-family: "IBM Plex Mono", ui-monospace, monospace;
-      font-size: 0.68rem;
-      font-weight: 600;
-      letter-spacing: 0.1em;
-      color: #52525b;
-      text-transform: uppercase;
-      transition: color 220ms ease;
+      gap: 0.24rem;
+      width: 100%;
     }
 
-    .eyebrow-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #a1a1aa;
-      transition: background-color 220ms ease, box-shadow 220ms ease;
-    }
-
-    .vault.is-scanning .eyebrow {
-      color: #a7f3d0;
-    }
-
-    .vault.is-scanning .eyebrow-dot {
-      background: #facc15;
-      box-shadow: 0 0 8px #facc15;
-    }
-
-    .vault.is-verified .eyebrow {
-      color: #047857;
-      font-weight: 700;
-    }
-
-    .vault.is-verified .eyebrow-dot {
-      background: #10b981;
-    }
-
-    .headline-wrap {
-      display: flex;
-      align-items: baseline;
-      gap: 0.7rem;
-      flex-wrap: wrap;
-    }
-
-    /*Resting/Scanning title*/
     .state-title {
-      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-      font-size: 1.35rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      color: inherit;
+      font-family: "Archivo Black", "Impact", system-ui, sans-serif;
+      font-size: 1.18rem;
+      letter-spacing: 0.02em;
+      color: #141416;
     }
 
     .vault.is-verified .state-title {
       display: none;
     }
 
-    /* Big-Size Centerpiece "VERIFIED" Wordmark (hidden until verified) */
+    /* Big Unmistakable "VERIFIED" Hero Stamp Lockup */
     .verified-word {
       display: none;
-      font-family: "Archivo Black", "Impact", system-ui, sans-serif;
-      font-size: clamp(2.05rem, 4.4vw, 2.95rem);
-      line-height: 0.94;
-      letter-spacing: -0.03em;
+      padding: 0.12rem 0.75rem;
+      border: 2.5px solid #141416;
+      border-radius: 6px;
+      background: #facc15;
       color: #141416;
-      animation: word-glide 380ms cubic-bezier(0.22, 1.3, 0.36, 1);
+      box-shadow: 3.5px 3.5px 0 #141416;
+      font-family: "Archivo Black", "Impact", system-ui, sans-serif;
+      font-size: 1.75rem;
+      line-height: 1.05;
+      letter-spacing: 0.04em;
+      transform: skewX(-6deg);
+      animation: stamp-slam 320ms 140ms cubic-bezier(0.22, 1.5, 0.36, 1) both;
     }
 
     .vault.is-verified .verified-word {
       display: inline-block;
     }
 
-    @keyframes word-glide {
-      0%   { opacity: 0; color: #10b981; transform: translateY(10px) scale(0.96); }
-      45%  { opacity: 1; color: #10b981; }
-      100% { opacity: 1; color: #141416; transform: translateY(0) scale(1); }
+    @keyframes stamp-slam {
+      0%   { opacity: 0; transform: skewX(-6deg) scale(1.38); }
+      70%  { opacity: 1; transform: skewX(-6deg) scale(0.95); }
+      100% { opacity: 1; transform: skewX(-6deg) scale(1); }
     }
 
     .sub-caption {
-      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-      font-size: 0.82rem;
-      font-weight: 500;
-      color: #52525b;
-      transition: color 220ms ease;
-    }
-
-    .vault.is-scanning .sub-caption {
-      color: #a1a1aa;
       font-family: "IBM Plex Mono", ui-monospace, monospace;
-      font-size: 0.76rem;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: #52525b;
+      letter-spacing: 0.03em;
+      font-variant-numeric: tabular-nums;
     }
 
     .vault.is-verified .sub-caption {
-      color: #3f3f46;
-      font-family: "IBM Plex Mono", ui-monospace, monospace;
-      font-size: 0.74rem;
-      font-weight: 600;
+      color: #065f46;
+      font-weight: 700;
+      margin-top: 0.18rem;
     }
 
-    /* ==================== MINIMALIST TACTILE ACTION PILLS ==================== */
     .action-slot {
-      position: relative;
-      z-index: 2;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
+      width: 100%;
     }
 
     .pay-btn {
       appearance: none;
-      min-height: 52px;
-      padding: 0.72rem 1.55rem;
-      border-radius: 999px;
-      border: 2.2px solid #141416;
+      width: 100%;
+      min-height: 48px;
+      padding: 0.62rem 1.15rem;
+      border-radius: 10px;
+      border: 2.5px solid #141416;
       background: #141416;
-      color: #ffffff;
-      box-shadow: 0 6px 16px rgba(20, 20, 22, 0.16), 3.5px 3.5px 0 #facc15;
-      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-      font-size: 0.88rem;
-      font-weight: 700;
-      letter-spacing: 0.04em;
+      color: #facc15;
+      box-shadow: 4px 4px 0 #c92a2a;
+      font-family: "Archivo Black", "Impact", system-ui, sans-serif;
+      font-size: 0.84rem;
+      letter-spacing: 0.08em;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 0.55rem;
+      gap: 0.5rem;
       cursor: pointer;
       outline: none;
-      white-space: nowrap;
       transition:
-        transform 150ms cubic-bezier(0.22, 1.35, 0.36, 1),
-        background-color 150ms ease,
-        color 150ms ease,
-        box-shadow 150ms ease,
-        opacity 180ms ease;
+        transform 130ms cubic-bezier(0.22, 1.35, 0.36, 1),
+        background-color 120ms ease,
+        color 120ms ease,
+        box-shadow 130ms ease;
     }
 
     .pay-btn:hover:not(:disabled) {
-      background: #10b981;
+      background: #facc15;
       color: #141416;
-      transform: translateY(-2px);
-      box-shadow: 0 10px 22px rgba(16, 185, 129, 0.25), 4px 4px 0 #141416;
+      transform: translate(-1.5px, -2px);
+      box-shadow: 5px 5px 0 #141416;
     }
 
     .pay-btn:active:not(:disabled) {
-      transform: translateY(1px) scale(0.98);
+      transform: translate(1.5px, 1.5px);
+      box-shadow: 2px 2px 0 #141416;
     }
 
     .pay-btn:focus-visible,
@@ -467,12 +421,12 @@ TEMPLATE.innerHTML = /* html */ `
     }
 
     .vault.is-scanning .pay-btn {
-      background: rgba(255, 255, 255, 0.08);
-      border-color: rgba(16, 185, 129, 0.55);
+      background: #141416;
       color: #10b981;
-      box-shadow: none;
+      box-shadow: 3px 3px 0 #10b981;
       cursor: default;
       font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-weight: 700;
       font-variant-numeric: tabular-nums;
     }
 
@@ -480,166 +434,113 @@ TEMPLATE.innerHTML = /* html */ `
       display: none;
     }
 
-    .btn-icon {
-      width: 17px;
-      height: 17px;
-      display: block;
-      flex-shrink: 0;
-    }
-
     .again-btn {
       display: none;
       appearance: none;
+      width: 100%;
       min-height: 46px;
-      padding: 0.55rem 1.1rem;
-      border-radius: 999px;
-      border: 2px solid #141416;
-      background: #fafafa;
+      padding: 0.55rem 1rem;
+      border-radius: 10px;
+      border: 2.2px solid #141416;
+      background: #ffffff;
       color: #141416;
-      box-shadow: 2.5px 2.5px 0 #141416;
+      box-shadow: 3.5px 3.5px 0 #141416;
       font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
       font-size: 0.8rem;
       font-weight: 700;
       cursor: pointer;
       outline: none;
-      white-space: nowrap;
-      transition: transform 130ms ease, background-color 130ms ease, box-shadow 130ms ease;
+      transition: transform 120ms ease, background-color 120ms ease, box-shadow 120ms ease;
     }
 
     .vault.is-verified .again-btn {
       display: inline-flex;
       align-items: center;
-      gap: 0.38rem;
+      justify-content: center;
+      gap: 0.4rem;
     }
 
     .again-btn:hover {
       background: #facc15;
-      transform: translateY(-1px);
-      box-shadow: 3.5px 3.5px 0 #141416;
-    }
-
-    @media (max-width: 640px) {
-      .vault {
-        flex-direction: column;
-        align-items: center;
-        text-align: center;
-        padding: 1.35rem 1.1rem;
-        border-radius: 22px;
-        gap: 1.1rem;
-      }
-
-      .left-cluster {
-        flex-direction: column;
-        align-items: center;
-        gap: 0.9rem;
-      }
-
-      .eyebrow {
-        justify-content: center;
-      }
-
-      .headline-wrap {
-        justify-content: center;
-      }
-
-      .action-slot,
-      .pay-btn,
-      .again-btn {
-        width: 100%;
-        justify-content: center;
-      }
-
-      .aura {
-        left: 50%;
-        top: 64px;
-        margin-left: -74px;
-        margin-top: -74px;
-      }
+      transform: translate(-1px, -1px);
+      box-shadow: 4.5px 4.5px 0 #141416;
     }
   </style>
 
   <div class="vault">
-    <div class="aura" aria-hidden="true"></div>
-
-    <div class="left-cluster">
-      <!-- 96x96 Apple-Style Spatial Biometric Optical Ring -->
-      <div class="orb-wrap" aria-hidden="true">
-        <svg class="orb-svg" viewBox="0 0 100 100">
-          <!-- 36 Precision Radial Dial Ticks -->
-          <g class="ticks-ring">${TICKS_SVG}</g>
-
-          <!-- Circular Ring Track + 360° Liquid Emerald Progress Arc -->
-          <circle class="ring-track" cx="50" cy="50" r="38" />
-          <circle class="ring-progress" cx="50" cy="50" r="38" />
-
-          <!-- Biometric Optical Mesh & Rounded Face-ID Corner Brackets -->
-          <g class="bio-group">
-            <g class="mesh-group">
-              <circle class="mesh-line" cx="50" cy="50" r="21" />
-              <ellipse class="mesh-line mesh-lat" cx="50" cy="50" rx="21" ry="8.5" />
-              <ellipse class="mesh-line mesh-lon" cx="50" cy="50" rx="8.5" ry="21" />
-              <circle class="core-node" cx="50" cy="50" r="2.8" />
-            </g>
-            <line class="scan-beam" x1="27" y1="50" x2="73" y2="50" />
-            <g class="bio-brackets">
-              <path class="bracket" d="M26 36 V29 A3 3 0 0 1 29 26 H36" />
-              <path class="bracket" d="M64 26 H71 A3 3 0 0 1 74 29 V36" />
-              <path class="bracket" d="M74 64 V71 A3 3 0 0 1 71 74 H64" />
-              <path class="bracket" d="M36 74 H29 A3 3 0 0 1 26 71 V64" />
-            </g>
-          </g>
-
-          <!-- Phase 2: Solid Emerald Verification Medallion + Self-Drawing Checkmark -->
-          <g class="verified-seal">
-            <circle class="seal-disc" cx="50" cy="50" r="31" />
-            <path class="check-stroke" d="M36.5 51 L46 60.5 L64.5 40.5" />
-          </g>
-        </svg>
-      </div>
-
-      <!-- Minimalist Architectural Copy & Big "VERIFIED" Reveal -->
-      <div class="copy-stack" aria-live="polite">
-        <span class="eyebrow">
-          <span class="eyebrow-dot" aria-hidden="true"></span>
-          <span class="eyebrow-text">BIOMETRIC · PASSKEY</span>
-        </span>
-        <div class="headline-wrap">
-          <span class="state-title">Ready to Verify</span>
-          <span class="verified-word">VERIFIED</span>
-        </div>
-        <span class="sub-caption">Instant cryptographic &amp; biometric confirmation</span>
-      </div>
+    <div class="top-strip" aria-hidden="true">
+      <span class="serial">BOFOI VAULT // #021</span>
+      <span class="leds">
+        <span class="led led--1"></span>
+        <span class="led led--2"></span>
+        <span class="led led--3"></span>
+      </span>
     </div>
 
-    <div class="action-slot">
-      <button class="pay-btn" type="button">
-        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
-          <circle cx="12" cy="12" r="3"/>
-        </svg>
-        <span class="pay-label">VERIFY</span>
-      </button>
-      <button class="again-btn" type="button">↻ Verify Again</button>
+    <div class="body">
+      <!-- 118x118 3D Coin-Flipping Obsidian Biometric Vault Medallion -->
+      <div class="coin-scene" aria-hidden="true">
+        <div class="coin">
+          <!-- FRONT: Deep Obsidian Biometric Ridges + 4 Cardinal Deadbolts -->
+          <div class="coin-face coin-front">
+            <svg class="medallion-svg" viewBox="0 0 108 108">
+              <circle class="tumbler" cx="54" cy="54" r="44" />
+              <circle class="scan-arc" cx="54" cy="54" r="44" />
+
+              <!-- 4 Cardinal Mechanical Deadbolt Latches -->
+              <rect class="bolt bolt--n" x="50" y="3" width="8" height="11" rx="2" />
+              <rect class="bolt bolt--s" x="50" y="94" width="8" height="11" rx="2" />
+              <rect class="bolt bolt--w" x="3" y="50" width="11" height="8" rx="2" />
+              <rect class="bolt bolt--e" x="94" y="50" width="11" height="8" rx="2" />
+
+              <!-- 5 Concentric Biometric Touch-ID / Passkey Ridge Waves -->
+              <path class="ridge ridge--1" d="M50 58 V52 A4 4 0 0 1 58 52 V59" />
+              <path class="ridge ridge--2" d="M44 62 V51 A10 10 0 0 1 64 51 V62" />
+              <path class="ridge ridge--3" d="M38 65 V50 A16 16 0 0 1 70 50 V64 M47 68 Q54 71 61 68" />
+              <path class="ridge ridge--4" d="M32 60 V49 A22 22 0 0 1 76 49 V60 M39 71 Q54 77 69 71" />
+              <path class="ridge ridge--5" d="M27 54 A27 27 0 0 1 81 54 M33 74 Q54 84 75 74" />
+            </svg>
+          </div>
+
+          <!-- BACK: Minted Solid Emerald & Gold Hero Approval Coin -->
+          <div class="coin-face coin-back">
+            <svg class="seal-svg" viewBox="0 0 74 74">
+              <path class="seal-check-ink" d="M18 38.5 L31.5 52 L57 23.5" />
+              <path class="seal-check-white" d="M18 38.5 L31.5 52 L57 23.5" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Status & Big Hero Stamp "VERIFIED" -->
+      <div class="status-block" aria-live="polite">
+        <span class="state-title">BIOMETRIC PASSKEY</span>
+        <span class="verified-word">VERIFIED</span>
+        <span class="sub-caption">TAP TO SCAN &amp; MINT SEAL</span>
+      </div>
+
+      <!-- Action Trigger -->
+      <div class="action-slot">
+        <button class="pay-btn" type="button">
+          <span class="pay-label">VERIFY NOW</span>
+        </button>
+        <button class="again-btn" type="button">↻ Verify Again</button>
+      </div>
     </div>
   </div>
 `;
 
-const CIRCUMFERENCE = 239; // 2 * Math.PI * 38
+const CIRCUMFERENCE = 276; // 2 * Math.PI * 44
 
 export class OpPayment extends HTMLElement {
   private vault: HTMLDivElement;
   private payBtn: HTMLButtonElement;
   private payLabel: HTMLSpanElement;
   private againBtn: HTMLButtonElement;
-  private eyebrowText: HTMLSpanElement;
   private stateTitle: HTMLSpanElement;
   private subCaption: HTMLSpanElement;
-  private ringProgress: SVGCircleElement;
-  private meshLat: SVGEllipseElement;
-  private meshLon: SVGEllipseElement;
-  private meshGroup: SVGGElement;
-  private scanBeam: SVGLineElement;
-  private ticks: NodeListOf<SVGLineElement>;
+  private scanArc: SVGCircleElement;
+  private ridges: NodeListOf<SVGPathElement>;
 
   private scanning = false;
   private verified = false;
@@ -654,32 +555,23 @@ export class OpPayment extends HTMLElement {
     this.payBtn = root.querySelector('.pay-btn')!;
     this.payLabel = root.querySelector('.pay-label')!;
     this.againBtn = root.querySelector('.again-btn')!;
-    this.eyebrowText = root.querySelector('.eyebrow-text')!;
     this.stateTitle = root.querySelector('.state-title')!;
     this.subCaption = root.querySelector('.sub-caption')!;
-    this.ringProgress = root.querySelector('.ring-progress')!;
-    this.meshLat = root.querySelector('.mesh-lat')!;
-    this.meshLon = root.querySelector('.mesh-lon')!;
-    this.meshGroup = root.querySelector('.mesh-group')!;
-    this.scanBeam = root.querySelector('.scan-beam')!;
-    this.ticks = root.querySelectorAll('.tick');
+    this.scanArc = root.querySelector('.scan-arc')!;
+    this.ridges = root.querySelectorAll('.ridge');
   }
 
   connectedCallback(): void {
     this.payBtn.addEventListener('click', this.startVerify);
     this.payBtn.addEventListener('mouseenter', this.onEnter);
     this.againBtn.addEventListener('click', this.onAgain);
-    this.vault.addEventListener('pointermove', this.onPointerMove);
-    this.vault.addEventListener('pointerleave', this.onPointerLeave);
   }
 
   disconnectedCallback(): void {
     this.payBtn.removeEventListener('click', this.startVerify);
     this.payBtn.removeEventListener('mouseenter', this.onEnter);
     this.againBtn.removeEventListener('click', this.onAgain);
-    this.vault.removeEventListener('pointermove', this.onPointerMove);
-    this.vault.removeEventListener('pointerleave', this.onPointerLeave);
-    this.stopScanRaf();
+    this.stopAnim();
   }
 
   public replay = (): void => {
@@ -688,19 +580,16 @@ export class OpPayment extends HTMLElement {
   };
 
   public reset = (silent = false): void => {
-    this.stopScanRaf();
+    this.stopAnim();
     this.scanning = false;
     this.verified = false;
     this.vault.classList.remove('is-scanning', 'is-verified');
     this.payBtn.disabled = false;
-    this.payLabel.textContent = 'VERIFY';
-    this.eyebrowText.textContent = 'BIOMETRIC · PASSKEY';
-    this.stateTitle.textContent = 'Ready to Verify';
-    this.subCaption.textContent = 'Instant cryptographic & biometric confirmation';
-    this.ringProgress.style.strokeDashoffset = String(CIRCUMFERENCE);
-    this.meshLat.setAttribute('ry', '8.5');
-    this.meshLon.setAttribute('rx', '8.5');
-    this.ticks.forEach((t) => t.classList.remove('is-lit'));
+    this.payLabel.textContent = 'VERIFY NOW';
+    this.stateTitle.textContent = 'BIOMETRIC PASSKEY';
+    this.subCaption.textContent = 'TAP TO SCAN & MINT SEAL';
+    this.scanArc.style.strokeDashoffset = String(CIRCUMFERENCE);
+    this.ridges.forEach((r) => r.classList.remove('is-lit'));
 
     if (!silent) {
       fx.playTick(0.42);
@@ -717,84 +606,55 @@ export class OpPayment extends HTMLElement {
     this.reset(false);
   };
 
-  private stopScanRaf(): void {
+  private stopAnim(): void {
     if (this.scanRaf !== null) {
       cancelAnimationFrame(this.scanRaf);
       this.scanRaf = null;
     }
   }
 
-  private onPointerMove = (e: PointerEvent): void => {
-    if (this.scanning || this.verified || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const r = this.vault.getBoundingClientRect();
-    const nx = ((e.clientX - r.left) / r.width - 0.5) * 2;
-    const ny = ((e.clientY - r.top) / r.height - 0.5) * 2;
-    this.meshGroup.style.transform = `translate(${(nx * 2.5).toFixed(1)}px, ${(ny * 2.5).toFixed(1)}px)`;
-  };
-
-  private onPointerLeave = (): void => {
-    this.meshGroup.style.transform = '';
-  };
-
   private onEnter = (): void => {
     if (this.scanning || this.verified || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const r = this.payBtn.getBoundingClientRect();
-    fx.addMany(hoverTicks(r.right - 12, r.top + 8, { count: 2, radius: 10, color: '#10b981' }));
+    fx.addMany(hoverTicks(r.right - 12, r.top + 8, { count: 2, radius: 10, color: '#facc15' }));
   };
 
   private startVerify = (): void => {
     if (this.scanning || this.verified) return;
     this.scanning = true;
-    this.stopScanRaf();
-    this.meshGroup.style.transform = '';
+    this.stopAnim();
 
     this.payBtn.disabled = true;
     this.vault.classList.remove('is-verified');
     this.vault.classList.add('is-scanning');
-    this.eyebrowText.textContent = 'OPTICAL SCAN ACTIVE';
-    this.stateTitle.textContent = 'Authenticating…';
-    this.subCaption.textContent = 'MAPPING BIOMETRIC VECTOR · 256-BIT';
+    this.stateTitle.textContent = 'SCANNING RIDGES…';
+    this.subCaption.textContent = 'DEADBOLTS LOCKED · 256-BIT';
 
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       this.finishVerified();
       return;
     }
 
-    fx.playTick(0.5);
+    fx.playShieldLock();
     const start = performance.now();
     const duration = 740;
-    let midTickPlayed = false;
+    let lastLitRidge = 0;
 
     const step = (now: number) => {
       const rawT = Math.min(1, (now - start) / duration);
-      // Smooth Apple ease-in-out curve
       const ease = rawT < 0.5 ? 2 * rawT * rawT : 1 - Math.pow(-2 * rawT + 2, 2) / 2;
 
-      // 1. 360° emerald liquid ring sweep
-      this.ringProgress.style.strokeDashoffset = (CIRCUMFERENCE * (1 - ease)).toFixed(1);
+      this.scanArc.style.strokeDashoffset = (CIRCUMFERENCE * (1 - ease)).toFixed(1);
 
-      // 2. Illuminate the 36 radial precision ticks around the perimeter
-      const litCount = Math.floor(ease * 36);
-      this.ticks.forEach((tk, idx) => tk.classList.toggle('is-lit', idx < litCount));
-
-      // 3. 3D rotating biometric sphere breathing + horizontal optical scan plane
-      const phase = rawT * Math.PI * 2.4;
-      const ry = 3 + Math.abs(Math.cos(phase)) * 16;
-      const rx = 3 + Math.abs(Math.sin(phase)) * 16;
-      this.meshLat.setAttribute('ry', ry.toFixed(1));
-      this.meshLon.setAttribute('rx', rx.toFixed(1));
-
-      const beamY = 50 + Math.sin(rawT * Math.PI * 2) * 18;
-      this.scanBeam.setAttribute('y1', beamY.toFixed(1));
-      this.scanBeam.setAttribute('y2', beamY.toFixed(1));
-
-      // 4. Live tabular percentage inside the active capsule pill
-      this.payLabel.textContent = `${Math.round(ease * 100)}%`;
-
-      if (!midTickPlayed && rawT >= 0.52) {
-        midTickPlayed = true;
-        fx.playTick(0.78);
+      // Sequentially light up each concentric Touch-ID ridge wave from center outward (1 -> 5)
+      const litRidges = Math.min(5, Math.floor(ease * 6));
+      if (litRidges > lastLitRidge) {
+        lastLitRidge = litRidges;
+        fx.playTick(0.4 + litRidges * 0.11);
       }
+      this.ridges.forEach((rg, idx) => rg.classList.toggle('is-lit', idx < litRidges));
+
+      this.payLabel.textContent = `VERIFYING ${String(Math.round(ease * 100)).padStart(2, '0')}%`;
 
       if (rawT < 1) {
         this.scanRaf = requestAnimationFrame(step);
@@ -815,11 +675,10 @@ export class OpPayment extends HTMLElement {
 
     this.vault.classList.remove('is-scanning');
     this.vault.classList.add('is-verified');
-    this.ticks.forEach((tk) => tk.classList.add('is-lit'));
-    this.ringProgress.style.strokeDashoffset = '0';
+    this.scanArc.style.strokeDashoffset = '0';
+    this.ridges.forEach((rg) => rg.classList.add('is-lit'));
 
-    this.eyebrowText.textContent = 'CONFIRMED · SEALED';
-    this.subCaption.textContent = `AUTH #${txId} · VERIFIED IN 0.74s`;
+    this.subCaption.textContent = `✓ APPROVED · SEAL #${txId}`;
 
     this.dispatchEvent(
       new CustomEvent('verify', {
@@ -830,8 +689,8 @@ export class OpPayment extends HTMLElement {
 
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       fx.playVerifiedChime();
-      const orb = this.shadowRoot?.querySelector('.orb-wrap');
-      const rect = (orb || this.vault).getBoundingClientRect();
+      const coin = this.shadowRoot?.querySelector('.coin-scene');
+      const rect = (coin || this.vault).getBoundingClientRect();
       const cx = rect.left + rect.width / 2;
       const cy = rect.top + rect.height / 2;
       fx.addMany(paymentVerifiedBurst(cx, cy));

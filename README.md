@@ -71,7 +71,7 @@ Every component lives as a single self-contained file inside `src/controls/`:
 | 18 | **Exploding Shuriken Tags** | `<op-tags>` | [`18tags.ts`](./src/controls/18tags.ts) | Speed-o'-Sound Sonic bounty chips that detonate via spinning ninja shuriken into smoke puffs & paper scraps (`+ Throw` spawner). |
 | 19 | **Disaster Level GOD Alert** | `<op-alert>` | [`19alert.ts`](./src/controls/19alert.ts) | Hero HQ emergency siren switch that slices a diagonal anime eye-catch broadcast banner across the viewport (`ドォン!`). |
 | 20 | **Zombieman Immortal Avatar** | `<op-avatar>` | [`20avatar.ts`](./src/controls/20avatar.ts) | S-Class Rank #08 hero portrait card that bisects diagonally (`HP 0%`) and visibly cross-stitches back together (`HP 100% IMMORTAL`). |
-| 21 | **Biometric Verify Capsule** | `<op-payment>` | [`21payment.ts`](./src/controls/21payment.ts) | Apple-caliber Dynamic Capsule & 96px optical biometric ring that morphs into an obsidian scan chamber, rotates a 3D mesh, and blooms a self-drawing emerald seal + big `VERIFIED` lockup. |
+| 21 | **Bofoi Biometric Vault Box** | `<op-payment>` | [`21payment.ts`](./src/controls/21payment.ts) | Square hardware vault box with a `118px` obsidian Touch-ID medallion that lights concentric ridges wave-by-wave, clacks 4 deadbolts, and 3D coin-flips into a minted emerald `VERIFIED` seal. |
 
 ## Interactive Playground Features
 

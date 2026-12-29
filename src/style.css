@@ -1351,7 +1351,8 @@ html.is-serious-mode .use-tip-pop {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.52rem 0.95rem;
+  gap: 0.35rem;
+  padding: 0.52rem 0.82rem;
   border-top: 2px solid var(--ink);
   font-size: 0.72rem;
   font-weight: 600;
@@ -1428,7 +1429,8 @@ html.is-serious-mode .use-tip-pop {
 .state-pill {
   display: inline-flex;
   align-items: center;
-  padding: 0.18rem 0.54rem;
+  white-space: nowrap;
+  padding: 0.18rem 0.5rem;
   border-radius: 4px;
   font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.75rem;
